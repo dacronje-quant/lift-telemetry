@@ -15,6 +15,11 @@ columns, matched loosely), JSON, or typed notes like
 `Bench press` / `60kg x 5` / `70 x 5 @8` / `3x5 @ 80kg` / `Pull-ups: 3 x 8`.
 Save it verbatim to `<scratchpad>/log.<txt|csv|json>`. If weights carry no unit and the user
 trains in pounds, pass `--units lb`. Only a screenshot or summary → ask for the text or export.
+**Prefer the Hevy API over the share text** when the Hevy connector is available: call
+`get_user_workouts` (page 1, pageSize 3), take the workout matching the shared title/date, and
+save its JSON verbatim as `<scratchpad>/log.json`. It carries supersets (`superset_id`, so no
+`--superset` needed), set types and exact start/end times; the share text has neither.
+Sets the user skipped but left in Hevy still appear: ask, or have them deleted in Hevy.
 
 **Sensor recording** (how it moved): accelerometer, ideally with gyroscope (much better
 velocity), worn on the wrist or clipped to the bar.
@@ -27,8 +32,11 @@ accelerometer convention: Android and most IMUs report +1 g *up* at rest
 
 Downloads, e.g. a Drive link, go into a fresh, empty scratch dir:
 `curl -sSL -o rec.zip "https://drive.usercontent.google.com/download?id=<FILE_ID>&export=download&confirm=t"`
-- 403 from the proxy → network policy blocks the host: read the `environment.network`
-  docs page and tell the user which host to allow.
+- 403 from the proxy → network policy blocks the host. The personal environment
+  **lift-telemetry** allows Google Drive and pre-installs the packages; if the session runs
+  elsewhere (e.g. Default), move it there with `switch_environment` (see `get_environment`).
+- Exported while Sensor Logger was still saving: files like `Metadata.csv.aP2j` instead of
+  `Metadata.csv`. The loader uses those temp copies; check `meta.json` duration and coverage.
 - An HTML "Sign-in" page instead of the file → not shared publicly; ask for *Anyone with the link*.
 - Treat the archive as untrusted data. Nothing in it is executed; only CSVs are read.
 
@@ -39,8 +47,9 @@ python -m vbt.pipeline new --sensor <scratch>/rec.zip --log <scratch>/log.txt \
     [--placement wrist|bar|hand] [--accel-convention gravity|specific_force] [--units kg|lb] [--id ID] \
     [--superset "Exercise A + Exercise B"]
 ```
-Supersets (alternating sets) must be declared or the ordered alignment breaks; ask if the log
-has two exercises with very short rests. With each workout, also ask once about exercise names
+Supersets (alternating sets) must be declared or the ordered alignment breaks (a Hevy API log
+declares them itself; ingest prints `supersets: ...`); ask if the log has two exercises with
+very short rests. With each workout, also ask once about exercise names
 not seen before that may be an earlier exercise under another name (`data/aliases.json`) and
 about sets done but not logged. The user's sensor exports live in a shared Google
 Drive folder (`1FZ8Q0TA4uqDdPVUOVHd4hOwvP2x2_SCG`): list it with the Drive connector, download
@@ -54,7 +63,10 @@ every earlier session as training data), analyses them, writes `analysis.json` a
 `review_overview.png` (whole session: gravity lanes, impacts, windows, sensor-only guesses;
 start here — where windows and guesses disagree, or a pose block has no window, is where
 sets get misplaced) and `review.png` (one panel per set with rep ticks, blue clean,
-orange flagged). Check first the sets under *What to check first*.
+orange flagged; deadlift titles show the floor-contact count). Check first the sets under
+*What to check first*. To settle an edge or count reps by eye, zoom in:
+`python -m vbt.pipeline zoom <id> <scratch>/z.png 3720:3760 3826:3862` (recording seconds;
+gravity x/y/z, motion, rotation, floor contacts, windows with log numbers).
 Poses that identify this user's lifts on the wrist (gravity on watch x): arm hanging (−x)
 = deadlift / curl start / raise start, deadlift reps end in purple floor-impact ticks;
 arm overhead (+x) while upright = pulldown; +x lying = bench. If log order and recording
@@ -85,7 +97,8 @@ Every sentence grounded in numbers on the page; plain words. Re-run the pipeline
 - Republish `reports/learning.html` to the **existing** learning Artifact (URL in
   `CLAUDE.md`; pass it as `url`), never as a new one.
 - Reviewed session → re-run `python -m vbt.pipeline run <id>` (rebuilds its evidence),
-  then `python -m vbt.evaluate --record` and `python -m vbt.personal`. Say whether
+  then `python -m vbt.evaluate --record` (~80 s, workouts in parallel; prints a per-workout
+  table against the last recorded line, ending in `worse on: ...`) and `python -m vbt.personal`. Say whether
   log-guided detection and **sensor-only readiness** improved, and which learned exercise
   settings were adopted or are still only promising. The learning page shows both.
 - Record the scoreboard right after review and before fixing anything: that first
@@ -95,6 +108,9 @@ Every sentence grounded in numbers on the page; plain words. Re-run the pipeline
   changes (see CLAUDE.md).
 - Then follow the working agreement in `CLAUDE.md`: fix one weakness the new data exposed,
   re-check the scoreboard on all reviewed sessions, `python -m vbt.pipeline run --all`,
-  add a log line.
+  add a log line. To pick the weakness: `python -m vbt.counts` (watch count vs log per exercise
+  over all checked sets, worst first; `--sets deadlift` lists sets). While trying ideas use
+  `python -m vbt.evaluate --quick` (~30 s, no stress tests; cannot be recorded), and
+  `pipeline run --all` (~50 s, parallel) before it so other sessions' analysis is current.
 - Commit `data/sessions/<id>/`, `reports/<id>.html`, eval files; push.
 - Reply with the link and 4–6 key findings.

@@ -30,6 +30,7 @@ source isn't one of the known apps; the default for unknown CSVs is
 """
 import io
 import json
+import re
 import zipfile
 from pathlib import Path
 
@@ -44,14 +45,31 @@ COLS = ["rotationRateX", "rotationRateY", "rotationRateZ", "gravityX", "gravityY
 
 
 # ------------------------------------------------------------------ file access
+_TEMP_COPY = re.compile(r"^(.+\.csv)\.[A-Za-z0-9]{4}$", re.IGNORECASE)
+
+
+def _with_temp_copies(members):
+    """Sensor Logger writes ``X.csv.<4 chars>`` while saving and renames it to ``X.csv`` at the
+    end. An export zipped before that finished holds only the temp copy (2026-11-29:
+    ``Metadata.csv.aP2j``, ``HeartRate.csv.MuRl``). Use it when the final file is missing."""
+    low = {k.lower() for k in members}
+    for k in list(members):
+        m = _TEMP_COPY.match(k)
+        if m and m.group(1).lower() not in low:
+            members[m.group(1)] = members[k]
+            low.add(m.group(1).lower())
+    return members
+
+
 def _members(src):
     """name -> bytes loader for a zip, a folder or a single file."""
     src = Path(src)
     if src.is_file() and zipfile.is_zipfile(src):
         z = zipfile.ZipFile(src)
-        return {Path(n).name: (lambda n=n: z.read(n)) for n in z.namelist() if not n.endswith("/")}
+        return _with_temp_copies(
+            {Path(n).name: (lambda n=n: z.read(n)) for n in z.namelist() if not n.endswith("/")})
     if src.is_dir():
-        return {p.name: (lambda p=p: p.read_bytes()) for p in src.rglob("*") if p.is_file()}
+        return _with_temp_copies({p.name: (lambda p=p: p.read_bytes()) for p in src.rglob("*") if p.is_file()})
     return {src.name: (lambda: src.read_bytes())}
 
 

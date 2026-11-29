@@ -8,9 +8,11 @@ downstream is source-agnostic.
 
 - **When the user shares a workout, follow `.claude/skills/workout-report/SKILL.md`.**
 - Algorithm changes: **the user's own workouts decide** (goal: accurate for this user first).
-  Measure with `python -m vbt.evaluate`; keep a change only if no reviewed workout gets
-  worse, and record it after committing (`--record`). Refresh reports with
-  `python -m vbt.pipeline run --all`.
+  Measure with `python -m vbt.evaluate` (~80 s, parallel; prints the change per workout vs the
+  last recorded line and `worse on: ...`; `--quick` ~30 s for trials, not recordable);
+  keep a change only if no reviewed workout gets worse, and record it after committing
+  (`--record`). Refresh reports with `python -m vbt.pipeline run --all` (~50 s, parallel).
+  Find weak spots with `python -m vbt.counts` (watch count vs log per exercise).
 - Public check (RecoFit: many people, true rep counts) is an overfitting alarm, not a veto.
   Run `python -m vbt.public [--record]` (~20 s) only when the shared
   rep-counting code changes: `find_turnarounds`, `position` and the filters, or the generic
@@ -25,6 +27,10 @@ downstream is source-agnostic.
   it is recorded, before any fix is tuned on it (`data/eval/first_look.json`, written by
   `evaluate --record`). So always record right after review, before fixing anything.
 - Tests: `python -m pytest -q tests` (fast, synthetic data only).
+- Cloud environment: **lift-telemetry** (personal) allows Google Drive downloads and
+  pre-installs requirements.txt; Default blocks Drive.
+- Logs: prefer the Hevy API JSON (Hevy connector, `get_user_workouts`) over share text:
+  supersets and exact times come with it.
 - Never commit raw sensor exports; the 25 Hz `sensor_25hz.csv.gz` is the stored copy.
 - `sets.json` `source`: `auto` (detector), `reviewed`/`manual` (human-checked ground truth).
   Only mark windows reviewed after actually checking them.
@@ -159,3 +165,29 @@ For every new workout:
   (`data/public/recofit_subset.pkl.xz`, 9.1 MB, checksum-verified, attribution and licence in
   `data/public/README.md`). `python -m vbt.public` needs no download now (~20 s); rebuilding
   from the full file reproduces it byte for byte.
+- 2026-11-29: fifth workout (Full Body A, 25 sets / 6 exercises, 68 min, no gaps), reviewed.
+  Hevy API showed what the share text lacks: pushdown + hammer curl were a superset
+  (superset_id). The 2 logged lateral raises were not done (user): removed from log.json.
+  The export was zipped mid-save (Metadata.csv.aP2j etc.): the sensor loader now falls back to
+  Sensor Logger temp copies. Drive downloads are blocked in the Default environment; the
+  "Testing" environment allows them. Auto placement 23/25; fixed by hand: squat 90 kg cut 6 s
+  short, first two pushdowns missed. First look: readiness 32.0% (8/25). Bug fixed:
+  `--record` wrote a "first look" for Nov 1 (scored and tuned on many times); now only
+  sessions absent from earlier history get one. Fix: deadlift counted from floor contacts
+  when the window is known (`workout.floor_contacts`): report counts exact 3 -> 9 of 17
+  checked deadlift sets, mean error 1.41 -> 0.47, better on all 4 workouts; scoreboard holds
+  (Nov 14 verdicts 76 -> 81%, sensor-only unchanged at 29.3%). Not used sensor-only (no net
+  gain: block-wide -6 points readiness, rep-chain-only 3 fixed / 3 broken). Personal-learning
+  error counts any value in [clean, all] cycles as right, which hid this (deadlift "94%
+  exact"). Speed: `resample` slices by searchsorted instead of masking the whole recording:
+  evaluate per session 177 -> 79 s, identical scores. Nothing adopted by vbt.personal. Open:
+  bench +1 (unrack counted) on 9 of 20 sets; alias Triceps Pushdown / Triceps Rope Pushdown.
+- 2026-11-29 (later): speed and tooling. Evaluate runs workouts in parallel (7 min 12 s ->
+  1 min 18 s with the resample fix, identical scores; `--quick` 30 s), `run --all` in parallel
+  (~4.5 min -> 48 s; evidence refreshed once up front, atomic analysis/shadow writes).
+  New: `vbt.counts`, `pipeline zoom`, Hevy API JSON logs (supersets + exact start: log-recording
+  offset -24 s vs -42 s from the share text), floor count in review titles, deadlift verdict
+  range includes the floor count (label never contradicts the count shown). Environment
+  "lift-telemetry" created (Drive + packages; setup script unproven until a fresh session).
+  User: Triceps Pushdown (cable bar) and Triceps Rope Pushdown are different exercises
+  (`data/aliases.json` "different").

@@ -1,0 +1,37 @@
+{
+ "session_id": "2026-11-29",
+ "title": "Sunday 29 Nov — Full Body A | Strength (Progression)",
+ "log_source": "hevy",
+ "log_start_local": "2026-11-29T09:17:00",
+ "sensor": "Apple Watch via Sensor Logger, wrist placement",
+ "sensor_info": {
+  "device": "Watch7.20",
+  "timezone": "Europe/Stockholm",
+  "platform": "watchos",
+  "app": "Sensor Logger",
+  "app_version": "1.69",
+  "placement": "wrist",
+  "format": "sensorlogger-watch",
+  "has_gyro": true,
+  "gravity": "device",
+  "has_attitude": true,
+  "heart_rate_samples": 14,
+  "n_samples": 410424
+ },
+ "device": "Watch7.20",
+ "timezone": "Europe/Stockholm",
+ "start_utc": "2026-11-29T08:17:41.503000+00:00",
+ "raw_rate_hz": 100.45,
+ "stored_rate_hz": 25.0,
+ "duration_s": 4086.0,
+ "first_sample_s": 0.048,
+ "coverage": {
+  "recorded_pct": 100.0,
+  "n_gaps": 0,
+  "gaps": []
+ },
+ "n_raw_samples": 410424,
+ "source": "rec.zip",
+ "start_local": "2026-11-29T09:17:41.503000+01:00",
+ "log_minus_recording_s": -42
+}

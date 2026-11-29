@@ -606,3 +606,73 @@ def test_first_look_is_written_once(tmp_path):
            "sessions": [{"session": "2026-11-30", "sensor_only": {**so, "readiness_pct": 80.0}}]}
     fl = update_first_look(sb2, p)                       # later, after fixes: not overwritten
     assert fl["2026-11-30"]["readiness_pct"] == 37.5 and fl["2026-11-30"]["commit"] == "aaa"
+
+
+def test_sensorlogger_temp_copies_used_when_final_missing(tmp_path):
+    """A Sensor Logger export zipped mid-save holds Metadata.csv.<tmp> instead of Metadata.csv."""
+    import zipfile
+    from vbt import sensors
+    z = tmp_path / "rec.zip"
+    with zipfile.ZipFile(z, "w") as f:
+        f.writestr("Metadata.csv.aP2j", "device name,recording timezone\nWatch,Europe/Stockholm\n")
+        f.writestr("HeartRate.csv", "time,bpm\n1,60\n")
+        f.writestr("HeartRate.csv.MuRl", "time,bpm\n1,99\n")
+    m = sensors._members(z)
+    assert "Metadata.csv" in m and sensors.read_sensorlogger_meta(m)["timezone"] == "Europe/Stockholm"
+    assert m["HeartRate.csv"]().decode().endswith("60\n")      # final file wins over temp copy
+
+
+def test_first_look_skips_sessions_scored_before(tmp_path):
+    from vbt.evaluate import update_first_look
+    so = {"n_sets": 5, "readiness_pct": 40.0}
+    sb = {"commit": "x", "when": "t", "sessions": [{"session": "old", "sensor_only": so},
+                                                   {"session": "new", "sensor_only": so}]}
+    fl = update_first_look(sb, tmp_path / "fl.json", scored_before={"old"})
+    assert set(fl) == {"new"}
+
+
+def test_floor_contacts_count_deadlift_touchdowns():
+    """Sharp landings 4 s apart count once each; a weaker jolt 1.5 s after one (the bar
+    settling) and a last touch-down just after the window still count right."""
+    import numpy as np
+    from vbt.workout import floor_contacts, count_verdict
+    fs = 25.0
+    t = np.arange(0, 60, 1 / fs)
+    rng = np.random.default_rng(0)
+    acc = rng.normal(0, 0.05, (len(t), 3))
+    grav = np.tile([0, 0, 9.81], (len(t), 1))
+    for tc, a in [(14, 30), (18, 30), (22, 30), (23.5, 12), (26, 30)]:
+        acc[int(tc * fs), 2] += a
+    data = {"t": t, "acc": acc, "grav": grav}
+    c = floor_contacts(data, 10, 25)            # window ends before the last touch-down
+    assert len(c) == 4 and abs(c[-1] - 26) < 0.1
+    assert count_verdict([], 4, 1, floor_reps=4)[0] == "match"
+    assert count_verdict([], 5, 1, floor_reps=4)[0] == "watch fewer"     # no cycles: falls back
+
+
+def test_hevy_api_json_gives_sets_supersets_and_times():
+    import json
+    from vbt.logs import parse_log
+    w = {"id": "x", "title": "Full Body A", "start_time": "2026-11-29T08:17:18+00:00",
+         "end_time": "2026-11-29T09:25:20+00:00", "exercises": [
+             {"index": 0, "title": "Bench Press (Barbell)", "superset_id": None, "sets": [
+                 {"index": 0, "type": "warmup", "weight_kg": 40, "reps": 8, "rpe": None},
+                 {"index": 1, "type": "normal", "weight_kg": 80, "reps": 6, "rpe": 7}]},
+             {"index": 1, "title": "Triceps Pushdown", "superset_id": 0, "sets": [
+                 {"index": 0, "type": "normal", "weight_kg": 21, "reps": 12, "rpe": None}]},
+             {"index": 2, "title": "Hammer Curl (Dumbbell)", "superset_id": 0, "sets": [
+                 {"index": 0, "type": "normal", "weight_kg": 12.5, "reps": 10, "rpe": None},
+                 {"index": 1, "type": "normal", "weight_kg": None, "reps": None, "rpe": None}]}]}
+    sets, info = parse_log(json.dumps({"page": 1, "workouts": [w]}))
+    assert [(s["exercise"], s["kg"], s["reps"], s["warmup"]) for s in sets] == [
+        ("Bench Press (Barbell)", 40.0, 8, True), ("Bench Press (Barbell)", 80.0, 6, False),
+        ("Triceps Pushdown", 21.0, 12, False), ("Hammer Curl (Dumbbell)", 12.5, 10, False)]
+    assert info["source"] == "hevy-api" and info["supersets"] == [["Triceps Pushdown", "Hammer Curl (Dumbbell)"]]
+    assert info["start_utc"].startswith("2026-11-29T08:17:18")
+
+
+def test_floor_verdict_never_contradicts_count():
+    from vbt.workout import count_verdict
+    reps = [{"t_turn": float(i), "ok": i < 6} for i in range(7)]    # 7 cycles, 6 clean
+    assert count_verdict(reps, 5, 1, floor_reps=4)[0] == "ambiguous"  # 5 within [4, 7]
+    assert count_verdict(reps, 9, 1, floor_reps=4)[:2] == ("watch fewer", 2)

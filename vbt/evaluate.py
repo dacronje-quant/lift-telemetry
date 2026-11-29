@@ -65,7 +65,7 @@ def eval_session(sid, root=SESSIONS, stress=True):
         if g.get("reps_unsure"):
             continue                     # logged count not trusted: no verdict against it
         prof = PROFILES.get(h["exercise_key"], PROFILES["auto"])
-        v = count_verdict(a["reps"], h["reps"], prof["bouts"])[0] if a["reps"] else "watch fewer"
+        v = count_verdict(a["reps"], h["reps"], prof["bouts"], a.get("floor_reps"))[0] if a["reps"] else "watch fewer"
         verdict_ok.append(v in ("match", "ambiguous"))
     res = {"session": sid, "n_sets": ev["n_scored"], "n_logged": len(logged),
            "not_recorded_ok": ev["not_recorded_ok"], "prior_model": prior is not None,
@@ -115,11 +115,27 @@ def eval_classifier(root=SESSIONS):
             "acc": round(hits / n, 3) if n else None, "per_session": per}
 
 
-def scoreboard(root=SESSIONS, stress=True):
+def _eval_one(sid, root, stress):
+    warnings.filterwarnings("ignore", category=RuntimeWarning)
+    return eval_session(sid, root, stress)
+
+
+def scoreboard(root=SESSIONS, stress=True, jobs=1):
+    """Score every checked workout. jobs > 1 scores workouts in parallel processes:
+    eval_session only reads files, so the result is identical to a serial run."""
     warnings.filterwarnings("ignore", category=RuntimeWarning)
     from .personal import refresh_evidence
     refresh_evidence(root)          # learned knowledge must come from the code being scored
-    ses = [eval_session(s, root, stress) for s in trusted_sessions(root)]
+    ids = trusted_sessions(root)
+    jobs = max(1, min(jobs, len(ids)))
+    if jobs == 1:
+        ses = [eval_session(s, root, stress) for s in ids]
+    else:
+        import multiprocessing as mp
+        from functools import partial
+        ctx = mp.get_context("fork" if "fork" in mp.get_all_start_methods() else "spawn")
+        with ctx.Pool(jobs) as pool:
+            ses = pool.map(partial(_eval_one, root=root, stress=stress), ids)
     tot = sum(s["n_sets"] for s in ses) or 1
     agg = {"recall": round(sum(s["recall"] * s["n_sets"] for s in ses) / tot, 3) if ses else None,
            "mean_iou": round(sum(s["mean_iou"] * s["n_sets"] for s in ses) / tot, 3) if ses else None}
@@ -153,19 +169,31 @@ def scoreboard(root=SESSIONS, stress=True):
 FIRST_LOOK_KEYS = ("n_sets", "n_reps_checked", "found", "named", "reps_exact", "fully_right", "readiness_pct")
 
 
-def update_first_look(sb, path=None):
+def _scored_before(history):
+    """Sessions that appear in any scoreboard line already in history.jsonl."""
+    seen = set()
+    if Path(history).exists():
+        for line in Path(history).read_text().splitlines():
+            if line.strip():
+                seen.update(s["session"] for s in json.loads(line).get("sessions", []))
+    return seen
+
+
+def update_first_look(sb, path=None, scored_before=()):
     """Keep each workout's FIRST recorded sensor-only score: the closest thing to how the
     system will do on your next workout, because no fix had been tuned on it yet.
 
     Written once per session, on its first `--record` as a checked workout; later runs
-    never overwrite it. That is only a true first look if the scoreboard is recorded right
+    never overwrite it. A session already in an earlier scoreboard line (`scored_before`) is
+    skipped: it was scored, and possibly tuned on, before first looks existed (Nov 1).
+    That is only a true first look if the scoreboard is recorded right
     after review and before any fix (working agreement, step 3 before step 4).
     """
     path = Path(path or EVAL / "first_look.json")
     fl = json.loads(path.read_text()) if path.exists() else {}
     for s in sb["sessions"]:
         so = s.get("sensor_only") or {}
-        if s["session"] in fl or not so.get("n_sets"):
+        if s["session"] in fl or s["session"] in scored_before or not so.get("n_sets"):
             continue
         fl[s["session"]] = {"commit": sb["commit"], "when": sb["when"], "mode": so.get("mode"),
                             **{k: so.get(k, so["n_sets"] if k == "n_reps_checked" else None)
@@ -174,19 +202,69 @@ def update_first_look(sb, path=None):
     return fl
 
 
+SESSION_KEYS = ("recall", "mean_iou", "rep_count_mae", "verdict_consistent")
+SO_KEYS = ("found", "named", "reps_exact", "fully_right", "readiness_pct")
+
+
+def compare(sb, ref):
+    """Compact table: this scoreboard vs a reference line (the last recorded one), per
+    workout, with every change marked. Lower is better only for rep_count_mae."""
+    def cell(new, old, lower_better=False):
+        if new is None:
+            return "-"
+        if old is None or new == old:
+            return f"{new}"
+        better = (new < old) if lower_better else (new > old)
+        return f"{old}->{new} {'+' if better else 'WORSE'}"
+    refs = {s["session"]: s for s in (ref or {}).get("sessions", [])}
+    lines = [f"vs {ref.get('commit')} ({ref.get('when')})" if ref else "no recorded line to compare with"]
+    so, ro = sb.get("sensor_only") or {}, (ref or {}).get("sensor_only") or {}
+    lines.append("ALL      readiness " + cell(so.get("fully_right_pct"), ro.get("fully_right_pct"))
+                 + " | reps exact " + cell(so.get("reps_exact_pct"), ro.get("reps_exact_pct"))
+                 + " | recall " + cell(sb["detection"].get("recall"), (ref or {}).get("detection", {}).get("recall"))
+                 + " | IoU " + cell(sb["detection"].get("mean_iou"), (ref or {}).get("detection", {}).get("mean_iou")))
+    worse = []
+    for s in sb["sessions"]:
+        r = refs.get(s["session"], {})
+        cells = [f"{k} {cell(s.get(k), r.get(k), k == 'rep_count_mae')}" for k in SESSION_KEYS]
+        sso, rso = s.get("sensor_only") or {}, r.get("sensor_only") or {}
+        cells += [f"{k} {cell(sso.get(k), rso.get(k))}" for k in SO_KEYS]
+        lines.append(f"{s['session']}  " + " | ".join(cells))
+        worse += [f"{s['session']} {c.split()[0]}" for c in cells if c.endswith("WORSE")]
+    lines.append("worse on: " + (", ".join(worse) if worse else "nothing"))
+    return "\n".join(lines)
+
+
+def last_recorded(path=None):
+    path = Path(path or EVAL / "history.jsonl")
+    if not path.exists():
+        return None
+    lines = [l for l in path.read_text().splitlines() if l.strip()]
+    return json.loads(lines[-1]) if lines else None
+
+
 def main(argv=None):
+    import os
     ap = argparse.ArgumentParser(prog="python -m vbt.evaluate")
     ap.add_argument("--record", action="store_true", help="append to data/eval/history.jsonl")
-    ap.add_argument("--no-stress", action="store_true")
+    ap.add_argument("--quick", "--no-stress", dest="quick", action="store_true",
+                    help="skip the two stress tests (~3x faster) for trying ideas; not recordable")
+    ap.add_argument("--jobs", "-j", type=int, default=os.cpu_count() or 1,
+                    help="workouts scored in parallel (default: all CPUs)")
+    ap.add_argument("--json", action="store_true", help="print the full scoreboard as JSON")
     a = ap.parse_args(argv)
-    sb = scoreboard(stress=not a.no_stress)
-    print(json.dumps(sb, indent=1))
+    if a.record and a.quick:
+        ap.error("--record needs the full run (stress tests included), so history stays comparable")
+    ref = last_recorded()
+    sb = scoreboard(stress=not a.quick, jobs=a.jobs)
+    print(json.dumps(sb, indent=1) if a.json else compare(sb, ref))
     if a.record:
         EVAL.mkdir(parents=True, exist_ok=True)
+        before = _scored_before(EVAL / "history.jsonl")
         with open(EVAL / "history.jsonl", "a") as f:
             f.write(json.dumps(sb) + "\n")
         (EVAL / "latest.json").write_text(json.dumps(sb, indent=1))
-        update_first_look(sb)
+        update_first_look(sb, scored_before=before)
 
 
 if __name__ == "__main__":

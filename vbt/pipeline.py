@@ -16,6 +16,7 @@ Steps for a session folder (see vbt.ingest):
 """
 import argparse
 import json
+import os
 import re
 import sys
 import warnings
@@ -41,7 +42,7 @@ SESSIONS = ROOT / "data/sessions"
 REPORTS = ROOT / "reports"
 TEMPLATE = Path(__file__).resolve().parent / "templates/report.html"
 TRUSTED = ("manual", "reviewed")
-LOG_NAMES = {"hevy": "Hevy log", "strong": "Strong log", "csv": "workout log", "text": "workout notes",
+LOG_NAMES = {"hevy": "Hevy log", "hevy-api": "Hevy log", "strong": "Strong log", "csv": "workout log", "text": "workout notes",
              "json": "workout log"}
 
 
@@ -193,7 +194,7 @@ def analyze_sets(data, logged, wins, groups, placement="wrist"):
         t0, t1 = w["t_start"], w["t_end"]
         res = analyze_set(data, t0, t1, g["key"], placement=placement, profile=h.get("profile"))
         reps = res["reps"]
-        flag, delta, bouts, bouts_clean = count_verdict(reps, h["reps"], prof["bouts"]) if reps \
+        flag, delta, bouts, bouts_clean = count_verdict(reps, h["reps"], prof["bouts"], res.get("floor_reps")) if reps \
             else ("watch fewer", h["reps"], [0], [0])
         if w.get("reps_unsure") and flag in ("watch fewer", "watch more"):
             flag = "log unsure"          # the user isn't sure of the logged count: no verdict
@@ -210,7 +211,9 @@ def analyze_sets(data, logged, wins, groups, placement="wrist"):
         a_f = np.interp(d["t"], res["t"], res["a_up"])
         s = {**base, "skipped": False, "window": [t0, t1], "span": [R(span[0], 2), R(span[1], 2)],
              "auto_score": w.get("score"), "channel": res.get("channel"),
-             "sensor_reps": len(reps), "clean_reps": sum(r["ok"] for r in reps),
+             "sensor_reps": W.counted_reps(res, prof["bouts"]) if reps else 0,
+             "clean_reps": sum(r["ok"] for r in reps), "cycles": len(reps),
+             "floor_reps": res.get("floor_reps"),
              "sensor_range": _count_range(data, t0, t1, g["key"], placement, h.get("profile")),
              "profile_source": "personal" if h.get("profile") else "generic",
              "bouts": bouts, "bouts_clean": bouts_clean, "flag": flag, "delta": delta,
@@ -456,7 +459,45 @@ def build_html(out, path):
     return path
 
 
-def run(sid, root=SESSIONS, redetect=False, html=True, quiet=False):
+def _write_atomic(path, text):
+    """Write via a temp file + rename: parallel runs (`run --all --jobs`) read other
+    sessions' analysis.json while it is being rewritten."""
+    tmp = Path(path).with_suffix(Path(path).suffix + f".tmp{os.getpid()}")
+    tmp.write_text(text)
+    os.replace(tmp, path)
+
+
+def run_many(ids, root=SESSIONS, redetect=False, jobs=1):
+    """Run several sessions, `jobs` at a time. Evidence is refreshed once up front, so
+    workers only write their own session's files; the learning page is built once."""
+    personal.refresh_evidence(root)
+    jobs = max(1, min(jobs, len(ids)))
+    if jobs == 1:
+        lines = []
+        for sid in ids:
+            run(sid, root, redetect, learning=False)
+    else:
+        import multiprocessing as mp
+        from functools import partial
+        ctx = mp.get_context("fork" if "fork" in mp.get_all_start_methods() else "spawn")
+        with ctx.Pool(jobs) as pool:
+            lines = pool.map(partial(_run_quiet, root=root, redetect=redetect), ids)
+        for line in lines:
+            print(line)
+    if Path(root).resolve() == SESSIONS.resolve():
+        from .learning import build as build_learning
+        print("learning page:", build_learning(root))
+    return lines
+
+
+def _run_quiet(sid, root, redetect):
+    """Worker: analyse one session, return its one-line summary (not the large result)."""
+    sm = run(sid, root, redetect, quiet=True, learning=False)["summary"]
+    return (f"{sid}: {sm['n_seen']}/{sm['n_sets']} sets seen, match {sm['n_match']} ambiguous "
+            f"{sm['n_ambiguous']} fewer {sm['n_fewer']} more {sm['n_more']}")
+
+
+def run(sid, root=SESSIONS, redetect=False, html=True, quiet=False, learning=True):
     warnings.filterwarnings("ignore", category=RuntimeWarning)
     d, meta, log, data = load_session(sid, root)
     logged = logged_sets(log)
@@ -533,7 +574,7 @@ def run(sid, root=SESSIONS, redetect=False, html=True, quiet=False):
         sh = shadow_test(d, data, logged, wins["sets"], root, placement)
         sh["reference"] = "checked windows" if wins.get("source") in TRUSTED else "automatic windows (unchecked)"
         # learning lives on its own page (vbt.learning), not in the workout report
-        (d / "shadow.json").write_text(json.dumps(sh, indent=0))
+        _write_atomic(d / "shadow.json", json.dumps(sh, indent=0))
     notes = d / "notes.json"
     out["notes"] = json.loads(notes.read_text()) if notes.exists() else {}
     out["findings"] = findings(out)
@@ -543,12 +584,12 @@ def run(sid, root=SESSIONS, redetect=False, html=True, quiet=False):
                "shadow": ({k: v for k, v in sh.items() if k not in ("rows", "unmatched")} if not excluded else None),
                "excluded_from_learning": excluded,
                "sets": [{k: v for k, v in s.items() if k not in ("trace", "reps")} for s in sets]}
-    (d / "analysis.json").write_text(json.dumps(compact, indent=0))
+    _write_atomic(d / "analysis.json", json.dumps(compact, indent=0))
     if html:
         p = build_html(out, REPORTS / f"{sid}.html")
         if not quiet:
             print("report:", p, p.stat().st_size // 1024, "KB")
-        if Path(root).resolve() == SESSIONS.resolve():
+        if learning and Path(root).resolve() == SESSIONS.resolve():
             from .learning import build as build_learning
             lp = build_learning(root)
             if not quiet:
@@ -576,7 +617,8 @@ def review_png(sid, path, root=SESSIONS):
     for k, s in enumerate(S):
         x = ax[k]
         x.set_title(f"#{s['i']} {s['label']} {s['kg']}kg x{s['logged_reps']} | sensed {s['sensor_reps']} "
-                    f"clean {s.get('clean_reps')} {s['flag']}", loc="left", fontsize=9)
+                    f"clean {s.get('clean_reps')}" + (f" floor {s['floor_reps']}" if s.get("floor_reps") is not None else "")
+                    + f" {s['flag']}", loc="left", fontsize=9)
         if s["skipped"]:
             continue
         tr = s["trace"]
@@ -670,11 +712,20 @@ def main(argv=None):
     r.add_argument("sid", nargs="?")
     r.add_argument("--all", action="store_true")
     r.add_argument("--redetect", action="store_true", help="ignore auto windows and detect again")
+    r.add_argument("--jobs", "-j", type=int, default=os.cpu_count() or 1,
+                   help="sessions analysed in parallel with --all (default: all CPUs)")
     v = sub.add_parser("review", help="PNG with rep markers per set")
     v.add_argument("sid")
     v.add_argument("png")
+    z = sub.add_parser("zoom", help="close-up PNG of time spans with the set windows (see vbt.zoom)")
+    z.add_argument("sid")
+    z.add_argument("png")
+    z.add_argument("spans", nargs="+", metavar="START:END", help="recording seconds, e.g. 3720:3760")
     a = ap.parse_args(argv)
-    if a.cmd == "new":
+    if a.cmd == "zoom":
+        from .zoom import zoom_png, parse_span
+        print("zoom:", zoom_png(a.sid, a.png, [parse_span(x) for x in a.spans]))
+    elif a.cmd == "new":
         from .ingest import ingest
         d = ingest(a.sensor, a.log, SESSIONS, a.id, a.overwrite, a.log_format, a.sensor_format,
                    a.accel_convention, a.placement, a.units,
@@ -684,8 +735,10 @@ def main(argv=None):
     elif a.cmd == "run":
         ids = sorted(p.name for p in SESSIONS.iterdir() if (p / "sensor_25hz.csv.gz").exists()) \
             if a.all else [a.sid]
-        for sid in ids:
-            run(sid, redetect=a.redetect)
+        if a.all:
+            run_many(ids, redetect=a.redetect, jobs=a.jobs)
+        else:
+            run(a.sid, redetect=a.redetect)
     elif a.cmd == "review":
         p, src = review_png(a.sid, a.png)
         print("review grid:", p, "windows:", src)
