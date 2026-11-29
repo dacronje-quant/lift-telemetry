@@ -192,15 +192,18 @@ def _lp(x, fs, fc=6.0):
 def resample(data, t0, t1, fs=100.0, pad=4.0):
     """Cut [t0-pad, t1+pad] and resample every channel present onto a uniform grid."""
     t = data["t"]
-    m = (t >= t0 - pad) & (t <= t1 + pad)
-    tu = np.arange(t[m][0], t[m][-1], 1.0 / fs)
+    # t is sorted (recording clock), so a slice equals the boolean mask and costs O(log n)
+    # instead of a full pass and copy per call (detect_sets calls this ~30k times a session)
+    i0, i1 = np.searchsorted(t, t0 - pad, "left"), np.searchsorted(t, t1 + pad, "right")
+    ts = t[i0:i1]
+    tu = np.arange(ts[0], ts[-1], 1.0 / fs)
     out = {"t": tu}
     for k, v in data.items():
         if k == "t" or v is None:
             continue
-        v = np.asarray(v)[m]
-        out[k] = np.column_stack([np.interp(tu, t[m], v[:, i]) for i in range(v.shape[1])]) \
-            if v.ndim == 2 else np.interp(tu, t[m], v)
+        v = np.asarray(v)[i0:i1]
+        out[k] = np.column_stack([np.interp(tu, ts, v[:, i]) for i in range(v.shape[1])]) \
+            if v.ndim == 2 else np.interp(tu, ts, v)
     return out
 
 

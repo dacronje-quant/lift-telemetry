@@ -159,3 +159,20 @@ For every new workout:
   (`data/public/recofit_subset.pkl.xz`, 9.1 MB, checksum-verified, attribution and licence in
   `data/public/README.md`). `python -m vbt.public` needs no download now (~20 s); rebuilding
   from the full file reproduces it byte for byte.
+- 2026-11-29: fifth workout (Full Body A, 25 sets / 6 exercises, 68 min, no gaps), reviewed.
+  Hevy API showed what the share text lacks: pushdown + hammer curl were a superset
+  (superset_id). The 2 logged lateral raises were not done (user): removed from log.json.
+  The export was zipped mid-save (Metadata.csv.aP2j etc.): the sensor loader now falls back to
+  Sensor Logger temp copies. Drive downloads are blocked in the Default environment; the
+  "Testing" environment allows them. Auto placement 23/25; fixed by hand: squat 90 kg cut 6 s
+  short, first two pushdowns missed. First look: readiness 32.0% (8/25). Bug fixed:
+  `--record` wrote a "first look" for Nov 1 (scored and tuned on many times); now only
+  sessions absent from earlier history get one. Fix: deadlift counted from floor contacts
+  when the window is known (`workout.floor_contacts`): report counts exact 3 -> 9 of 17
+  checked deadlift sets, mean error 1.41 -> 0.47, better on all 4 workouts; scoreboard holds
+  (Nov 14 verdicts 76 -> 81%, sensor-only unchanged at 29.3%). Not used sensor-only (no net
+  gain: block-wide -6 points readiness, rep-chain-only 3 fixed / 3 broken). Personal-learning
+  error counts any value in [clean, all] cycles as right, which hid this (deadlift "94%
+  exact"). Speed: `resample` slices by searchsorted instead of masking the whole recording:
+  evaluate per session 177 -> 79 s, identical scores. Nothing adopted by vbt.personal. Open:
+  bench +1 (unrack counted) on 9 of 20 sets; alias Triceps Pushdown / Triceps Rope Pushdown.
