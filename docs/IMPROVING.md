@@ -80,6 +80,11 @@ error -0.40; recognition leave-one-person-out 77% (8 exercises). The gap to 93% 
 algorithmic headroom in rep counting; look per exercise in the tool's output.
 
 Tried and rejected (don't repeat without new evidence):
+- gradient boosting / random forest for exercise naming (2026-11-29, 92 checked sets, 11
+  exercises, leave-one-workout-out, checked windows): current prototypes 80/87 (92%),
+  random forest + rep shape 86%, LightGBM + rep shape 82%, LightGBM summary features 77%.
+  Too few sets per exercise (2-20) for trees; naming is not the bottleneck anyway (92% with
+  the right window vs 54% sensor-only: the loss is in finding the windows). Retest at ~300 sets;
 - rest-anchored (ZUPT) height for deadlift counting, stillness from |a| < 0.5-0.8 m/s² and
   gyro: 3-6 of 13 checked deadlift sets exact depending on the threshold (generic: 2-3);
   too threshold-sensitive at 25 Hz to adopt (2026-11-22);
