@@ -250,6 +250,8 @@ def parse_text(text, default_unit=None):
 
 def parse_json(text):
     data = json.loads(text)
+    if isinstance(data, dict) and ("exercises" in data or "workouts" in data):
+        return parse_hevy_api(data)
     items = data.get("sets", data) if isinstance(data, dict) else data
     sets = []
     for r in items:
@@ -261,6 +263,36 @@ def parse_json(text):
     info = data if isinstance(data, dict) else {}
     return _number_sets(sets), {"source": "json", "title": info.get("title"),
                                 "start_local": info.get("start_local")}
+
+
+def parse_hevy_api(data):
+    """Hevy API workout JSON (GET /v1/workouts, or the Hevy connector's get_user_workouts):
+    one workout, or {"workouts": [...]} (the first is used). Unlike the share text it has
+    supersets (superset_id), set types and exact start/end times, so supersets need no
+    --superset flag and the log clock is exact (2026-11-29: the share text showed neither
+    the pushdown + curl superset nor the finish time)."""
+    if isinstance(data, dict) and "workouts" in data:
+        data = data["workouts"][0]
+    sets, groups = [], {}
+    for ex in sorted(data["exercises"], key=lambda e: e.get("index", 0)):
+        name = ex["title"].strip()
+        if ex.get("superset_id") is not None:
+            groups.setdefault(ex["superset_id"], [])
+            if name not in groups[ex["superset_id"]]:
+                groups[ex["superset_id"]].append(name)
+        for st in sorted(ex["sets"], key=lambda s: s.get("index", 0)):
+            if st.get("reps") is None:
+                continue                      # timed / distance sets carry no rep count
+            sets.append(_set(name, st.get("weight_kg") or 0.0, st["reps"], st.get("rpe"),
+                             st.get("type") == "warmup", st.get("index", 0) + 1))
+    info = {"source": "hevy-api", "title": data.get("title"), "start_local": None,
+            "start_utc": data.get("start_time"), "end_utc": data.get("end_time"),
+            "hevy_id": data.get("id")}
+    if data.get("start_time"):
+        info["start_local"] = data["start_time"][:19]   # UTC until ingest knows the timezone
+    if len(groups) and any(len(g) > 1 for g in groups.values()):
+        info["supersets"] = [g for g in groups.values() if len(g) > 1]
+    return sets, info
 
 
 def detect_format(text):

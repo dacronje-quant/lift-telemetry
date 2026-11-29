@@ -153,10 +153,17 @@ def count_verdict(reps, logged, n_bouts=1, floor_reps=None):
     units = split_bouts(reps, n_bouts)
     bouts = [len(u) for u in units]
     clean = [sum(r["ok"] for r in u) for u in units]
-    if floor_reps is not None and floor_reps >= 2 and n_bouts == 1 and floor_reps == logged:
-        # floor lifts: the floor contacts are the count (see floor_contacts); when they
-        # disagree with the log, the cycle interval below still decides the verdict
-        return "match", 0, [floor_reps], clean
+    if floor_reps is not None and floor_reps >= 2 and n_bouts == 1:
+        # floor lifts: the floor contacts are the count (see floor_contacts). When they
+        # disagree with the log, the range spanned by contacts and cycles decides, so the
+        # label never contradicts the count shown and is never stricter than cycles alone.
+        lo, hi = min(clean[0], floor_reps), max(bouts[0], floor_reps)
+        if floor_reps == logged:
+            return "match", 0, [floor_reps], clean
+        if lo <= logged <= hi:
+            return "ambiguous", 0, [floor_reps], clean
+        return ("watch fewer", logged - hi, [floor_reps], clean) if logged > hi \
+            else ("watch more", lo - logged, [floor_reps], clean)
     verdicts = []
     for lo_n, hi_n in zip(clean, bouts):
         if hi_n == logged:

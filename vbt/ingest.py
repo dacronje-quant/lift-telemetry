@@ -119,6 +119,14 @@ def ingest(sensor_src, log_src, root="data/sessions", session_id=None, overwrite
     start_utc = None
     if sinfo.get("start_epoch_ms"):
         start_utc = datetime.fromtimestamp(sinfo["start_epoch_ms"] / 1000, tz=timezone.utc)
+    if info.get("start_utc") and sinfo.get("timezone"):
+        # exact log start (Hevy API) in UTC -> local time of the recording's timezone
+        try:
+            from zoneinfo import ZoneInfo
+            info["start_local"] = datetime.fromisoformat(info["start_utc"]).astimezone(
+                ZoneInfo(sinfo["timezone"])).replace(tzinfo=None).isoformat()
+        except Exception:
+            pass
     when = datetime.fromisoformat(info["start_local"]) if info.get("start_local") else None
     sid = session_id or (when.strftime("%Y-%m-%d") if when else
                          start_utc.strftime("%Y-%m-%d") if start_utc else datetime.now().strftime("%Y-%m-%d"))
@@ -129,8 +137,10 @@ def ingest(sensor_src, log_src, root="data/sessions", session_id=None, overwrite
     small, fs_in = downsample(df)
     small.to_csv(d / "sensor_25hz.csv.gz", index=False, float_format="%.5f", compression="gzip")
     (d / f"log_source{log_ext}").write_text(log_text)
-    if supersets:
+    if supersets:                       # --superset overrides what the log says
         info["supersets"] = [list(g) for g in supersets]
+    if info.get("supersets"):
+        print("supersets:", "; ".join(" + ".join(g) for g in info["supersets"]))
     (d / "log.json").write_text(json.dumps({**info, "sets": sets}, indent=1, ensure_ascii=False))
     meta = {"session_id": sid, "title": info.get("title"), "log_source": info["source"],
             "log_start_local": info.get("start_local"),

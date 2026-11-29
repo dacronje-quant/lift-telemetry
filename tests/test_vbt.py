@@ -648,3 +648,31 @@ def test_floor_contacts_count_deadlift_touchdowns():
     assert len(c) == 4 and abs(c[-1] - 26) < 0.1
     assert count_verdict([], 4, 1, floor_reps=4)[0] == "match"
     assert count_verdict([], 5, 1, floor_reps=4)[0] == "watch fewer"     # no cycles: falls back
+
+
+def test_hevy_api_json_gives_sets_supersets_and_times():
+    import json
+    from vbt.logs import parse_log
+    w = {"id": "x", "title": "Full Body A", "start_time": "2026-11-29T08:17:18+00:00",
+         "end_time": "2026-11-29T09:25:20+00:00", "exercises": [
+             {"index": 0, "title": "Bench Press (Barbell)", "superset_id": None, "sets": [
+                 {"index": 0, "type": "warmup", "weight_kg": 40, "reps": 8, "rpe": None},
+                 {"index": 1, "type": "normal", "weight_kg": 80, "reps": 6, "rpe": 7}]},
+             {"index": 1, "title": "Triceps Pushdown", "superset_id": 0, "sets": [
+                 {"index": 0, "type": "normal", "weight_kg": 21, "reps": 12, "rpe": None}]},
+             {"index": 2, "title": "Hammer Curl (Dumbbell)", "superset_id": 0, "sets": [
+                 {"index": 0, "type": "normal", "weight_kg": 12.5, "reps": 10, "rpe": None},
+                 {"index": 1, "type": "normal", "weight_kg": None, "reps": None, "rpe": None}]}]}
+    sets, info = parse_log(json.dumps({"page": 1, "workouts": [w]}))
+    assert [(s["exercise"], s["kg"], s["reps"], s["warmup"]) for s in sets] == [
+        ("Bench Press (Barbell)", 40.0, 8, True), ("Bench Press (Barbell)", 80.0, 6, False),
+        ("Triceps Pushdown", 21.0, 12, False), ("Hammer Curl (Dumbbell)", 12.5, 10, False)]
+    assert info["source"] == "hevy-api" and info["supersets"] == [["Triceps Pushdown", "Hammer Curl (Dumbbell)"]]
+    assert info["start_utc"].startswith("2026-11-29T08:17:18")
+
+
+def test_floor_verdict_never_contradicts_count():
+    from vbt.workout import count_verdict
+    reps = [{"t_turn": float(i), "ok": i < 6} for i in range(7)]    # 7 cycles, 6 clean
+    assert count_verdict(reps, 5, 1, floor_reps=4)[0] == "ambiguous"  # 5 within [4, 7]
+    assert count_verdict(reps, 9, 1, floor_reps=4)[:2] == ("watch fewer", 2)

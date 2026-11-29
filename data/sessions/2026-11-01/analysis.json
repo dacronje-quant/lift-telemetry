@@ -18,9 +18,9 @@
 "volume_kg": 6572.0,
 "median_rest_s": 93.0,
 "n_match": 11,
-"n_ambiguous": 5,
+"n_ambiguous": 6,
 "n_fewer": 5,
-"n_more": 1,
+"n_more": 0,
 "n_not_seen": 0
 },
 "shadow": {
@@ -342,13 +342,13 @@
 ],
 "profile_source": "generic",
 "bouts": [
-7
+4
 ],
 "bouts_clean": [
 6
 ],
-"flag": "watch more",
-"delta": 1,
+"flag": "ambiguous",
+"delta": 0,
 "mean_velocity": 0.383,
 "best_velocity": 0.456,
 "velocity_loss_pct": 3.9,
@@ -409,7 +409,7 @@
 ],
 "profile_source": "generic",
 "bouts": [
-7
+6
 ],
 "bouts_clean": [
 4
