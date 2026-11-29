@@ -606,3 +606,26 @@ def test_first_look_is_written_once(tmp_path):
            "sessions": [{"session": "2026-11-30", "sensor_only": {**so, "readiness_pct": 80.0}}]}
     fl = update_first_look(sb2, p)                       # later, after fixes: not overwritten
     assert fl["2026-11-30"]["readiness_pct"] == 37.5 and fl["2026-11-30"]["commit"] == "aaa"
+
+
+def test_sensorlogger_temp_copies_used_when_final_missing(tmp_path):
+    """A Sensor Logger export zipped mid-save holds Metadata.csv.<tmp> instead of Metadata.csv."""
+    import zipfile
+    from vbt import sensors
+    z = tmp_path / "rec.zip"
+    with zipfile.ZipFile(z, "w") as f:
+        f.writestr("Metadata.csv.aP2j", "device name,recording timezone\nWatch,Europe/Stockholm\n")
+        f.writestr("HeartRate.csv", "time,bpm\n1,60\n")
+        f.writestr("HeartRate.csv.MuRl", "time,bpm\n1,99\n")
+    m = sensors._members(z)
+    assert "Metadata.csv" in m and sensors.read_sensorlogger_meta(m)["timezone"] == "Europe/Stockholm"
+    assert m["HeartRate.csv"]().decode().endswith("60\n")      # final file wins over temp copy
+
+
+def test_first_look_skips_sessions_scored_before(tmp_path):
+    from vbt.evaluate import update_first_look
+    so = {"n_sets": 5, "readiness_pct": 40.0}
+    sb = {"commit": "x", "when": "t", "sessions": [{"session": "old", "sensor_only": so},
+                                                   {"session": "new", "sensor_only": so}]}
+    fl = update_first_look(sb, tmp_path / "fl.json", scored_before={"old"})
+    assert set(fl) == {"new"}

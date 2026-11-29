@@ -153,19 +153,31 @@ def scoreboard(root=SESSIONS, stress=True):
 FIRST_LOOK_KEYS = ("n_sets", "n_reps_checked", "found", "named", "reps_exact", "fully_right", "readiness_pct")
 
 
-def update_first_look(sb, path=None):
+def _scored_before(history):
+    """Sessions that appear in any scoreboard line already in history.jsonl."""
+    seen = set()
+    if Path(history).exists():
+        for line in Path(history).read_text().splitlines():
+            if line.strip():
+                seen.update(s["session"] for s in json.loads(line).get("sessions", []))
+    return seen
+
+
+def update_first_look(sb, path=None, scored_before=()):
     """Keep each workout's FIRST recorded sensor-only score: the closest thing to how the
     system will do on your next workout, because no fix had been tuned on it yet.
 
     Written once per session, on its first `--record` as a checked workout; later runs
-    never overwrite it. That is only a true first look if the scoreboard is recorded right
+    never overwrite it. A session already in an earlier scoreboard line (`scored_before`) is
+    skipped: it was scored, and possibly tuned on, before first looks existed (Nov 1).
+    That is only a true first look if the scoreboard is recorded right
     after review and before any fix (working agreement, step 3 before step 4).
     """
     path = Path(path or EVAL / "first_look.json")
     fl = json.loads(path.read_text()) if path.exists() else {}
     for s in sb["sessions"]:
         so = s.get("sensor_only") or {}
-        if s["session"] in fl or not so.get("n_sets"):
+        if s["session"] in fl or s["session"] in scored_before or not so.get("n_sets"):
             continue
         fl[s["session"]] = {"commit": sb["commit"], "when": sb["when"], "mode": so.get("mode"),
                             **{k: so.get(k, so["n_sets"] if k == "n_reps_checked" else None)
@@ -183,10 +195,11 @@ def main(argv=None):
     print(json.dumps(sb, indent=1))
     if a.record:
         EVAL.mkdir(parents=True, exist_ok=True)
+        before = _scored_before(EVAL / "history.jsonl")
         with open(EVAL / "history.jsonl", "a") as f:
             f.write(json.dumps(sb) + "\n")
         (EVAL / "latest.json").write_text(json.dumps(sb, indent=1))
-        update_first_look(sb)
+        update_first_look(sb, scored_before=before)
 
 
 if __name__ == "__main__":

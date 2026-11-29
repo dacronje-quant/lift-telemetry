@@ -24,5 +24,17 @@
   "fully_right": 6,
   "readiness_pct": 42.9,
   "note": "backfilled from shadow.json at f19e526 (after review, before the deadlift fix), rescored with the reps_unsure flags added later that day: 14 sets with trusted counts"
+ },
+ "2026-11-29": {
+  "commit": "05133ee+uncommitted",
+  "when": "2026-11-29T10:38:40+00:00",
+  "mode": "other workouts",
+  "n_sets": 25,
+  "n_reps_checked": 25,
+  "found": 22,
+  "named": 15,
+  "reps_exact": 8,
+  "fully_right": 8,
+  "readiness_pct": 32.0
  }
 }

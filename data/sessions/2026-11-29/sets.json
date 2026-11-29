@@ -1,0 +1,227 @@
+{
+ "source": "reviewed",
+ "clock": "Sensor Logger seconds_elapsed",
+ "detector": "vbt.align.detect_sets",
+ "prior_model": true,
+ "sets": [
+  {
+   "log_index": 1,
+   "skipped": false,
+   "t_start": 49.13,
+   "t_end": 69.93,
+   "score": 0.852,
+   "n_sensed": 8
+  },
+  {
+   "log_index": 2,
+   "skipped": false,
+   "t_start": 127.69,
+   "t_end": 144.09,
+   "score": 1.033,
+   "n_sensed": 7
+  },
+  {
+   "log_index": 3,
+   "skipped": false,
+   "t_start": 196.49,
+   "t_end": 209.89,
+   "score": 1.462,
+   "n_sensed": 4
+  },
+  {
+   "log_index": 4,
+   "skipped": false,
+   "t_start": 411.57,
+   "t_end": 433.89,
+   "score": 1.101,
+   "n_sensed": 9
+  },
+  {
+   "log_index": 5,
+   "skipped": false,
+   "t_start": 686.09,
+   "t_end": 705.49,
+   "score": 1.129,
+   "n_sensed": 7
+  },
+  {
+   "log_index": 6,
+   "skipped": false,
+   "t_start": 928.13,
+   "t_end": 955.45,
+   "score": 0.73,
+   "n_sensed": 6
+  },
+  {
+   "log_index": 7,
+   "skipped": false,
+   "t_start": 1044.85,
+   "t_end": 1068.49,
+   "score": 0.871,
+   "n_sensed": 9
+  },
+  {
+   "log_index": 8,
+   "skipped": false,
+   "t_start": 1257.21,
+   "t_end": 1275.57,
+   "score": 1.98,
+   "n_sensed": 5
+  },
+  {
+   "log_index": 9,
+   "skipped": false,
+   "t_start": 1412.5,
+   "t_end": 1433.0,
+   "score": 1.092,
+   "n_sensed": 4
+  },
+  {
+   "log_index": 10,
+   "skipped": false,
+   "t_start": 1707.97,
+   "t_end": 1744.17,
+   "score": 1.877,
+   "n_sensed": 6
+  },
+  {
+   "log_index": 11,
+   "skipped": false,
+   "t_start": 1985.25,
+   "t_end": 2015.05,
+   "score": 1.889,
+   "n_sensed": 5
+  },
+  {
+   "log_index": 12,
+   "skipped": false,
+   "t_start": 2281.93,
+   "t_end": 2314.81,
+   "score": 1.84,
+   "n_sensed": 6
+  },
+  {
+   "log_index": 13,
+   "skipped": false,
+   "t_start": 2416.0,
+   "t_end": 2441.0,
+   "score": -0.082,
+   "n_sensed": 8
+  },
+  {
+   "log_index": 14,
+   "skipped": false,
+   "t_start": 2547.37,
+   "t_end": 2565.93,
+   "score": 1.375,
+   "n_sensed": 4
+  },
+  {
+   "log_index": 15,
+   "skipped": false,
+   "t_start": 2773.33,
+   "t_end": 2795.61,
+   "score": 1.553,
+   "n_sensed": 3
+  },
+  {
+   "log_index": 16,
+   "skipped": false,
+   "t_start": 3013.5,
+   "t_end": 3034.0,
+   "score": 0.064,
+   "n_sensed": 4
+  },
+  {
+   "log_index": 17,
+   "skipped": false,
+   "t_start": 3381.93,
+   "t_end": 3412.29,
+   "score": 0.925,
+   "n_sensed": 14
+  },
+  {
+   "log_index": 18,
+   "skipped": false,
+   "t_start": 3506.89,
+   "t_end": 3532.09,
+   "score": 1.366,
+   "n_sensed": 10
+  },
+  {
+   "log_index": 19,
+   "skipped": false,
+   "t_start": 3636.89,
+   "t_end": 3666.53,
+   "score": 0.931,
+   "n_sensed": 10
+  },
+  {
+   "log_index": 20,
+   "skipped": false,
+   "t_start": 3729.0,
+   "t_end": 3751.0,
+   "score": null,
+   "n_sensed": 0
+  },
+  {
+   "log_index": 21,
+   "skipped": false,
+   "t_start": 3831.5,
+   "t_end": 3857.0,
+   "score": null,
+   "n_sensed": 0
+  },
+  {
+   "log_index": 22,
+   "skipped": false,
+   "t_start": 3950.5,
+   "t_end": 3977.0,
+   "score": 1.014,
+   "n_sensed": 11
+  },
+  {
+   "log_index": 23,
+   "skipped": false,
+   "t_start": 3773.73,
+   "t_end": 3815.57,
+   "score": 1.879,
+   "n_sensed": 10
+  },
+  {
+   "log_index": 24,
+   "skipped": false,
+   "t_start": 3883.97,
+   "t_end": 3923.57,
+   "score": 1.829,
+   "n_sensed": 10
+  },
+  {
+   "log_index": 25,
+   "skipped": false,
+   "t_start": 4017.13,
+   "t_end": 4036.97,
+   "score": 2.135,
+   "n_sensed": 5
+  },
+  {
+   "log_index": 26,
+   "skipped": true,
+   "t_start": null,
+   "t_end": null,
+   "score": null,
+   "n_sensed": 0,
+   "unsure": true
+  },
+  {
+   "log_index": 27,
+   "skipped": true,
+   "t_start": null,
+   "t_end": null,
+   "score": null,
+   "n_sensed": 0,
+   "unsure": true
+  }
+ ],
+ "note": "Reviewed 2026-11-29: bench, squat, deadlift, pulldown windows checked against overview and zoomed gravity/impact plots. Squat 90 kg window extended to the rack at 1433.5 s (reps ran to ~1432 s). Deadlift 110/130 kg sets: 3 floor impacts each, as logged. Triceps Pushdown + Hammer Curl superset (Hevy superset_id 0): pushdowns at 3729, 3831, 3950 s alternate with curls at 3775, 3884, 4017 s. Lateral raises (log 26-27) not found in the recording: after the last curl only walking and phone handling until it stops at 4086 s (Hevy finish 09:25:20 = 4058 s) -> skipped + unsure until the user confirms."
+}
