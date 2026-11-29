@@ -1,10 +1,10 @@
 {
- "when": "2026-11-29T10:38:40+00:00",
- "commit": "05133ee+uncommitted",
+ "when": "2026-11-29T11:19:49+00:00",
+ "commit": "d839582",
  "n_trusted_sessions": 4,
  "detection": {
   "recall": 0.967,
-  "mean_iou": 0.817
+  "mean_iou": 0.818
  },
  "sensor_only": {
   "fully_right_pct": 29.3,
@@ -13,7 +13,7 @@
   "reps_exact_pct": 34.1,
   "n_sets": 92,
   "n_reps_checked": 82,
-  "false_sets": 9,
+  "false_sets": 17,
   "modes": [
    "other workouts"
   ]
@@ -26,9 +26,9 @@
    "not_recorded_ok": null,
    "prior_model": true,
    "recall": 1.0,
-   "mean_iou": 0.76,
+   "mean_iou": 0.765,
    "missed": [],
-   "rep_count_mae": 0.409,
+   "rep_count_mae": 0.364,
    "verdict_consistent": 0.727,
    "recall_unlogged_set": 0.857,
    "recall_invisible_set": 1.0,
@@ -58,7 +58,7 @@
    "mean_iou": 0.767,
    "missed": [],
    "rep_count_mae": 1.238,
-   "verdict_consistent": 0.762,
+   "verdict_consistent": 0.81,
    "recall_unlogged_set": 0.9,
    "recall_invisible_set": 1.0,
    "invisible_set_skipped": false,
@@ -109,7 +109,7 @@
   {
    "session": "2026-11-29",
    "n_sets": 25,
-   "n_logged": 27,
+   "n_logged": 25,
    "not_recorded_ok": null,
    "prior_model": true,
    "recall": 0.88,
@@ -121,15 +121,15 @@
    ],
    "rep_count_mae": 0.174,
    "verdict_consistent": 0.826,
-   "recall_unlogged_set": 0.792,
-   "recall_invisible_set": 0.88,
+   "recall_unlogged_set": 0.833,
+   "recall_invisible_set": 0.72,
    "invisible_set_skipped": false,
    "sensor_only": {
     "mode": "other workouts",
     "n_sets": 25,
     "trained_on_sets": 67,
     "found": 22,
-    "false_sets": null,
+    "false_sets": 8,
     "unmatched_found": 8,
     "named": 15,
     "n_reps_checked": 25,
@@ -143,7 +143,7 @@
  "classifier_loso": {
   "n_sessions": 4,
   "n_test_sets": 87,
-  "acc": 0.77,
+  "acc": 0.759,
   "per_session": {
    "2026-11-01": {
     "n": 19,
@@ -159,7 +159,7 @@
    },
    "2026-11-29": {
     "n": 25,
-    "acc": 0.8
+    "acc": 0.76
    }
   }
  }
