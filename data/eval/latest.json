@@ -1,6 +1,6 @@
 {
- "when": "2026-11-29T11:19:49+00:00",
- "commit": "d839582",
+ "when": "2026-11-29T11:42:44+00:00",
+ "commit": "441f0c0",
  "n_trusted_sessions": 4,
  "detection": {
   "recall": 0.967,
@@ -29,7 +29,7 @@
    "mean_iou": 0.765,
    "missed": [],
    "rep_count_mae": 0.364,
-   "verdict_consistent": 0.727,
+   "verdict_consistent": 0.773,
    "recall_unlogged_set": 0.857,
    "recall_invisible_set": 1.0,
    "invisible_set_skipped": false,
