@@ -208,22 +208,7 @@
    "rpe": null,
    "warmup": false,
    "set": 3
-  },
-  {
-   "exercise": "Lateral Raise (Dumbbell)",
-   "kg": 0.0,
-   "reps": 12,
-   "rpe": null,
-   "warmup": false,
-   "set": 1
-  },
-  {
-   "exercise": "Lateral Raise (Dumbbell)",
-   "kg": 8.0,
-   "reps": 12,
-   "rpe": null,
-   "warmup": false,
-   "set": 2
   }
- ]
+ ],
+ "note": "Lateral Raise (Dumbbell) 2 sets (0 kg x 12, 8 kg x 12) were in the Hevy log but not done (user, 2026-11-29); removed. log_source.txt is the log as received."
 }

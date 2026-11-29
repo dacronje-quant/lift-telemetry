@@ -203,25 +203,7 @@
    "t_end": 4036.97,
    "score": 2.135,
    "n_sensed": 5
-  },
-  {
-   "log_index": 26,
-   "skipped": true,
-   "t_start": null,
-   "t_end": null,
-   "score": null,
-   "n_sensed": 0,
-   "unsure": true
-  },
-  {
-   "log_index": 27,
-   "skipped": true,
-   "t_start": null,
-   "t_end": null,
-   "score": null,
-   "n_sensed": 0,
-   "unsure": true
   }
  ],
- "note": "Reviewed 2026-11-29: bench, squat, deadlift, pulldown windows checked against overview and zoomed gravity/impact plots. Squat 90 kg window extended to the rack at 1433.5 s (reps ran to ~1432 s). Deadlift 110/130 kg sets: 3 floor impacts each, as logged. Triceps Pushdown + Hammer Curl superset (Hevy superset_id 0): pushdowns at 3729, 3831, 3950 s alternate with curls at 3775, 3884, 4017 s. Lateral raises (log 26-27) not found in the recording: after the last curl only walking and phone handling until it stops at 4086 s (Hevy finish 09:25:20 = 4058 s) -> skipped + unsure until the user confirms."
+ "note": "Reviewed 2026-11-29: bench, squat, deadlift, pulldown windows checked against overview and zoomed gravity/impact plots. Squat 90 kg window extended to the rack at 1433.5 s (reps ran to ~1432 s). Deadlift 110/130 kg sets: 3 floor impacts each, as logged. Triceps Pushdown + Hammer Curl superset (Hevy superset_id 0): pushdowns at 3729, 3831, 3950 s alternate with curls at 3775, 3884, 4017 s. Lateral raises (log 26-27): not done (user confirmed), removed from log.json."
 }
