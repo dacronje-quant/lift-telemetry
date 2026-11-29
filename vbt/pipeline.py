@@ -193,7 +193,7 @@ def analyze_sets(data, logged, wins, groups, placement="wrist"):
         t0, t1 = w["t_start"], w["t_end"]
         res = analyze_set(data, t0, t1, g["key"], placement=placement, profile=h.get("profile"))
         reps = res["reps"]
-        flag, delta, bouts, bouts_clean = count_verdict(reps, h["reps"], prof["bouts"]) if reps \
+        flag, delta, bouts, bouts_clean = count_verdict(reps, h["reps"], prof["bouts"], res.get("floor_reps")) if reps \
             else ("watch fewer", h["reps"], [0], [0])
         if w.get("reps_unsure") and flag in ("watch fewer", "watch more"):
             flag = "log unsure"          # the user isn't sure of the logged count: no verdict
@@ -210,7 +210,9 @@ def analyze_sets(data, logged, wins, groups, placement="wrist"):
         a_f = np.interp(d["t"], res["t"], res["a_up"])
         s = {**base, "skipped": False, "window": [t0, t1], "span": [R(span[0], 2), R(span[1], 2)],
              "auto_score": w.get("score"), "channel": res.get("channel"),
-             "sensor_reps": len(reps), "clean_reps": sum(r["ok"] for r in reps),
+             "sensor_reps": W.counted_reps(res, prof["bouts"]) if reps else 0,
+             "clean_reps": sum(r["ok"] for r in reps), "cycles": len(reps),
+             "floor_reps": res.get("floor_reps"),
              "sensor_range": _count_range(data, t0, t1, g["key"], placement, h.get("profile")),
              "profile_source": "personal" if h.get("profile") else "generic",
              "bouts": bouts, "bouts_clean": bouts_clean, "flag": flag, "delta": delta,

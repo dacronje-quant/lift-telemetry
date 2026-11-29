@@ -629,3 +629,22 @@ def test_first_look_skips_sessions_scored_before(tmp_path):
                                                    {"session": "new", "sensor_only": so}]}
     fl = update_first_look(sb, tmp_path / "fl.json", scored_before={"old"})
     assert set(fl) == {"new"}
+
+
+def test_floor_contacts_count_deadlift_touchdowns():
+    """Sharp landings 4 s apart count once each; a weaker jolt 1.5 s after one (the bar
+    settling) and a last touch-down just after the window still count right."""
+    import numpy as np
+    from vbt.workout import floor_contacts, count_verdict
+    fs = 25.0
+    t = np.arange(0, 60, 1 / fs)
+    rng = np.random.default_rng(0)
+    acc = rng.normal(0, 0.05, (len(t), 3))
+    grav = np.tile([0, 0, 9.81], (len(t), 1))
+    for tc, a in [(14, 30), (18, 30), (22, 30), (23.5, 12), (26, 30)]:
+        acc[int(tc * fs), 2] += a
+    data = {"t": t, "acc": acc, "grav": grav}
+    c = floor_contacts(data, 10, 25)            # window ends before the last touch-down
+    assert len(c) == 4 and abs(c[-1] - 26) < 0.1
+    assert count_verdict([], 4, 1, floor_reps=4)[0] == "match"
+    assert count_verdict([], 5, 1, floor_reps=4)[0] == "watch fewer"     # no cycles: falls back

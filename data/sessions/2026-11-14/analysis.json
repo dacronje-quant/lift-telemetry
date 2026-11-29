@@ -11,26 +11,26 @@
 "last_rep_s": 3893.05,
 "work_span_min": 61.7,
 "logged_reps": 160,
-"sensor_reps": 169,
-"sensor_reps_cmp": 169.0,
+"sensor_reps": 167,
+"sensor_reps_cmp": 167.0,
 "tut_s": 424.0,
 "work_density_pct": 11.5,
 "volume_kg": 9154.0,
 "median_rest_s": 156.0,
-"n_match": 12,
-"n_ambiguous": 4,
-"n_fewer": 5,
+"n_match": 15,
+"n_ambiguous": 2,
+"n_fewer": 4,
 "n_more": 2,
 "n_not_seen": 0
 },
 "shadow": {
 "mode": "other workouts",
 "n_sets": 21,
-"trained_on_sets": 46,
-"found": 17,
+"trained_on_sets": 71,
+"found": 18,
 "false_sets": null,
 "unmatched_found": 5,
-"named": 11,
+"named": 10,
 "n_reps_checked": 21,
 "reps_exact": 5,
 "reps_within1": 12,
@@ -66,6 +66,8 @@
 "channel": "pos",
 "sensor_reps": 7,
 "clean_reps": 6,
+"cycles": 7,
+"floor_reps": null,
 "sensor_range": [
 7,
 7
@@ -131,6 +133,8 @@
 "channel": "pos",
 "sensor_reps": 4,
 "clean_reps": 4,
+"cycles": 4,
+"floor_reps": null,
 "sensor_range": [
 4,
 4
@@ -196,6 +200,8 @@
 "channel": "pos",
 "sensor_reps": 5,
 "clean_reps": 5,
+"cycles": 5,
+"floor_reps": null,
 "sensor_range": [
 5,
 5
@@ -261,6 +267,8 @@
 "channel": "pos",
 "sensor_reps": 5,
 "clean_reps": 5,
+"cycles": 5,
+"floor_reps": null,
 "sensor_range": [
 3,
 6
@@ -326,6 +334,8 @@
 "channel": "pos",
 "sensor_reps": 5,
 "clean_reps": 5,
+"cycles": 5,
+"floor_reps": null,
 "sensor_range": [
 5,
 5
@@ -391,6 +401,8 @@
 "channel": "pos",
 "sensor_reps": 5,
 "clean_reps": 4,
+"cycles": 5,
+"floor_reps": 5,
 "sensor_range": [
 5,
 5
@@ -454,20 +466,22 @@
 ],
 "auto_score": null,
 "channel": "pos",
-"sensor_reps": 6,
+"sensor_reps": 5,
 "clean_reps": 4,
+"cycles": 6,
+"floor_reps": 5,
 "sensor_range": [
 5,
 6
 ],
 "profile_source": "generic",
 "bouts": [
-6
+5
 ],
 "bouts_clean": [
 4
 ],
-"flag": "ambiguous",
+"flag": "match",
 "delta": 0,
 "mean_velocity": 0.488,
 "best_velocity": 0.514,
@@ -519,21 +533,23 @@
 ],
 "auto_score": null,
 "channel": "pos",
-"sensor_reps": 4,
+"sensor_reps": 5,
 "clean_reps": 4,
+"cycles": 4,
+"floor_reps": 5,
 "sensor_range": [
 3,
 4
 ],
 "profile_source": "generic",
 "bouts": [
-4
+5
 ],
 "bouts_clean": [
 4
 ],
-"flag": "watch fewer",
-"delta": 1,
+"flag": "match",
+"delta": 0,
 "mean_velocity": 0.458,
 "best_velocity": 0.5,
 "velocity_loss_pct": 10.7,
@@ -586,6 +602,8 @@
 "channel": "pos",
 "sensor_reps": 5,
 "clean_reps": 4,
+"cycles": 5,
+"floor_reps": 5,
 "sensor_range": [
 5,
 5
@@ -649,20 +667,22 @@
 ],
 "auto_score": null,
 "channel": "pos",
-"sensor_reps": 5,
+"sensor_reps": 3,
 "clean_reps": 2,
+"cycles": 5,
+"floor_reps": 3,
 "sensor_range": [
 5,
 6
 ],
 "profile_source": "generic",
 "bouts": [
-5
+3
 ],
 "bouts_clean": [
 2
 ],
-"flag": "ambiguous",
+"flag": "match",
 "delta": 0,
 "mean_velocity": null,
 "best_velocity": null,
@@ -716,6 +736,8 @@
 "channel": "pos",
 "sensor_reps": 8,
 "clean_reps": 7,
+"cycles": 8,
+"floor_reps": null,
 "sensor_range": [
 8,
 8
@@ -781,6 +803,8 @@
 "channel": "pos",
 "sensor_reps": 6,
 "clean_reps": 5,
+"cycles": 6,
+"floor_reps": null,
 "sensor_range": [
 6,
 6
@@ -846,6 +870,8 @@
 "channel": "pos",
 "sensor_reps": 7,
 "clean_reps": 7,
+"cycles": 7,
+"floor_reps": null,
 "sensor_range": [
 7,
 7
@@ -911,6 +937,8 @@
 "channel": "pos",
 "sensor_reps": 6,
 "clean_reps": 6,
+"cycles": 6,
+"floor_reps": null,
 "sensor_range": [
 6,
 6
@@ -976,6 +1004,8 @@
 "channel": "pos",
 "sensor_reps": 6,
 "clean_reps": 6,
+"cycles": 6,
+"floor_reps": null,
 "sensor_range": [
 6,
 6
@@ -1041,6 +1071,8 @@
 "channel": "gy",
 "sensor_reps": 10,
 "clean_reps": 5,
+"cycles": 10,
+"floor_reps": null,
 "sensor_range": [
 10,
 11
@@ -1106,6 +1138,8 @@
 "channel": "pos",
 "sensor_reps": 25,
 "clean_reps": 24,
+"cycles": 25,
+"floor_reps": null,
 "sensor_range": [
 23,
 25
@@ -1171,6 +1205,8 @@
 "channel": "pos",
 "sensor_reps": 4,
 "clean_reps": 3,
+"cycles": 4,
+"floor_reps": null,
 "sensor_range": [
 4,
 4
@@ -1236,6 +1272,8 @@
 "channel": "pos",
 "sensor_reps": 8,
 "clean_reps": 7,
+"cycles": 8,
+"floor_reps": null,
 "sensor_range": [
 8,
 8
@@ -1301,6 +1339,8 @@
 "channel": "gx",
 "sensor_reps": 12,
 "clean_reps": 12,
+"cycles": 12,
+"floor_reps": null,
 "sensor_range": [
 12,
 12
@@ -1366,6 +1406,8 @@
 "channel": "gx",
 "sensor_reps": 10,
 "clean_reps": 10,
+"cycles": 10,
+"floor_reps": null,
 "sensor_range": [
 10,
 10
@@ -1431,6 +1473,8 @@
 "channel": "gx",
 "sensor_reps": 10,
 "clean_reps": 10,
+"cycles": 10,
+"floor_reps": null,
 "sensor_range": [
 10,
 10
@@ -1496,6 +1540,8 @@
 "channel": "gx",
 "sensor_reps": 6,
 "clean_reps": 6,
+"cycles": 6,
+"floor_reps": null,
 "sensor_range": [
 6,
 6

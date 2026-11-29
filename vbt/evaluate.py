@@ -65,7 +65,7 @@ def eval_session(sid, root=SESSIONS, stress=True):
         if g.get("reps_unsure"):
             continue                     # logged count not trusted: no verdict against it
         prof = PROFILES.get(h["exercise_key"], PROFILES["auto"])
-        v = count_verdict(a["reps"], h["reps"], prof["bouts"])[0] if a["reps"] else "watch fewer"
+        v = count_verdict(a["reps"], h["reps"], prof["bouts"], a.get("floor_reps"))[0] if a["reps"] else "watch fewer"
         verdict_ok.append(v in ("match", "ambiguous"))
     res = {"session": sid, "n_sets": ev["n_scored"], "n_logged": len(logged),
            "not_recorded_ok": ev["not_recorded_ok"], "prior_model": prior is not None,

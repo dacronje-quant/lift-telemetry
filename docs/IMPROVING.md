@@ -37,6 +37,16 @@ What limits it now, and the fix each needs:
   94 -> 100%) and +1 sensor-only set; prototypes built from the trimmed spans cost 2 sets, so
   evidence keeps every cycle (`ghost_bottom=False`). Kinematics of slow pulls are still poor
   (velocity unreliable); the per-set band and rest-anchored integration remain open.
+  2026-11-29 (17 checked deadlift sets, 4 days): with a known window the count is now the
+  number of **floor contacts** (`workout.floor_contacts`: jolt > 20x session median, up to
+  2 s past the window, settle jolts dropped): exact 3 -> 9 of 17, mean error 1.41 -> 0.47,
+  better on every workout. Not used sensor-only: over whole motion blocks it caught setup
+  and plate jolts (readiness 29.3 -> 23.2%), over the rep chain it fixed 3 sets and broke 3.
+  Open: an extra jolt before the first pull (bar set down / rolled in: Nov 29 110 and 130 kg)
+  and soft touches at warm-up weights (Nov 1 60 kg).
+- **Bench overcounts by one** (Nov 29: 5 of 7 sets, 9 of 20 over 4 days): the unrack lift-off
+  is counted as a rep. The edge-extension rule adds it; a bench-specific "first cycle starts
+  from the rack" test is the next thing to try.
 - **Mid-set pauses** (pulldown set 1 on Nov 14: 4 pulls, 4.8 s pause, 4 pulls -> counted 4):
   the second chain is more than 4 s from the first and is dropped.
 - **Barely visible machine work** (lying leg curl: 7-8 cm wrist ripple, twice per rep): "auto"

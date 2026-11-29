@@ -35,7 +35,7 @@ GHOST_BOTTOM_LIFTS = ("deadlift",)   # rest-at-bottom lifts that also get ghost 
 #          hands); the aligner may skip such sets cheaply
 PROFILES = {
     "bench":    dict(channel="pos", rest="top", conc=+1, bouts=1, mvt=0.17),
-    "deadlift": dict(channel="pos", rest="bottom", conc=+1, bouts=1, mvt=0.15),
+    "deadlift": dict(channel="pos", rest="bottom", conc=+1, bouts=1, mvt=0.15, floor=True),
     "rdl":      dict(channel="pos", rest="top", conc=+1, bouts=1, mvt=None),
     "squat":    dict(channel="pos", rest="top", conc=+1, bouts=1, mvt=0.30),
     "ohp":      dict(channel="pos", rest="bottom", conc=+1, bouts=1, mvt=0.19),
@@ -142,7 +142,7 @@ def split_bouts(reps, n_bouts):
     return [list(reps[edges[j]:edges[j + 1]]) for j in range(len(edges) - 1)]
 
 
-def count_verdict(reps, logged, n_bouts=1):
+def count_verdict(reps, logged, n_bouts=1, floor_reps=None):
     """Compare a logged rep count with what the watch saw.
 
     Each unit (the set, or each bout of a unilateral set) has an ambiguity
@@ -153,6 +153,10 @@ def count_verdict(reps, logged, n_bouts=1):
     units = split_bouts(reps, n_bouts)
     bouts = [len(u) for u in units]
     clean = [sum(r["ok"] for r in u) for u in units]
+    if floor_reps is not None and floor_reps >= 2 and n_bouts == 1 and floor_reps == logged:
+        # floor lifts: the floor contacts are the count (see floor_contacts); when they
+        # disagree with the log, the cycle interval below still decides the verdict
+        return "match", 0, [floor_reps], clean
     verdicts = []
     for lo_n, hi_n in zip(clean, bouts):
         if hi_n == logged:
@@ -330,6 +334,62 @@ def profile_for(exercise, placement="wrist"):
     return prof
 
 
+FLOOR_K = 20          # a floor contact: jolt in vertical acceleration > 20x the session median
+FLOOR_POST_S = 2.0    # ...looked for until 2 s after the window (the last rep's touch-down)
+FLOOR_MERGE_S = 1.0   # jolts closer than this are one contact
+FLOOR_SETTLE = 0.6    # a contact < 0.6 x the median spacing after a stronger one = bar settling
+_JOLT_MED = {}
+
+
+def _session_jolt(data):
+    key = (id(data), len(data["t"]))
+    if key not in _JOLT_MED:
+        a_up = vertical_acceleration(data["acc"], data["grav"])
+        j = np.abs(np.diff(a_up, prepend=a_up[0]))
+        _JOLT_MED.clear()
+        _JOLT_MED[key] = (j, float(np.median(j)) + 1e-9)
+    return _JOLT_MED[key]
+
+
+def floor_contacts(data, t0, t1, post=FLOOR_POST_S):
+    """Times of the bar touching the floor in [t0, t1 + post] (floor lifts, known window).
+
+    Every deadlift rep ends with a sharp jolt as the plates land: the purple ticks of the
+    review overview. Counting them is far steadier than counting position cycles, which
+    split slow heavy pulls (measured 2026-11-29 on the 17 checked deadlift sets of 4
+    workouts: exact 3 -> 9 of 17, mean error 1.41 -> 0.47 reps, parameters fixed, not
+    searched: the overview's own 20x threshold, 1 s merge, 0.6 settle). Windows drawn by
+    hand end before the final touch-down (all 5 on Nov 14), hence the 2 s look-ahead.
+    """
+    j, med = _session_jolt(data)
+    t = data["t"]
+    m = np.flatnonzero((t >= t0) & (t <= t1 + post) & (j > FLOOR_K * med))
+    ev = []                                   # [first t, last t, peak]
+    for k in m:
+        if ev and t[k] - ev[-1][1] <= FLOOR_MERGE_S:
+            ev[-1][1] = t[k]
+            ev[-1][2] = max(ev[-1][2], j[k])
+        else:
+            ev.append([t[k], t[k], j[k]])
+    if len(ev) >= 3:
+        sp = float(np.median(np.diff([e[0] for e in ev])))
+        keep = [ev[0]]
+        for e in ev[1:]:
+            if e[0] - keep[-1][0] >= FLOOR_SETTLE * sp:
+                keep.append(e)
+            elif e[2] > keep[-1][2]:
+                keep[-1] = e
+        ev = keep
+    return [float(e[0]) for e in ev]
+
+
+def counted_reps(res, n_bouts=1):
+    """The single rep count for a set: floor contacts for floor lifts when >= 2 were
+    found, otherwise every detected cycle."""
+    fr = res.get("floor_reps")
+    return fr if fr is not None and fr >= 2 and n_bouts == 1 else len(res["reps"])
+
+
 def analyze_set(data, t0, t1, exercise, fs=100.0, placement="wrist", profile=None, extend=1,
                 ghost_bottom=True):
     """Count reps and compute per-rep kinematics for one set window.
@@ -433,6 +493,12 @@ def analyze_set(data, t0, t1, exercise, fs=100.0, placement="wrist", profile=Non
     out = {"exercise": exercise, "channel": channel, "rest": rest, "t": t, "pos": pos,
            "chan": chan, "a_up": a_f,
            "turns": turns, "reps": [asdict(r) for r in reps], "rep_count": len(reps)}
+    if prof.get("floor") and extend and "acc" in data and "grav" in data:
+        # Only with a known window (log, checked set). In sensor-only discovery (extend=0)
+        # the window is a whole motion block with setup and plate jolts: counting over it
+        # cost readiness 29.3 -> 23.2%, and over the rep chain alone it fixed 3 deadlift
+        # sets and broke 3 (2026-11-29), so cycles stay the count there.
+        out["floor_reps"] = len(floor_contacts(data, t0, t1))
     good = [r for r in reps if r.ok]
     if good:
         mv = np.array([r.mean_velocity for r in good])

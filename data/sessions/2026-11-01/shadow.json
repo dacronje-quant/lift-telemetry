@@ -1,15 +1,15 @@
 {
 "mode": "other workouts",
 "n_sets": 22,
-"trained_on_sets": 45,
+"trained_on_sets": 70,
 "found": 22,
 "false_sets": 5,
 "unmatched_found": 5,
-"named": 13,
+"named": 16,
 "n_reps_checked": 22,
 "reps_exact": 9,
 "reps_within1": 13,
-"fully_right": 7,
+"fully_right": 8,
 "rows": [
 {
 "set": 1,
@@ -97,7 +97,7 @@
 "logged": 5,
 "found": true,
 "reps_checked": true,
-"guess": "Lat Pulldown (Cable)",
+"guess": "Pulldown (Wide Parellel Grip)",
 "known": true,
 "named": false,
 "sensed": [
@@ -193,9 +193,9 @@
 "logged": 10,
 "found": true,
 "reps_checked": true,
-"guess": "Lat Pulldown (Cable)",
+"guess": "Pulldown (Wide Parellel Grip)",
 "known": true,
-"named": false,
+"named": true,
 "sensed": [
 12
 ],
@@ -209,9 +209,9 @@
 "logged": 12,
 "found": true,
 "reps_checked": true,
-"guess": "Lat Pulldown (Cable)",
+"guess": "Pulldown (Wide Parellel Grip)",
 "known": true,
-"named": false,
+"named": true,
 "sensed": [
 11
 ],
@@ -225,9 +225,9 @@
 "logged": 12,
 "found": true,
 "reps_checked": true,
-"guess": "Lat Pulldown (Cable)",
+"guess": "Pulldown (Wide Parellel Grip)",
 "known": true,
-"named": false,
+"named": true,
 "sensed": [
 12
 ],
@@ -368,7 +368,7 @@
 {
 "t_start": 25.22,
 "t_end": 45.56,
-"guess": "Triceps Rope Pushdown",
+"guess": "Triceps Pushdown",
 "reps": 8
 },
 {
@@ -396,6 +396,6 @@
 "reps": 7
 }
 ],
-"readiness_pct": 31.8,
+"readiness_pct": 36.4,
 "reference": "checked windows"
 }

@@ -512,6 +512,8 @@
 "channel": "gx",
 "sensor_reps": 10,
 "clean_reps": 10,
+"cycles": 10,
+"floor_reps": null,
 "sensor_range": [
 10,
 10
@@ -577,6 +579,8 @@
 "channel": "gx",
 "sensor_reps": 10,
 "clean_reps": 9,
+"cycles": 10,
+"floor_reps": null,
 "sensor_range": [
 10,
 10
@@ -642,6 +646,8 @@
 "channel": "gx",
 "sensor_reps": 8,
 "clean_reps": 6,
+"cycles": 8,
+"floor_reps": null,
 "sensor_range": [
 8,
 8
