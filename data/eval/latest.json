@@ -1,18 +1,18 @@
 {
- "when": "2026-12-06T13:36:57+00:00",
- "commit": "249ddbe",
+ "when": "2026-12-06T13:50:15+00:00",
+ "commit": "22ffcb7",
  "n_trusted_sessions": 5,
  "detection": {
   "recall": 0.973,
   "mean_iou": 0.848
  },
  "sensor_only": {
-  "fully_right_pct": 27.0,
+  "fully_right_pct": 27.3,
   "found_pct": 89.1,
   "named_pct": 60.9,
-  "reps_exact_pct": 30.0,
+  "reps_exact_pct": 30.3,
   "n_sets": 110,
-  "n_reps_checked": 100,
+  "n_reps_checked": 99,
   "false_sets": 25,
   "modes": [
    "other workouts"
@@ -149,7 +149,7 @@
    "mean_iou": 1.0,
    "missed": [],
    "rep_count_mae": 0.0,
-   "verdict_consistent": 0.556,
+   "verdict_consistent": 0.588,
    "recall_unlogged_set": 1.0,
    "recall_invisible_set": 1.0,
    "invisible_set_skipped": true,
@@ -161,11 +161,11 @@
     "false_sets": 8,
     "unmatched_found": 8,
     "named": 12,
-    "n_reps_checked": 18,
+    "n_reps_checked": 17,
     "reps_exact": 2,
     "reps_within1": 11,
     "fully_right": 2,
-    "readiness_pct": 11.1
+    "readiness_pct": 11.8
    }
   }
  ],
