@@ -1,19 +1,19 @@
 {
- "when": "2026-12-06T13:29:16+00:00",
- "commit": "63e68f0",
+ "when": "2026-12-06T13:36:57+00:00",
+ "commit": "249ddbe",
  "n_trusted_sessions": 5,
  "detection": {
   "recall": 0.973,
   "mean_iou": 0.848
  },
  "sensor_only": {
-  "fully_right_pct": 21.0,
-  "found_pct": 88.2,
-  "named_pct": 56.4,
-  "reps_exact_pct": 27.0,
+  "fully_right_pct": 27.0,
+  "found_pct": 89.1,
+  "named_pct": 60.9,
+  "reps_exact_pct": 30.0,
   "n_sets": 110,
   "n_reps_checked": 100,
-  "false_sets": 32,
+  "false_sets": 25,
   "modes": [
    "other workouts"
   ]
@@ -38,14 +38,14 @@
     "n_sets": 22,
     "trained_on_sets": 88,
     "found": 22,
-    "false_sets": 8,
-    "unmatched_found": 8,
-    "named": 13,
+    "false_sets": 5,
+    "unmatched_found": 5,
+    "named": 16,
     "n_reps_checked": 22,
     "reps_exact": 9,
     "reps_within1": 12,
-    "fully_right": 7,
-    "readiness_pct": 31.8
+    "fully_right": 8,
+    "readiness_pct": 36.4
    }
   },
   {
@@ -68,13 +68,13 @@
     "trained_on_sets": 89,
     "found": 18,
     "false_sets": null,
-    "unmatched_found": 8,
-    "named": 9,
+    "unmatched_found": 5,
+    "named": 11,
     "n_reps_checked": 21,
     "reps_exact": 5,
     "reps_within1": 12,
-    "fully_right": 2,
-    "readiness_pct": 9.5
+    "fully_right": 3,
+    "readiness_pct": 14.3
    }
   },
   {
@@ -96,14 +96,14 @@
     "n_sets": 24,
     "trained_on_sets": 86,
     "found": 20,
-    "false_sets": 6,
-    "unmatched_found": 6,
-    "named": 12,
+    "false_sets": 4,
+    "unmatched_found": 4,
+    "named": 13,
     "n_reps_checked": 14,
-    "reps_exact": 6,
-    "reps_within1": 10,
-    "fully_right": 5,
-    "readiness_pct": 35.7
+    "reps_exact": 7,
+    "reps_within1": 11,
+    "fully_right": 7,
+    "readiness_pct": 50.0
    }
   },
   {
@@ -128,15 +128,15 @@
     "mode": "other workouts",
     "n_sets": 25,
     "trained_on_sets": 85,
-    "found": 21,
-    "false_sets": 10,
-    "unmatched_found": 10,
-    "named": 16,
+    "found": 22,
+    "false_sets": 8,
+    "unmatched_found": 8,
+    "named": 15,
     "n_reps_checked": 25,
-    "reps_exact": 5,
-    "reps_within1": 15,
-    "fully_right": 5,
-    "readiness_pct": 20.0
+    "reps_exact": 7,
+    "reps_within1": 17,
+    "fully_right": 7,
+    "readiness_pct": 28.0
    }
   },
   {

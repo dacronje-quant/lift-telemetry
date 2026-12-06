@@ -1,15 +1,15 @@
 {
 "mode": "other workouts",
 "n_sets": 25,
-"trained_on_sets": 67,
+"trained_on_sets": 85,
 "found": 22,
 "false_sets": 8,
 "unmatched_found": 8,
 "named": 15,
 "n_reps_checked": 25,
-"reps_exact": 8,
+"reps_exact": 7,
 "reps_within1": 17,
-"fully_right": 8,
+"fully_right": 7,
 "rows": [
 {
 "set": 1,
@@ -97,7 +97,7 @@
 "logged": 6,
 "found": true,
 "reps_checked": true,
-"guess": "Lat Pulldown (Cable)",
+"guess": "Pulldown (Wide Parellel Grip)",
 "known": true,
 "named": false,
 "sensed": [
@@ -145,7 +145,7 @@
 "logged": 5,
 "found": true,
 "reps_checked": true,
-"guess": "Lat Pulldown (Cable)",
+"guess": "Pulldown (Wide Parellel Grip)",
 "known": true,
 "named": false,
 "sensed": [
@@ -197,9 +197,9 @@
 "known": true,
 "named": true,
 "sensed": [
-5
+6
 ],
-"rep_err": 0,
+"rep_err": 1,
 "t_start": 2282.99,
 "t_end": 2317.07
 },
@@ -419,7 +419,7 @@
 {
 "t_start": 2650.65,
 "t_end": 2662.51,
-"guess": "Triceps Pushdown",
+"guess": "Triceps Rope Pushdown",
 "reps": 3
 },
 {
@@ -435,6 +435,6 @@
 "reps": 10
 }
 ],
-"readiness_pct": 32.0,
+"readiness_pct": 28.0,
 "reference": "checked windows"
 }

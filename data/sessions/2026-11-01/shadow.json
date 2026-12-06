@@ -1,14 +1,14 @@
 {
 "mode": "other workouts",
 "n_sets": 22,
-"trained_on_sets": 70,
+"trained_on_sets": 88,
 "found": 22,
 "false_sets": 5,
 "unmatched_found": 5,
 "named": 16,
 "n_reps_checked": 22,
 "reps_exact": 9,
-"reps_within1": 13,
+"reps_within1": 12,
 "fully_right": 8,
 "rows": [
 {
@@ -145,15 +145,15 @@
 "logged": 7,
 "found": true,
 "reps_checked": true,
-"guess": "Deadlift (Barbell)",
+"guess": "Pulldown (Wide Parellel Grip)",
 "known": true,
 "named": false,
 "sensed": [
-8
+9
 ],
-"rep_err": 1,
-"t_start": 1308.1,
-"t_end": 1331.62
+"rep_err": 2,
+"t_start": 1309.32,
+"t_end": 1333.78
 },
 {
 "set": 10,
@@ -161,15 +161,15 @@
 "logged": 7,
 "found": true,
 "reps_checked": true,
-"guess": "Deadlift (Barbell)",
+"guess": "Bench Press (Barbell)",
 "known": true,
 "named": false,
 "sensed": [
-10
+15
 ],
-"rep_err": 3,
-"t_start": 1405.9,
-"t_end": 1438.56
+"rep_err": 8,
+"t_start": 1407.36,
+"t_end": 1442.26
 },
 {
 "set": 11,
@@ -368,7 +368,7 @@
 {
 "t_start": 25.22,
 "t_end": 45.56,
-"guess": "Triceps Pushdown",
+"guess": "Triceps Rope Pushdown",
 "reps": 8
 },
 {

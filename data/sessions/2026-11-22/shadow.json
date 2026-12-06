@@ -1,15 +1,15 @@
 {
 "mode": "other workouts",
 "n_sets": 24,
-"trained_on_sets": 68,
+"trained_on_sets": 86,
 "found": 20,
 "false_sets": 4,
 "unmatched_found": 4,
-"named": 9,
+"named": 13,
 "n_reps_checked": 14,
-"reps_exact": 6,
-"reps_within1": 10,
-"fully_right": 5,
+"reps_exact": 7,
+"reps_within1": 11,
+"fully_right": 7,
 "rows": [
 {
 "set": 1,
@@ -178,9 +178,9 @@
 "logged": 10,
 "found": true,
 "reps_checked": true,
-"guess": "Pulldown (Wide Parellel Grip)",
+"guess": "Bench Press (Barbell)",
 "known": true,
-"named": false,
+"named": true,
 "sensed": [
 10
 ],
@@ -194,9 +194,9 @@
 "logged": 10,
 "found": true,
 "reps_checked": true,
-"guess": "Bulgarian Split Squat (Dumbbell)",
+"guess": "Bench Press (Barbell)",
 "known": true,
-"named": false,
+"named": true,
 "sensed": [
 9
 ],
@@ -210,14 +210,13 @@
 "logged": 8,
 "found": true,
 "reps_checked": true,
-"guess": "Bulgarian Split Squat (Dumbbell)",
+"guess": "Bench Press (Barbell)",
 "known": true,
-"named": false,
+"named": true,
 "sensed": [
-7,
-1
+8
 ],
-"rep_err": 7,
+"rep_err": 0,
 "t_start": 2863.81,
 "t_end": 2887.49
 },
@@ -227,9 +226,9 @@
 "logged": 8,
 "found": true,
 "reps_checked": true,
-"guess": "Squat (Barbell)",
+"guess": "Bench Press (Barbell)",
 "known": true,
-"named": false,
+"named": true,
 "sensed": [
 9
 ],
@@ -364,15 +363,15 @@
 ],
 "unmatched": [
 {
-"t_start": 480.95,
-"t_end": 489.75,
-"guess": "Bench Press (Barbell)",
+"t_start": 478.49,
+"t_end": 495.29,
+"guess": "Triceps Rope Pushdown",
 "reps": 3
 },
 {
 "t_start": 1362.43,
 "t_end": 1372.39,
-"guess": "Lateral Raise (Dumbbell)",
+"guess": "Single Arm Lateral Raise (Cable)",
 "reps": 3
 },
 {
@@ -388,6 +387,6 @@
 "reps": 5
 }
 ],
-"readiness_pct": 35.7,
+"readiness_pct": 50.0,
 "reference": "checked windows"
 }

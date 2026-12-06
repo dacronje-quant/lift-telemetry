@@ -1,11 +1,11 @@
 {
 "mode": "other workouts",
 "n_sets": 21,
-"trained_on_sets": 71,
+"trained_on_sets": 89,
 "found": 18,
 "false_sets": null,
 "unmatched_found": 5,
-"named": 10,
+"named": 11,
 "n_reps_checked": 21,
 "reps_exact": 5,
 "reps_within1": 12,
@@ -65,7 +65,7 @@
 "logged": 5,
 "found": true,
 "reps_checked": true,
-"guess": "Lat Pulldown (Cable)",
+"guess": "Pulldown (Wide Parellel Grip)",
 "known": true,
 "named": false,
 "sensed": [
@@ -97,7 +97,7 @@
 "logged": 5,
 "found": true,
 "reps_checked": true,
-"guess": "Lat Pulldown (Cable)",
+"guess": "Pulldown (Wide Parellel Grip)",
 "known": true,
 "named": false,
 "sensed": [
@@ -159,24 +159,24 @@
 "set": 10,
 "label": "Deadlift (Barbell)",
 "logged": 3,
+"found": false,
+"reps_checked": true
+},
+{
+"set": 11,
+"label": "Bench Press (Barbell)",
+"logged": 8,
 "found": true,
 "reps_checked": true,
 "guess": "Pulldown (Wide Parellel Grip)",
 "known": true,
 "named": false,
 "sensed": [
-6
+12
 ],
-"rep_err": 3,
-"t_start": 1919.56,
-"t_end": 1938.88
-},
-{
-"set": 11,
-"label": "Bench Press (Barbell)",
-"logged": 8,
-"found": false,
-"reps_checked": true
+"rep_err": 4,
+"t_start": 2210.84,
+"t_end": 2240.1
 },
 {
 "set": 12,
@@ -200,7 +200,7 @@
 "logged": 6,
 "found": true,
 "reps_checked": true,
-"guess": "Lat Pulldown (Cable)",
+"guess": "Pulldown (Wide Parellel Grip)",
 "known": true,
 "named": false,
 "sensed": [
@@ -310,9 +310,9 @@
 "logged": 10,
 "found": true,
 "reps_checked": true,
-"guess": "Triceps Pushdown",
+"guess": "Triceps Rope Pushdown",
 "known": true,
-"named": false,
+"named": true,
 "sensed": [
 11
 ],
@@ -331,7 +331,7 @@
 {
 "t_start": 536.28,
 "t_end": 547.46,
-"guess": "Lat Pulldown (Cable)",
+"guess": "Pulldown (Wide Parellel Grip)",
 "reps": 3
 },
 {
@@ -349,7 +349,7 @@
 {
 "t_start": 2016.56,
 "t_end": 2036.0,
-"guess": "Triceps Pushdown",
+"guess": "Triceps Rope Pushdown",
 "reps": 6
 }
 ],

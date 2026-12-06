@@ -191,3 +191,17 @@ For every new workout:
   "lift-telemetry" created (Drive + packages; setup script unproven until a fresh session).
   User: Triceps Pushdown (cable bar) and Triceps Rope Pushdown are different exercises
   (`data/aliases.json` "different").
+- 2026-12-05: sixth workout (Full Body A, 18 sets / 6 exercises, 45 min, no gaps), reviewed.
+  Hevy API log; the recording started 3 min after the Hevy clock. Auto placement 18/18, all
+  windows checked and kept. First look: readiness 11.1% (2/18; 16 found, 12 named). New
+  exercise: Single Arm Lateral Raise (Cable) (alias of the dumbbell raise? ask). Pulldown
+  set 1 reads 8 for 12 logged (narrower grip noted). With this workout vbt.personal adopted
+  its first learned setting: Triceps Rope Pushdown counted from gz/bottom (3 workouts,
+  held-out error 0.62 -> 0.00). But sensor-only readiness fell 29.3 -> 21.0%: tried as a
+  hypothesis on every segment, the learned signal found tidy "reps" in other exercises.
+  Fix: sensor-only mode uses generic rep signals (hypotheses and counting; recounting with
+  the learned one after naming still lost 4 exact counts). Readiness 21.0 -> 27.0%, better
+  on 4 workouts, Dec 5 unchanged, log-guided detection unchanged (recall 0.973, IoU 0.848).
+  The rest of the drop is naming: one more rope workout moved prototypes, so rope and bar
+  pushdown (same motion) swap names on Nov 1 / 14. Tried: session-balanced prototypes
+  (no change, reverted).
