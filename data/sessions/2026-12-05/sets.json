@@ -1,0 +1,152 @@
+{
+ "source": "reviewed",
+ "clock": "Sensor Logger seconds_elapsed",
+ "detector": "vbt.align.detect_sets",
+ "prior_model": true,
+ "sets": [
+  {
+   "log_index": 1,
+   "skipped": false,
+   "t_start": 48.65,
+   "t_end": 74.89,
+   "score": 0.982,
+   "n_sensed": 11
+  },
+  {
+   "log_index": 2,
+   "skipped": false,
+   "t_start": 183.13,
+   "t_end": 201.97,
+   "score": 1.111,
+   "n_sensed": 6
+  },
+  {
+   "log_index": 3,
+   "skipped": false,
+   "t_start": 335.65,
+   "t_end": 348.61,
+   "score": 1.365,
+   "n_sensed": 3
+  },
+  {
+   "log_index": 4,
+   "skipped": false,
+   "t_start": 483.05,
+   "t_end": 512.89,
+   "score": 1.382,
+   "n_sensed": 8
+  },
+  {
+   "log_index": 5,
+   "skipped": false,
+   "t_start": 729.65,
+   "t_end": 752.13,
+   "score": 1.477,
+   "n_sensed": 6
+  },
+  {
+   "log_index": 6,
+   "skipped": false,
+   "t_start": 974.13,
+   "t_end": 990.89,
+   "score": 1.397,
+   "n_sensed": 4
+  },
+  {
+   "log_index": 7,
+   "skipped": false,
+   "t_start": 1108.21,
+   "t_end": 1144.61,
+   "score": 0.582,
+   "n_sensed": 14
+  },
+  {
+   "log_index": 8,
+   "skipped": false,
+   "t_start": 1280.85,
+   "t_end": 1305.61,
+   "score": -0.506,
+   "n_sensed": 8
+  },
+  {
+   "log_index": 9,
+   "skipped": false,
+   "t_start": 1429.61,
+   "t_end": 1457.33,
+   "score": 0.457,
+   "n_sensed": 10
+  },
+  {
+   "log_index": 10,
+   "skipped": false,
+   "t_start": 1610.37,
+   "t_end": 1637.41,
+   "score": 1.118,
+   "n_sensed": 11
+  },
+  {
+   "log_index": 11,
+   "skipped": false,
+   "t_start": 1663.29,
+   "t_end": 1690.53,
+   "score": 0.447,
+   "n_sensed": 10
+  },
+  {
+   "log_index": 12,
+   "skipped": false,
+   "t_start": 1762.29,
+   "t_end": 1793.97,
+   "score": 0.521,
+   "n_sensed": 12
+  },
+  {
+   "log_index": 13,
+   "skipped": false,
+   "t_start": 1859.13,
+   "t_end": 1888.29,
+   "score": -0.01,
+   "n_sensed": 10
+  },
+  {
+   "log_index": 14,
+   "skipped": false,
+   "t_start": 1980.21,
+   "t_end": 2010.69,
+   "score": 0.937,
+   "n_sensed": 9
+  },
+  {
+   "log_index": 15,
+   "skipped": false,
+   "t_start": 2148.73,
+   "t_end": 2179.45,
+   "score": 0.013,
+   "n_sensed": 9
+  },
+  {
+   "log_index": 16,
+   "skipped": false,
+   "t_start": 2279.13,
+   "t_end": 2294.13,
+   "score": 1.671,
+   "n_sensed": 4
+  },
+  {
+   "log_index": 17,
+   "skipped": false,
+   "t_start": 2391.33,
+   "t_end": 2437.73,
+   "score": 1.583,
+   "n_sensed": 12
+  },
+  {
+   "log_index": 18,
+   "skipped": false,
+   "t_start": 2567.09,
+   "t_end": 2590.25,
+   "score": 2.028,
+   "n_sensed": 9
+  }
+ ]
+}

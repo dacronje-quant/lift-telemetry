@@ -1,0 +1,36 @@
+{
+ "session_id": "2026-12-05",
+ "title": "Saturday — Full Body A | Strength — 8 Week Block",
+ "log_source": "hevy-api",
+ "log_start_local": "2026-12-05T11:58:20",
+ "sensor": "Apple Watch via Sensor Logger, wrist placement",
+ "sensor_info": {
+  "device": "Watch7.20",
+  "timezone": "Europe/Stockholm",
+  "platform": "watchos",
+  "app": "Sensor Logger",
+  "app_version": "1.69",
+  "placement": "wrist",
+  "format": "sensorlogger-watch",
+  "has_gyro": true,
+  "gravity": "device",
+  "has_attitude": true,
+  "n_samples": 272064
+ },
+ "device": "Watch7.20",
+ "timezone": "Europe/Stockholm",
+ "start_utc": "2026-12-05T11:01:28.933000+00:00",
+ "raw_rate_hz": 100.44,
+ "stored_rate_hz": 25.0,
+ "duration_s": 2708.6,
+ "first_sample_s": 0.174,
+ "coverage": {
+  "recorded_pct": 100.0,
+  "n_gaps": 0,
+  "gaps": []
+ },
+ "n_raw_samples": 272064,
+ "source": "rec.zip",
+ "start_local": "2026-12-05T12:01:28.933000+01:00",
+ "log_minus_recording_s": -189
+}
