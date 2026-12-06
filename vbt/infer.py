@@ -11,8 +11,8 @@ Steps:
    overlapping runs merged;
 2. recognise: nearest personal prototype (vbt.personal.Prototypes) on the segment's motion
    features, then again on the refined rep span;
-3. count: that exercise's profile (learned personal profile when one is adopted, else
-   generic) re-detects the reps and the set's true edges;
+3. count: that exercise's generic profile re-detects the reps and the set's true edges
+   (learned rep signals are for known windows only; learned count mode and norms apply);
 4. filter: keep segments that look like lifting (enough regular, clean reps, range of
    motion plausible for that exercise as you do it); unrecognised but clean, regular
    movement is kept as "unknown exercise";
@@ -56,10 +56,9 @@ def _blocks(data, fs=25.0, gap_s=1.5):
     return [tuple(b) for b in bl]
 
 
-def _count(data, a, b, label, key, prof_by_label, placement, fs):
-    prof = (prof_by_label.get(label) or {}).get("profile")
-    res = analyze_set(data, a, b, key, fs=fs, placement=placement, profile=prof, extend=0)
-    return res
+def _count(data, a, b, key, placement, fs):
+    """Generic rep signal for the exercise (see infer_sets: learned signals are log-guided only)."""
+    return analyze_set(data, a, b, key, fs=fs, placement=placement, profile=None, extend=0)
 
 
 def _quality(reps):
@@ -91,7 +90,12 @@ def infer_sets(data, protos, prof_by_label=None, placement="wrist", fs=50.0, dis
         best = None
         for label in protos.labels:
             key = protos.keys.get(label, "auto")
-            res = _count(data, a - 2, b + 2, label, key, prof_by_label, placement, fs)
+            # generic rep signals only. A learned signal (vbt.personal) is chosen on sets with
+            # known edges; here, tried as a hypothesis on every segment, it also finds tidy
+            # "reps" in other exercises, and with unknown edges it counts worse (2026-12-05:
+            # rope pushdown gz/bottom cost 6 points of readiness; recounting with it after
+            # naming still lost 4 exact counts). Learned count_mode and norms still apply.
+            res = _count(data, a - 2, b + 2, key, placement, fs)
             reps = res["reps"]
             if len(reps) < MIN_REPS:
                 continue
@@ -134,7 +138,7 @@ def infer_sets(data, protos, prof_by_label=None, placement="wrist", fs=50.0, dis
             prev = joined[-1]
             bouts = PROFILES.get(prev["key"], PROFILES["auto"])["bouts"]
             if s["t_start"] - prev["t_end"] <= (15.0 if bouts > 1 else 4.0):
-                res = _count(data, prev["t_start"], s["t_end"], s["label"], s["key"], prof_by_label, placement, fs)
+                res = _count(data, prev["t_start"], s["t_end"], s["key"], placement, fs)
                 reps = res["reps"]
                 prev.update(t_end=s["t_end"], reps=len(reps), clean_reps=sum(r["ok"] for r in reps),
                             bouts=[len(u) for u in split_bouts(reps, bouts)])
