@@ -6,7 +6,7 @@
 "false_sets": 8,
 "unmatched_found": 8,
 "named": 12,
-"n_reps_checked": 18,
+"n_reps_checked": 17,
 "reps_exact": 2,
 "reps_within1": 11,
 "fully_right": 2,
@@ -119,7 +119,7 @@
 "label": "Pulldown (Wide Parellel Grip)",
 "logged": 12,
 "found": true,
-"reps_checked": true,
+"reps_checked": false,
 "guess": "Pulldown (Wide Parellel Grip)",
 "known": true,
 "named": true,
@@ -332,6 +332,6 @@
 "reps": 4
 }
 ],
-"readiness_pct": 11.1,
+"readiness_pct": 11.8,
 "reference": "checked windows"
 }

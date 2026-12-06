@@ -66,7 +66,8 @@
    "t_start": 1280.85,
    "t_end": 1305.61,
    "score": -0.506,
-   "n_sensed": 8
+   "n_sensed": 8,
+   "reps_unsure": true
   },
   {
    "log_index": 9,

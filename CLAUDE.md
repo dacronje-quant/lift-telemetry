@@ -194,8 +194,9 @@ For every new workout:
 - 2026-12-05: sixth workout (Full Body A, 18 sets / 6 exercises, 45 min, no gaps), reviewed.
   Hevy API log; the recording started 3 min after the Hevy clock. Auto placement 18/18, all
   windows checked and kept. First look: readiness 11.1% (2/18; 16 found, 12 named). New
-  exercise: Single Arm Lateral Raise (Cable) (alias of the dumbbell raise? ask). Pulldown
-  set 1 reads 8 for 12 logged (narrower grip noted). With this workout vbt.personal adopted
+  exercise: Single Arm Lateral Raise (Cable), a different exercise from the dumbbell raise
+  (user; aliases.json). Pulldown set 1 reads 8 for 12 logged; user unsure, maybe 8 ->
+  `reps_unsure` (readiness denominator 17, 11.1 -> 11.8% is the denominator, not a gain). With this workout vbt.personal adopted
   its first learned setting: Triceps Rope Pushdown counted from gz/bottom (3 workouts,
   held-out error 0.62 -> 0.00). But sensor-only readiness fell 29.3 -> 21.0%: tried as a
   hypothesis on every segment, the learned signal found tidy "reps" in other exercises.

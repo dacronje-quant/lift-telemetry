@@ -26,7 +26,11 @@
   [
    "Triceps Pushdown",
    "Triceps Rope Pushdown"
+  ],
+  [
+   "Single Arm Lateral Raise (Cable)",
+   "Lateral Raise (Dumbbell)"
   ]
  ],
- "different_note": "Confirmed by the user to be different exercises (2026-11-29): Triceps Pushdown is done with a cable bar attachment, Triceps Rope Pushdown with the rope. The name rule already keeps them apart; listed so nobody asks again."
+ "different_note": "Confirmed by the user to be different exercises (2026-11-29): Triceps Pushdown is done with a cable bar attachment, Triceps Rope Pushdown with the rope. The name rule already keeps them apart; listed so nobody asks again. Single Arm Lateral Raise (Cable) and Lateral Raise (Dumbbell): different (user, 2026-12-06)."
 }

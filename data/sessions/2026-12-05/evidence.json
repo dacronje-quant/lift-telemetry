@@ -1,7 +1,7 @@
 {
 "session": "2026-12-05",
 "placement": "wrist",
-"sets_hash": "f563e8b1dfdc",
+"sets_hash": "6f76f16a32aa",
 "code_hash": "177ef27b0b68",
 "features": [
 "g_x",
@@ -1119,45 +1119,12 @@
 "label": "Pulldown (Wide Parellel Grip)",
 "key": "pulldown",
 "kg": 70.0,
-"reps": 12,
-"reps_unsure": false,
+"reps": null,
+"reps_unsure": true,
 "rpe": null,
 "bouts": 1,
 "generic": "pos/top",
-"trials": {
-"pos/top": {
-"err": 3,
-"n": 9
-},
-"pos/bottom": {
-"err": 3,
-"n": 9
-},
-"gx/top": {
-"err": 6,
-"n": 6
-},
-"gx/bottom": {
-"err": 3,
-"n": 9
-},
-"gy/top": {
-"err": 2,
-"n": 10
-},
-"gy/bottom": {
-"err": 1,
-"n": 11
-},
-"gz/top": {
-"err": 0,
-"n": 13
-},
-"gz/bottom": {
-"err": 0,
-"n": 14
-}
-},
+"trials": {},
 "features": [
 0.95923,
 -0.06274,

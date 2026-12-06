@@ -19,7 +19,7 @@
 "median_rest_s": 125.0,
 "n_match": 6,
 "n_ambiguous": 4,
-"n_fewer": 8,
+"n_fewer": 7,
 "n_more": 0,
 "n_not_seen": 0
 },
@@ -31,11 +31,11 @@
 "false_sets": 8,
 "unmatched_found": 8,
 "named": 12,
-"n_reps_checked": 18,
+"n_reps_checked": 17,
 "reps_exact": 2,
 "reps_within1": 11,
 "fully_right": 2,
-"readiness_pct": 11.1,
+"readiness_pct": 11.8,
 "reference": "checked windows"
 },
 "excluded_from_learning": false,
@@ -513,7 +513,7 @@
 "i": 8,
 "log_index": 8,
 "unsure": false,
-"reps_unsure": false,
+"reps_unsure": true,
 "ex": "PD",
 "label": "Pulldown (Wide Parellel Grip)",
 "key": "pulldown",
@@ -548,7 +548,7 @@
 "bouts_clean": [
 7
 ],
-"flag": "watch fewer",
+"flag": "log unsure",
 "delta": 4,
 "mean_velocity": 0.459,
 "best_velocity": 0.739,
