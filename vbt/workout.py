@@ -220,6 +220,35 @@ def position(a_up, fs):
     return _bp(cumulative_trapezoid(v, dx=1 / fs, initial=0), fs)
 
 
+PCA_BAND_HZ = (0.15, 2.5)
+
+
+def pca1_signal(d, fs, ref=None, mask=None):
+    """First principal component of band-passed, standardised [acc, gyro].
+
+    Lets calibrated custom exercises count reps at arbitrary wrist angles where no
+    single axis dominates. `ref` locks the sign between sets.
+    """
+    parts = [d["acc"]] + ([d["gyro"]] if d.get("gyro") is not None else [])
+    X = _bp(np.column_stack(parts), fs, *PCA_BAND_HZ)
+    core = X[mask] if mask is not None and np.sum(mask) >= 10 else X
+    mu, sd = core.mean(0), core.std(0)
+    live = sd > 1e-6
+    scale = np.where(live, sd, 1.0)
+    Z = np.where(live, (X - mu) / scale, 0.0)
+    Zc = np.where(live, (core - mu) / scale, 0.0)
+    _, vecs = np.linalg.eigh(Zc.T @ Zc / max(len(Zc), 1))
+    axis = vecs[:, -1]
+    side = float(axis @ np.asarray(ref, float)[:len(axis)]) if ref is not None else 0.0
+    if side == 0.0:
+        side = float(axis[np.argmax(np.abs(axis))])
+    if side < 0:
+        axis = -axis
+    loadings = np.zeros(6)
+    loadings[:len(axis)] = axis
+    return Z @ axis, loadings
+
+
 def _chains(idx, prom, fs, min_len=3):
     """Group extrema into runs with regular spacing and similar amplitude."""
     if not len(idx):
@@ -427,6 +456,9 @@ def analyze_set(data, t0, t1, exercise, fs=100.0, placement="wrist", profile=Non
     o_hat = d["orient"] / np.linalg.norm(d["orient"], axis=1, keepdims=True) if "orient" in d else g_hat
     for i, ax in enumerate("xyz"):
         signals["g" + ax] = _bp(o_hat[:, i], fs, 0.1, 2.0)
+    if prof["channel"] == "pca1":
+        signals["pca1"], _ = pca1_signal(d, fs, ref=prof.get("pca_axis"),
+                                         mask=(t >= t0) & (t <= t1))
     if prof["channel"] == "auto":
         # unknown exercise: the channel + rest polarity with the longest regular run wins
         best = None
@@ -596,6 +628,39 @@ def set_features(data, t0, t1, fs=50.0):
             "a_vert_rms": vr, "a_horiz_rms": hr, "vert_ratio": vr / (vr + hr + 1e-9),
             "rom_cm": float(100 * (np.percentile(pos, 95) - np.percentile(pos, 5))),
             "period_s": period}
+
+
+PHYSICS_FEATURES = ["impact_rate", "vel_asym", "posture_shift_deg"]
+
+
+def physics_features(data, t0, t1, fs=50.0, pre=(8.0, 2.0)):
+    """Physical disambiguation cues for [t0, t1]; nan where recording lacks data.
+
+    * impact_rate: sharp vertical jolts per second (floor contacts: deadlift vs split squat)
+    * vel_asym: (p95 upward v - p95 downward v) / sum (up vs down concentric lifts)
+    * posture_shift_deg: angle between pre-set wrist orientation and set orientation
+    """
+    out = dict.fromkeys(PHYSICS_FEATURES, float("nan"))
+    t = data["t"]
+    i0, i1 = np.searchsorted(t, [t0, t1])
+    if t1 - t0 < 1.0 or i1 - i0 < 16:
+        return out
+    j, med = _session_jolt(data)
+    hit = t[i0:i1][j[i0:i1] > FLOOR_K * med]
+    n = 1 + int(np.sum(np.diff(hit) > FLOOR_MERGE_S)) if len(hit) else 0
+    out["impact_rate"] = float(n / (t1 - t0))
+    d = resample({k: data[k] for k in ("t", "acc", "grav")}, t0, t1, fs, pad=0.0)
+    if len(d["t"]) > 32:
+        a = _bp(vertical_acceleration(d["acc"], d["grav"]), fs)
+        v = _bp(cumulative_trapezoid(a, dx=1 / fs, initial=0), fs)
+        up, down = max(float(np.percentile(v, 95)), 0.0), max(float(-np.percentile(v, 5)), 0.0)
+        out["vel_asym"] = float((up - down) / (up + down + 1e-6))
+    p0, p1 = np.searchsorted(t, [t0 - pre[0], t0 - pre[1]])
+    if p1 - p0 >= 5 and t[p1 - 1] - t[p0] >= 1.0:
+        a, b = data["grav"][p0:p1].mean(0), data["grav"][i0:i1].mean(0)
+        c = a @ b / (np.linalg.norm(a) * np.linalg.norm(b) + 1e-9)
+        out["posture_shift_deg"] = float(np.degrees(np.arccos(np.clip(c, -1, 1))))
+    return out
 
 
 def loso_classify(X, y, method="centroid", k=1):

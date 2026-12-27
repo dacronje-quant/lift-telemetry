@@ -338,6 +338,29 @@ def load_sensor(src, fmt="auto", accel_convention=None, placement=None):
     return df, info
 
 
+def load_heart_rate(src):
+    """Return DataFrame(seconds_elapsed, bpm) if the recording includes HeartRate.csv, else None."""
+    members = _members(src)
+    hr = _find(members, "HeartRate.csv")
+    if hr is None:
+        return None
+    try:
+        df = _csv(hr)
+    except Exception:
+        return None
+    bpm_col = _pick(df, "bpm", "heartRate", "heart_rate", "hr")
+    t_col = _pick(df, "seconds_elapsed", "time_s", "t", "time", "timestamp")
+    if bpm_col is None or t_col is None or df.empty:
+        return None
+    t = _time_seconds(df[t_col].to_numpy(float))
+    bpm = pd.to_numeric(df[bpm_col], errors="coerce").to_numpy(float)
+    ok = np.isfinite(t) & np.isfinite(bpm) & (bpm > 25) & (bpm < 240)
+    if not ok.any():
+        return None
+    order = np.argsort(t[ok])
+    return pd.DataFrame({"seconds_elapsed": t[ok][order], "bpm": bpm[ok][order]})
+
+
 def describe(info):
     """Short human description for reports: 'Apple Watch (Sensor Logger), wrist'."""
     dev = info.get("device") or ""

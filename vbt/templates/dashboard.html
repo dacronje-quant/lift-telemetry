@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lift Telemetry Dashboard</title>
+<!--
+  Expected data keys (vbt/dashboard.py was not available when this was written):
+  generated_at, kpis, recovery {muscle:{recovery_pct}}, body_map_svg,
+  balance {sets:{axis:n}, effective_reps:{axis:n}, volume:{axis:n}}, prs [], overload [],
+  workout {exercises:[]}, sessions [{session_id,date,report?}]
+  Report links default to {session_id}.html beside this file. Escape "<" as \u003c in the JSON.
+-->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Source+Sans+3:wght@400;600&display=swap">
+<style>
+:root{--bg:#f7f5f0;--panel:#fffefb;--ink:#161616;--mute:#66625a;--line:#161616;--soft:#d8d3c8;--acc:#c8371b;--good:#2f7d4f;--warn:#c98a12;--bad:#c8371b}
+[data-theme=dark]{--bg:#121314;--panel:#1a1c1e;--ink:#f0ede6;--mute:#a29d93;--line:#77736b;--soft:#35373a;--acc:#ff6a48;--good:#55b67d;--warn:#e5ad3c;--bad:#ff6a48;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Source Sans 3",system-ui,sans-serif}
+h1,h2,h3{font-family:"Barlow Condensed","Arial Narrow",sans-serif;text-transform:uppercase;line-height:1;margin:0}h1{font-size:38px;flex:1}h1 b{color:var(--acc)}h2{font-size:24px;margin-bottom:12px}h3{font-size:19px}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:18px 24px;border-bottom:3px solid var(--line)}main{max-width:1280px;margin:auto;padding:20px 24px 50px}
+button,.btn{font:600 16px "Barlow Condensed","Arial Narrow",sans-serif;text-transform:uppercase;color:var(--ink);background:var(--panel);border:1px solid var(--line);padding:8px 12px;text-decoration:none;cursor:pointer}
+button:hover,.btn:hover,button[aria-pressed=true]{background:var(--ink);color:var(--bg)}:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));background:var(--panel);border:1px solid var(--line);margin-bottom:18px}.kpis div{padding:12px 16px;border-right:1px solid var(--soft)}.kpis b{display:block;font:700 36px/1 "Barlow Condensed",sans-serif}
+.kpis span,.mute{font-size:14px;color:var(--mute)}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.panel{background:var(--panel);border:1px solid var(--line);padding:18px;min-width:0;overflow:auto}.wide{grid-column:1/-1}
+table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:left;border-bottom:2px solid var(--line);font:600 14px "Barlow Condensed",sans-serif;text-transform:uppercase;padding:6px}td{border-bottom:1px solid var(--soft);padding:6px}.n{font-family:"IBM Plex Mono",monospace;white-space:nowrap}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}.card{border:1px solid var(--soft);border-top:3px solid var(--acc);padding:12px}.card p{margin:6px 0 0}
+.links{display:flex;flex-wrap:wrap;gap:8px}svg{display:block;max-width:100%}svg text{font:12px "IBM Plex Mono",monospace;fill:var(--ink)}#map svg{margin:auto;max-height:420px}
+.meter{display:grid;grid-template-columns:110px 1fr 45px;gap:8px;align-items:center;font-size:14px}.meter i{height:7px;background:var(--soft)}.meter i b{display:block;height:100%}
+@media(max-width:800px){.grid{grid-template-columns:minmax(0,1fr)}main,header{padding-left:14px;padding-right:14px}}@media print{button{display:none}.panel{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header><h1>Lift <b>Telemetry</b></h1><span id="date" class="mute"></span><a class="btn" href="learning.html">Learning report</a><button id="theme">Dark mode</button></header>
+<main><div id="kpis" class="kpis"></div><div class="grid">
+<section class="panel"><h2>Recovery</h2><div id="map"></div><div id="meters"></div></section>
+<section class="panel"><h2>Training balance</h2><div class="links" id="metrics"><button data-m="sets" aria-pressed="true">Sets</button><button data-m="effective_reps" aria-pressed="false">Effective reps</button><button data-m="volume" aria-pressed="false">Volume</button></div><div id="radar"></div></section>
+<section class="panel"><h2>PR leaderboard</h2><div id="prs"></div></section>
+<section class="panel"><h2>Next workout</h2><div id="workout"></div></section>
+<section class="panel wide"><h2>Progressive overload</h2><div id="overload" class="cards"></div></section>
+<section class="panel wide"><h2>Workout reports</h2><div id="reports" class="links"></div></section>
+</div></main>
+<script id="data" type="application/json">/*DATA*/</script>
+<script>
+"use strict";
+let D={};try{D=JSON.parse(document.getElementById("data").textContent)||{}}catch(e){console.error("Dashboard data could not be parsed",e)}
+const $=s=>document.querySelector(s),esc=v=>String(v??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const pick=(o,...ks)=>{for(const k of ks)if(o&&o[k]!=null)return o[k];return null};
+const rows=x=>Array.isArray(x)?x.map(v=>v&&typeof v==="object"?v:{name:v}):x&&typeof x==="object"?Object.entries(x).map(([name,v])=>v&&typeof v==="object"&&!Array.isArray(v)?{name,...v}:{name,value:v}):[];
+const fmt=v=>v==null?"–":typeof v==="number"?String(+v.toFixed(1)):Array.isArray(v)?v.join("–"):String(v),cap=s=>String(s??"").replace(/_/g," ").replace(/^./,c=>c.toUpperCase());
+const nameOf=r=>pick(r,"exercise","exercise_name","name","title")??"",wt=r=>r.weight_kg!=null?fmt(r.weight_kg)+" kg":r.weight_lb!=null?fmt(r.weight_lb)+" lb":r.weight!=null?fmt(r.weight)+" "+(r.unit||""):"–";
+const none=t=>`<p class="mute">${t}</p>`,table=(cs,rs,t)=>rs.length?`<table><thead><tr>${cs.map(c=>`<th>${c[0]}</th>`).join("")}</tr></thead><tbody>${rs.map((r,i)=>`<tr>${cs.map(c=>`<td class="${c[2]||""}">${esc(c[1](r,i))}</td>`).join("")}</tr>`).join("")}</tbody></table>`:none(t);
+function theme(t){document.documentElement.dataset.theme=t;$("#theme").textContent=t==="dark"?"Light mode":"Dark mode";try{localStorage.setItem("lt-theme",t)}catch{}}
+let stored;try{stored=localStorage.getItem("lt-theme")}catch{}
+theme(stored||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light"));$("#theme").onclick=()=>theme(document.documentElement.dataset.theme==="dark"?"light":"dark");
+$("#date").textContent=pick(D,"generated_at","generated","date")||"";
+
+const pct=r=>{let v=pick(r,"recovery_pct","pct","percent");if(v!=null)return +v;v=pick(r,"recovery","freshness","score","value");return v==null?null:+v<=1?+v*100:+v};
+const muscles=rows(D.recovery?.muscles??D.recovery).map(r=>({name:pick(r,"name","muscle"),p:pct(r)})).filter(r=>r.name&&Number.isFinite(r.p)).sort((a,b)=>b.p-a.p);
+const prs=rows(D.prs),sessions=rows(D.sessions);
+const kpis=[["Average recovery",muscles.length?Math.round(muscles.reduce((s,m)=>s+m.p,0)/muscles.length)+"%":"–"],["Muscles ready",muscles.length?`${muscles.filter(m=>m.p>=75).length}/${muscles.length}`:"–"],["Sessions",sessions.length],["Exercises with PRs",prs.length],...rows(D.kpis).filter(k=>k.value!=null&&typeof k.value!=="object").map(k=>[pick(k,"label","name"),k.value])];
+$("#kpis").innerHTML=kpis.slice(0,8).map(([l,v])=>`<div><b>${esc(fmt(v))}</b><span>${esc(cap(l))}</span></div>`).join("");
+$("#map").innerHTML=D.body_map_svg||none("No body map is available.");
+$("#meters").innerHTML=muscles.map(m=>`<div class="meter"><span>${esc(cap(m.name))}</span><i><b style="width:${Math.max(0,Math.min(100,m.p))}%;background:var(--${m.p<40?"bad":m.p<75?"warn":"good"})"></b></i><span class="n">${Math.round(m.p)}%</span></div>`).join("");
+
+function radar(metric){
+  const src=D.balance?.[metric]??D.balance?.axes??[],a=rows(src).map(r=>({name:pick(r,"axis","name","muscle"),v:Number(pick(r,metric,"value"))})).filter(r=>r.name&&Number.isFinite(r.v)).slice(0,6);
+  if(!a.length){$("#radar").innerHTML=none("No balance data for this metric.");return}
+  const mx=Math.max(1,...a.map(x=>x.v)),pt=(i,r)=>{const t=-Math.PI/2+i*2*Math.PI/a.length;return [200+r*Math.cos(t),165+r*Math.sin(t)]},poly=f=>a.map((x,i)=>pt(i,f(x)).map(v=>v.toFixed(1)).join()).join(" ");
+  $("#radar").innerHTML=`<svg viewBox="0 0 400 330" role="img" aria-label="${esc(a.map(x=>`${x.name} ${fmt(x.v)}`).join(", "))}">${[.25,.5,.75,1].map(k=>`<polygon points="${poly(()=>115*k)}" fill="none" stroke="var(--soft)"/>`).join("")}${a.map((x,i)=>{const [p,q]=pt(i,115),[c,d]=pt(i,136);return `<line x1="200" y1="165" x2="${p}" y2="${q}" stroke="var(--soft)"/><text x="${c}" y="${d}" text-anchor="${Math.abs(c-200)<5?"middle":c>200?"start":"end"}">${esc(cap(x.name))}<tspan x="${c}" dy="13">${esc(fmt(x.v))}</tspan></text>`}).join("")}<polygon points="${poly(x=>115*x.v/mx)}" fill="var(--acc)" fill-opacity=".25" stroke="var(--acc)" stroke-width="2"/>${a.map((x,i)=>{const [p,q]=pt(i,115*x.v/mx);return `<circle cx="${p}" cy="${q}" r="4" fill="var(--acc)"><title>${esc(x.name)}: ${esc(fmt(x.v))}</title></circle>`}).join("")}</svg>`;
+}
+$("#metrics").onclick=e=>{const b=e.target.closest("[data-m]");if(!b)return;document.querySelectorAll("#metrics button").forEach(x=>x.setAttribute("aria-pressed",x===b));radar(b.dataset.m)};radar("sets");
+
+const e1=r=>pick(r,"e1rm","e1rm_kg","est_1rm","value");
+$("#prs").innerHTML=table([["#",(r,i)=>i+1,"n"],["Exercise",nameOf],["Best set",r=>wt(r)+(r.reps!=null?` × ${r.reps}`:""),"n"],["Est. 1RM",r=>fmt(e1(r)),"n"],["Date",r=>fmt(r.date),"n"]],[...prs].sort((a,b)=>(+e1(b)||0)-(+e1(a)||0)).slice(0,20),"No records yet.");
+$("#workout").innerHTML=table([["Exercise",nameOf],["Sets",r=>fmt(r.sets),"n"],["Reps",r=>fmt(pick(r,"reps","rep_range")),"n"],["Load",wt,"n"]],rows(D.workout?.exercises??D.workout),"No workout has been planned.");
+$("#overload").innerHTML=rows(pick(D,"overload","progressive_overload")).map(r=>{const next=pick(r,"next","suggestion","recommendation","action"),last=pick(r,"last","current"),show=v=>v&&typeof v==="object"?`${wt(v)}${v.reps!=null?` × ${fmt(v.reps)}`:""}`:fmt(v);return `<article class="card"><h3>${esc(nameOf(r))}</h3>${last!=null?`<p class="mute">Last: ${esc(show(last))}</p>`:""}<p class="n" style="white-space:normal">${esc(next!=null?show(next):show(r))}</p>${r.reason?`<p class="mute">${esc(r.reason)}</p>`:""}</article>`}).join("")||none("Log an exercise again to get a progression target.");
+$("#reports").innerHTML=sessions.map(s=>{const id=pick(s,"session_id","sid","id","name");return `<a class="btn" href="${esc(pick(s,"report","href")||encodeURIComponent(id)+".html")}">${esc(pick(s,"title","date")||id)}</a>`}).join("")||none("No workout reports yet.");
+</script>
+</body>
+</html>

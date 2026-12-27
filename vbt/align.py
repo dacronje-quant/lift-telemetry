@@ -134,7 +134,8 @@ def _window_score(data, t0, t1, logged, ex, cache, fs, placement="wrist", profil
     rep durations), fraction of plausible reps and median range of motion.
     """
     prof = dict(profile) if profile else profile_for(ex, placement)
-    sig = (prof["channel"], prof["rest"], prof["bouts"], prof["conc"])
+    sig = (prof["channel"], prof["rest"], prof["bouts"], prof["conc"],
+           tuple(prof.get("pca_axis") or ()))
     key = (round(t0, 2), round(t1, 2), sig)
     if key not in cache:
         cache[key] = analyze_set(data, t0, t1, ex, fs=fs, placement=placement, profile=prof)["reps"]
@@ -186,7 +187,8 @@ def align_sets(data, logged_sets, runs=None, model=None, fs=25.0, min_gap_s=5.0,
                skip_cost=2.5, skip_cost_invisible=0.5, pad_s=2.0,
                w_ori=1.5, ori_scale_deg=25.0, w_gap=0.5, max_rest_same_s=240.0,
                max_rest_change_s=480.0, max_lead_s=360.0, w_rom=1.5, min_rom_m=0.15,
-               w_romc=1.0, max_ori_cost=1.5, max_romc_cost=1.5, cache=None, placement="wrist"):
+               w_romc=1.0, max_ori_cost=1.5, max_romc_cost=1.5, cache=None, placement="wrist",
+               return_total=False, feats_cache=None):
     """Assign each logged set (dicts with exercise_key, reps) to a time window, in order.
 
     Ordered DP over candidate windows. Per-window score: rep-count agreement,
@@ -206,7 +208,8 @@ def align_sets(data, logged_sets, runs=None, model=None, fs=25.0, min_gap_s=5.0,
     A set may be skipped (cheap for exercises the watch can't see).
 
     Returns list (same order as logged_sets) of dicts
-    {t_start, t_end, score, n_sensed, skipped, window}.
+    {t_start, t_end, score, n_sensed, skipped, window}, or (list, total_score)
+    when return_total=True.
     """
     if runs is None:
         runs = candidate_runs(data, fs)
@@ -218,7 +221,7 @@ def align_sets(data, logged_sets, runs=None, model=None, fs=25.0, min_gap_s=5.0,
     gvec = _window_gravity(data, wins, fs)
     T0, T1 = float(data["t"][0]), float(data["t"][-1])
     cache = {} if cache is None else cache
-    feats = {}
+    feats = {} if feats_cache is None else feats_cache
     NEG = -1e18
 
     def score(k, w):
@@ -297,8 +300,10 @@ def align_sets(data, logged_sets, runs=None, model=None, fs=25.0, min_gap_s=5.0,
     fa, fs_ = A[K] - tail, S[K] - tail
     if fa.max() >= fs_.max():
         state, c = "A", int(np.argmax(fa))
+        total_score = float(fa[c])
     else:
         state, c = "S", int(np.argmax(fs_))
+        total_score = float(fs_[c])
     out = [None] * K
     for k in range(K, 0, -1):
         if state == "S":
@@ -312,19 +317,82 @@ def align_sets(data, logged_sets, runs=None, model=None, fs=25.0, min_gap_s=5.0,
                           "score": round(float(sc), 3), "n_sensed": r["n"],
                           "window": [round(wins[c][0], 2), round(wins[c][1], 2)]}
             c, state = backA[(k, c)]
-    return out
+    return (out, total_score) if return_total else out
 
 
-def detect_sets(data, logged_sets, prior_model=None, fs=25.0, self_train=True, **kw):
+def _contiguous_runs(logged_sets):
+    """Group consecutive sets with the same exercise identity into index lists."""
+    runs = []
+    for i, s in enumerate(logged_sets):
+        lab = s.get("canon") or s.get("label") or s.get("exercise_key")
+        if runs and runs[-1][0] == lab:
+            runs[-1][1].append(i)
+        else:
+            runs.append((lab, [i]))
+    return runs
+
+
+def _align_with_auto_supersets(data, logged_sets, runs, model, fs, cache, min_gain=3.0, **kw):
+    """Try interleaving adjacent contiguous exercise pairs (undeclared supersets).
+
+    Accepts an interleave only when the total DP alignment score improves by at
+    least ``min_gain``, and maps assigned windows back to ``logged_sets`` order.
+    """
+    feats_cache = {}
+    best_out, best_score = align_sets(data, logged_sets, runs=runs, model=model, fs=fs,
+                                      cache=cache, feats_cache=feats_cache, return_total=True, **kw)
+    perm = list(range(len(logged_sets)))
+    ex_runs = _contiguous_runs(logged_sets)
+    i = 0
+    while i < len(ex_runs) - 1:
+        _, a_idx = ex_runs[i]
+        _, b_idx = ex_runs[i + 1]
+        if len(a_idx) >= 2 and len(b_idx) >= 2 and abs(len(a_idx) - len(b_idx)) <= 2:
+            # only bother testing an interleave when at least one set in the pair was
+            # skipped or scored poorly (< 0.5) in the sequential alignment
+            if any(best_out[j]["skipped"] or (best_out[j]["score"] or 0) < 0.5 for j in a_idx + b_idx):
+                qa, qb = list(a_idx), list(b_idx)
+                inter = []
+                while qa or qb:
+                    if qa:
+                        inter.append(qa.pop(0))
+                    if qb:
+                        inter.append(qb.pop(0))
+                pos_map = {orig: p for p, orig in enumerate(perm)}
+                start = pos_map[a_idx[0]]
+                end = start + len(a_idx) + len(b_idx)
+                if perm[start:end] == a_idx + b_idx:
+                    cand_perm = perm[:start] + inter + perm[end:]
+                    cand_sets = [logged_sets[j] for j in cand_perm]
+                    cand_out, cand_score = align_sets(data, cand_sets, runs=runs, model=model, fs=fs,
+                                                      cache=cache, feats_cache=feats_cache, return_total=True, **kw)
+                    if cand_score >= best_score + min_gain:
+                        perm = cand_perm
+                        best_score = cand_score
+                        restored = [None] * len(logged_sets)
+                        for pos, orig in enumerate(perm):
+                            restored[orig] = cand_out[pos]
+                        best_out = restored
+                        i += 2
+                        continue
+        i += 1
+    return best_out
+
+
+def detect_sets(data, logged_sets, prior_model=None, fs=25.0, self_train=True,
+                auto_supersets=True, **kw):
     """Full detection: candidates -> alignment (-> self-trained second pass).
 
     prior_model: CentroidModel from past sessions (or None).
     self_train:  if no prior model, fit one on the first pass's confident
                  assignments and align again. Uses no ground truth.
+    auto_supersets: test interleaving adjacent exercise blocks to catch undeclared
+                 or mismatched-name supersets; windows are returned in logged_sets order.
     """
     runs = candidate_runs(data, fs)
     cache = {}
-    first = align_sets(data, logged_sets, runs=runs, model=prior_model, fs=fs, cache=cache, **kw)
+    align_fn = _align_with_auto_supersets if auto_supersets else align_sets
+    first = align_fn(data, logged_sets, runs=runs, model=prior_model, fs=fs, cache=cache, **kw)
     if prior_model is not None or not self_train:
         return first, runs
     X, y = [], []
@@ -337,7 +405,7 @@ def detect_sets(data, logged_sets, prior_model=None, fs=25.0, self_train=True, *
     if len(set(y)) < 2:
         return first, runs
     model = CentroidModel(X, y)
-    return align_sets(data, logged_sets, runs=runs, model=model, fs=fs, cache=cache, **kw), runs
+    return align_fn(data, logged_sets, runs=runs, model=model, fs=fs, cache=cache, **kw), runs
 
 
 def evaluate_alignment(found, truth):

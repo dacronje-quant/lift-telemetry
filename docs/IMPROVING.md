@@ -80,6 +80,18 @@ error -0.40; recognition leave-one-person-out 77% (8 exercises). The gap to 93% 
 algorithmic headroom in rep counting; look per exercise in the tool's output.
 
 Tried and rejected (don't repeat without new evidence):
+- 2026-12-27 ablations on 4 checked workouts (92 sets):
+  - adding `impact_rate` / `vel_asym` / `posture_shift_deg` directly to `FEATURES` for naming:
+    checked-window LOSO baseline `80/87 (92.0%)` vs `+posture_shift 79/87 (90.8%)`,
+    `+all3 78/87 (89.7%)`. Kept as standalone `workout.physics_features()` helper only;
+  - standalone `visible=False` skip in `infer.py`: cut `false_sets 17 -> 10` but dropped
+    `found 82 -> 80` (Nov 1 & Nov 29 `-1` each);
+  - relaxing `infer.py` quality gate with `eff_rom` for `dist <= 0.85`: raised `named 50 -> 53`
+    but exploded `false_sets 17 -> 48`;
+  - leave-one-session-out logistic `SetNoiseFilter` on raw candidate blocks: cut
+    `false_sets 17 -> 8-10` but dropped `found 82 -> 79-80` and `readiness 29.3 -> 28.0%`;
+  - bench/squat 2-of-3 `_is_unrack` vote (horizontal accel, angle, gap): triggered `0/20`
+    bench and `0/16` squat sets.
 - gradient boosting / random forest for exercise naming (2026-11-29, 92 checked sets, 11
   exercises, leave-one-workout-out, checked windows): current prototypes 80/87 (92%),
   random forest + rep shape 86%, LightGBM + rep shape 82%, LightGBM summary features 77%.

@@ -1,0 +1,9 @@
+// Copy to LocalSigning.xcconfig (same directory) and edit both values.
+// Keep the copy out of version control.
+
+// 10-character Team ID: developer.apple.com > Account > Membership details,
+// or the Organizational Unit of your Apple Development certificate in Keychain Access.
+DEVELOPMENT_TEAM = ABCDE12345
+
+// Must be globally unique. The watch app uses $(APP_BUNDLE_ID).watchkitapp.
+APP_BUNDLE_ID = com.example.lifttelemetry
