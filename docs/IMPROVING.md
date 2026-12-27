@@ -179,6 +179,14 @@ treat the numbers as optimistic until more reviewed sessions exist.
   superset name in log.json that matches no exercise exactly ("Hammer Curl") is ignored
   silently and only the auto-superset check repairs it.
 
+## Open 2026-12-27 (velocity)
+- Deadlift velocity: start and end each pull at the floor contacts (known from
+  `workout.floor_contacts`) and integrate only between them, instead of across the impact.
+  Today 19 of 21 deadlift sets have no trusted speed.
+- `vbt/counts.py` compares both legs of a split squat with a per-leg log.
+- Velocity has never been checked against a reference (video or a linear encoder); comparisons
+  over time are relative.
+
 ## Data that would help most
 - **An unbroken recording.** Nov 1 (no gaps) recorded location, barometer, compass and
   magnetometer too; Nov 7 (16 gaps) only motion + heart rate, and Sensor Logger had updated

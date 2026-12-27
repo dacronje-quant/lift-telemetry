@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>My lifts</title>
+<meta name="claude:search" content="Exercise pages for strength training from a watch's motion sensor. Pick an exercise to see whether the same weight is moving faster over time, every recent rep by weight and speed, the shape of one rep, totals, best set and the muscles trained. Soft light cards with one orange accent, like a phone training app. Also: bar speed tracker, velocity based training dashboard.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9e9ec,#121214);--card:light-dark(#f8f8f9,#1d1d21);--ink:light-dark(#17171a,#f1f1f3);--mute:light-dark(#62626a,#a0a0a9);--line:light-dark(#dcdce0,#34343a);--grey:light-dark(#8a8a92,#85858d);--soft:light-dark(#dfdfe4,#33333a);--hot:light-dark(#e8590c,#f0712c);--lift:light-dark(0 1px 2px #0000000f,0 0 0 1px #ffffff0a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,Inter,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+main{max-width:860px;margin:auto;padding:14px 16px 56px}
+h1{font-size:clamp(32px,7vw,48px);line-height:1.05;letter-spacing:-.025em;margin:18px 0 4px;text-wrap:balance}
+h2{font-size:17px;line-height:1.3;margin:0;font-weight:650}
+p{margin:0}small,.sub{color:var(--mute);font-size:14px;line-height:1.45}
+.pick{display:flex;gap:8px;overflow-x:auto;margin:0 -16px;padding:2px 16px 6px;scrollbar-width:none}.pick::-webkit-scrollbar{display:none}
+.pick a,.kg button{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:22px;border:0;background:var(--card);color:var(--ink);font:inherit;font-size:15px;text-decoration:none;cursor:pointer;box-shadow:var(--lift)}
+.pick a[aria-current],.kg button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:600}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px}
+section{background:var(--card);border-radius:22px;padding:18px;box-shadow:var(--lift);position:relative}
+.wide{grid-column:1/-1}
+#say{font-size:clamp(23px,4.6vw,30px);line-height:1.15;letter-spacing:-.015em;font-weight:680;margin:6px 0 6px;text-wrap:balance}
+.kg{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 6px}.kg button{background:var(--bg);box-shadow:none;padding:0 14px}
+svg{display:block;width:100%;overflow:visible}svg text{fill:var(--mute);font-size:13px;paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round}
+#speed{height:270px;margin:12px 0 14px}#shape,#reps{height:170px;margin-top:10px}
+.tile b{display:block;font-size:clamp(25px,6vw,32px);line-height:1.15;letter-spacing:-.02em;margin-top:4px}.tile b i{font-style:normal;font-size:16px;font-weight:450;color:var(--mute);letter-spacing:0;margin-left:4px}
+.tile span{color:var(--mute);font-size:15px}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mute);margin-top:8px}.key i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px}
+#men{display:flex;justify-content:center;gap:clamp(24px,12vw,110px);margin:10px 0}#men svg{width:auto;height:270px;flex:none}
+table{width:100%;border-collapse:collapse;font-size:15px;margin-top:10px}th{text-align:left;font-weight:500;color:var(--mute);font-size:14px}td,th{padding:9px 6px 9px 0;border-top:1px solid var(--line)}thead th{border-top:0}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;padding-right:0;padding-left:8px;white-space:nowrap}td a{color:inherit;text-underline-offset:3px;text-decoration-color:var(--grey);display:inline-block;padding:4px 0}
+summary{cursor:pointer;font-weight:650;font-size:17px;min-height:28px}
+#tip{position:fixed;z-index:9;pointer-events:none;background:var(--ink);color:var(--bg);border-radius:12px;padding:8px 12px;font-size:14px;line-height:1.35;max-width:240px}#tip b{display:block;font-size:16px}#tip[hidden]{display:none}
+</style></head><body><main>
+<nav class="pick" id="pick" aria-label="Exercise"></nav>
+<h1 id="name"></h1><p class="sub" id="when"></p>
+<div class="grid">
+ <section class="wide"><h2>Speed at the same weight</h2><p id="say"></p><p class="sub" id="why"></p>
+  <div class="kg" id="kg" role="group" aria-label="Weight"></div><svg id="speed" role="img" aria-label="Lifting speed per workout, by weight"></svg>
+  <p class="sub" id="how">Each dot is a set: the average lifting speed of its three fastest reps. The line joins each workout's average. It is a fair comparison only when you lift as fast as you can.</p></section>
+ <section><h2>Rep shape</h2><p class="sub" id="shapeSub"></p><svg id="shape" role="img" aria-label="Height of your hand through one rep"></svg></section>
+ <section><h2>Recent reps</h2><p class="sub" id="repsSub"></p><svg id="reps" role="img" aria-label="Every recent rep by weight and speed"></svg></section>
+ <p class="key wide" id="key"><span><i style="background:var(--hot)"></i>Latest workout</span><span><i style="background:var(--grey)"></i>Before that</span></p>
+ <section class="tile"><span>Reps completed</span><b id="tReps"></b></section><section class="tile"><span>Weight lifted</span><b id="tVol"></b></section>
+ <section class="tile"><span>Sets</span><b id="tSets"></b></section><section class="tile"><span>Workouts</span><b id="tDays"></b></section>
+ <section class="tile"><span>Best set</span><b id="tBest"></b></section><section class="tile"><span>Last trained</span><b id="tLast"></b></section>
+ <section class="wide"><h2>Muscles</h2><div id="men"></div><p class="key" id="mus"></p></section>
+ <section class="wide"><h2>All your lifts</h2><p class="sub">Heaviest weight you have repeated in another workout, against the time before.</p><table><thead><tr><th>Exercise</th><th class="n">Weight</th><th class="n">Speed</th></tr></thead><tbody id="all"></tbody></table></section>
+ <section class="wide" id="tableBox"><details><summary>Every set in numbers</summary><table><thead><tr><th>Date</th><th class="n">Weight × reps</th><th class="n">Speed, m/s</th></tr></thead><tbody id="rows"></tbody></table></details></section>
+</div></main><div id="tip" hidden></div>
+<script>
+{
+const D=/*DATA*/;
+const $=i=>document.getElementById(i),E=D.exercises,esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const day=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)},M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const dm=s=>{const d=day(s);return d.getDate()+' '+M[d.getMonth()]},ago=s=>{const n=new Date(),k=Math.round((new Date(n.getFullYear(),n.getMonth(),n.getDate())-day(s))/864e5);return k<=0?'today':k===1?'yesterday':k<14?k+' days ago':Math.round(k/7)+' weeks ago'};
+const nice=s=>s.replace(/_/g,' '),num=x=>x.toLocaleString('en-GB'),kgs=x=>String(+(+x).toFixed(1)),f2=x=>x.toFixed(2);
+const main=e=>e.trends.filter(t=>t.days.length>1).pop()||e.trends[e.trends.length-1];
+let e=E[0],kg=null;
+const ticks=(lo,hi)=>{const s=[.02,.05,.1,.2,.5].find(s=>(hi-lo)/s<=5)||1,o=[];for(let v=Math.ceil(lo/s-1e-9)*s;v<=hi+1e-9;v+=s)o.push(v);return o};
+const tip=(svg,pts)=>{const near=ev=>{const b=svg.getBoundingClientRect(),x=ev.clientX-b.left,y=ev.clientY-b.top;let q=null,m=900;for(const p of pts){const d=(p.x-x)**2+(p.y-y)**2;if(d<m){m=d;q=p}}const t=$('tip');t.hidden=!q;if(q){t.innerHTML='<b>'+esc(q.v)+'</b>'+esc(q.l);const w=t.offsetWidth,l=Math.min(innerWidth-w-8,Math.max(8,b.left+q.x-w/2));t.style.left=l+'px';t.style.top=Math.max(8,b.top+q.y-t.offsetHeight-14)+'px'}};svg.onpointermove=svg.onpointerdown=near;svg.onpointerleave=()=>$('tip').hidden=true};
+const dot=(x,y,r,c,o=1)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" fill-opacity="${o}" stroke="var(--card)" stroke-width="2"/>`;
+
+function speed(){
+ const s=$('speed'),S=e.sets,W=s.clientWidth,H=s.clientHeight;if(!S.length||!W)return s.innerHTML='';
+ const T=S.map(q=>+day(q.date)),a=Math.min(...T),b=Math.max(...T),V=S.map(q=>q.speed),p=.12*(Math.max(...V)-Math.min(...V)||.2),lo=Math.min(...V)-p,hi=Math.max(...V)+p;
+ const L=42,R=W-62,B=H-28,X=d=>a===b?(L+R)/2:L+14+(R-L-28)*(+day(d)-a)/(b-a),Y=v=>B-(B-24)*(v-lo)/(hi-lo);
+ let o=`<text x="0" y="12">m/s</text>`;for(const v of ticks(lo,hi))o+=`<line x1="${L}" x2="${R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end">${f2(v)}</text>`;
+ let lx=1e9;for(const d of [...new Set(S.map(q=>q.date))].sort().reverse()){if(lx-X(d)>48){o+=`<text x="${X(d)}" y="${H-6}" text-anchor="middle">${dm(d)}</text>`;lx=X(d)}}
+ const dots=S.map(q=>[X(q.date),Y(q.speed)]),pts=[],used=[],lab=(t,on)=>{const q=t.days[t.days.length-1],px=X(q.date),py=Y(q.speed),w=on?54:42;let x,y;const ok=[[12,4],[-w/2,-12],[-w/2,22],[-12-w,4]].some(([a,b])=>{x=px+a;y=py+b;return x+w<=W&&x>=L&&y<B&&!used.some(u=>x<u[0]+u[2]+4&&u[0]<x+w+4&&Math.abs(u[1]-y)<15)&&!dots.some(d=>d[0]>x-5&&d[0]<x+w+5&&d[1]>y-16&&d[1]<y+6)});if(!ok&&!on)return'';if(!ok){x=px+12;y=py+4}used.push([x,y,w]);return`<text x="${x}" y="${y}" style="${on?'fill:var(--ink);font-weight:650;font-size:15px':''}">${kgs(t.kg)} kg</text>`};
+ const line=(t,c,w)=>t.days.length>1?`<path d="M${t.days.map(q=>X(q.date)+' '+Y(q.speed)).join('L')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`:'';
+ const on=e.trends.find(t=>t.kg===kg),off=e.trends.filter(t=>t!==on);let labs=on?lab(on,1):'';
+ for(const t of off){o+=`<g opacity=".5">${line(t,'var(--grey)',1.5)}${t.days.map(q=>dot(X(q.date),Y(q.speed),4,'var(--grey)')).join('')}</g>`;for(const q of t.days)pts.push({x:X(q.date),y:Y(q.speed),v:f2(q.speed)+' m/s',l:`${kgs(t.kg)} kg, ${dm(q.date)}`})}
+ for(const t of [...off].reverse())labs+=lab(t);
+ if(on){o+=line(on,'var(--hot)',3);for(const q of S.filter(q=>q.kg===kg)){const x=X(q.date),y=Y(q.speed);o+=dot(x,y,6,'var(--hot)');pts.push({x,y,v:f2(q.speed)+' m/s',l:`${kgs(kg)} kg × ${q.reps}, ${dm(q.date)}`})}}
+ s.innerHTML=o+labs;tip(s,pts)}
+
+function shape(){
+ const s=$('shape'),q=e.shape,W=s.clientWidth,H=s.clientHeight;if(!q||!W)return s.innerHTML='';
+ const all=[...q.before,...q.last],lo=Math.min(...all.flat()),hi=Math.max(...all.flat()),Y=v=>H-10-(H-20)*(v-lo)/(hi-lo||1),P=(c,k,w,o)=>`<path d="M${c.map((v,i)=>(4+(W-8)*i/(c.length-1)).toFixed(1)+' '+Y(v).toFixed(1)).join('L')}" fill="none" stroke="${k}" stroke-width="${w}" stroke-opacity="${o}" stroke-linecap="round" stroke-linejoin="round"/>`;
+ const avg=q.last[0].map((_,i)=>q.last.reduce((a,c)=>a+c[i],0)/q.last.length);
+ s.innerHTML=q.before.map(c=>P(c,'var(--grey)',2,.3)).join('')+P(avg,'var(--hot)',3.5,1)}
+
+function reps(){
+ const s=$('reps'),R=e.recent,W=s.clientWidth,H=s.clientHeight;if(!R.length||!W)return s.innerHTML='';
+ const K=[...new Set(R.map(r=>r.kg))].sort((a,b)=>a-b),V=R.flatMap(r=>r.speeds),p=.08*(Math.max(...V)-Math.min(...V)||.1),lo=Math.min(...V)-p,hi=Math.max(...V)+p,L=34,w=(W-L)/K.length,B=H-24,Y=v=>B-(B-18)*(v-lo)/(hi-lo),last=R[R.length-1].date;
+ let o='<text x="0" y="8">m/s</text>',pts=[];const Q=ticks(lo,hi).filter((_,i,a)=>a.length<5||i%2===0),dec=v=>v.toFixed(Q.every(q=>Math.abs(q*10-Math.round(q*10))<1e-6)?1:2);for(const v of Q)o+=`<line x1="${L}" x2="${W}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${dec(v)}</text>`;
+ const step=Math.ceil(K.length*34/(W-L));K.forEach((k,i)=>{if((K.length-1-i)%step===0)o+=`<text x="${L+w*(i+.5)}" y="${H-4}" text-anchor="middle">${kgs(k)}</text>`});
+ for(const now of [false,true])for(const r of R.filter(r=>(r.date===last)===now))r.speeds.forEach((v,j)=>{const n=r.speeds.length,x=L+w*(K.indexOf(r.kg)+.5)+(n>1?(j/(n-1)-.5)*w*.66:0),y=Y(v);o+=dot(x,y,4.5,now?'var(--hot)':'var(--grey)',now?1:.6).replace('stroke-width="2"','stroke-width="1.5"');pts.push({x,y,v:f2(v)+' m/s',l:`rep ${j+1} at ${kgs(r.kg)} kg, ${dm(r.date)}`})});
+ s.innerHTML=o;tip(s,pts)}
+
+function say(){
+ const t=e.trends.find(t=>t.kg===kg);if(!t){$('say').textContent=e.shape?'No reliable speed yet':'The watch can\'t see this one';$('why').textContent=e.shape?e.floor?'The plates hitting the floor upset the speed reading, so too few reps can be trusted.':'The sets so far had too few clearly measured reps.':'Your wrist stays almost still in this exercise, so there is no speed or rep shape to show.';return}
+ const d=t.days,n=d[d.length-1],w=kgs(kg)+' kg';
+ if(d.length<2){$('say').textContent=`${w} moved at ${f2(n.speed)} m/s on ${dm(n.date)}`;$('why').textContent=e.floor?`Only ${e.sets.length} of ${e.n_sets} sets can be read: the plates hitting the floor upset the speed reading. The reps are still counted.`:'Lift this weight again in another workout to see whether it gets faster.';return}
+ const q=d[d.length-2],c=Math.abs(Math.round(t.change));
+ $('say').textContent=t.verdict==='same'?`${w} moves about as fast as on ${dm(q.date)}`:`${w} is moving ${c}% ${t.verdict} than on ${dm(q.date)}`;
+ $('why').textContent=`${f2(n.speed)} m/s on ${dm(n.date)}, ${f2(q.speed)} on ${dm(q.date)}${d.length>2?`, ${f2(d[0].speed)} on ${dm(d[0].date)}`:''}. ${t.verdict==='same'?'The difference is within':'That is more than'} how much your sets normally vary (about ${f2(e.noise)} m/s).`}
+
+function draw(){speed();shape();reps()}
+function pickKg(k){kg=k;$('kg').innerHTML=e.trends.map(t=>`<button type="button" data-k="${t.kg}" aria-pressed="${t.kg===kg}">${kgs(t.kg)} kg</button>`).join('');say();speed()}
+function show(){
+ e=E.find(q=>q.id===location.hash.slice(1))||E[0];const m=main(e);
+ $('pick').innerHTML=E.map(q=>`<a href="#${q.id}"${q===e?' aria-current="page"':''}>${esc(q.name)}</a>`).join('');
+ const c=$('pick').querySelector('[aria-current]');$('pick').scrollLeft=c.offsetLeft-$('pick').offsetLeft-16;
+ $('name').textContent=e.name;$('when').textContent=`Last trained ${ago(e.last)}, ${dm(e.last)}`;
+ for(const i of ['speed','kg','how'])$(i).style.display=e.sets.length?'':'none';for(const i of ['shape','reps'])$(i).parentNode.style.display=(i==='shape'?e.shape:e.recent.length)?'':'none';$('key').style.display=e.shape||e.recent.length?'':'none';$('tableBox').style.display=e.sets.length?'':'none';
+ if(e.shape){const r=e.shape.last.map(c=>Math.max(...c)-Math.min(...c)).sort((a,b)=>a-b);$('shapeSub').textContent=e.floor?'Blurred by the plates hitting the floor':`Your hand travels ${Math.round(r[r.length>>1])} cm in ${e.shape.rep_s.toFixed(1)} s`}
+ $('repsSub').textContent=`Last ${e.recent.length} set${e.recent.length===1?'':'s'}, by weight in kg`;
+ const u=(i,a,b)=>$(i).innerHTML=esc(a)+(b?`<i>${esc(b)}</i>`:'');
+ u('tReps',num(e.n_reps),e.per_side?'per leg':'');u('tVol',num(e.volume),'kg');u('tSets',e.n_sets);u('tDays',e.n_workouts);u('tBest',kgs(e.best.kg),`kg × ${e.best.reps}`);u('tLast',dm(e.last));
+ const fill=k=>e.primary.includes(k)?['var(--hot)',1]:e.secondary.includes(k)?['var(--hot)',.4]:null;
+ $('men').innerHTML=['front','back'].map(v=>`<svg viewBox="-60 18 120 308" role="img" aria-label="${v} of the body"><g fill="var(--soft)"><ellipse cx="0" cy="37" rx="13" ry="16"/><path d="${D.body.outline[v]}"/></g>${Object.entries(D.body.muscles).map(([k,ps])=>{const c=fill(k);return c?ps.filter(p=>p[0]===v).map(p=>`<path d="${p[1]}" fill="${c[0]}" fill-opacity="${c[1]}"/>`).join(''):''}).join('')}</svg>`).join('');
+ const cap=l=>{const s=l.map(nice).join(', ');return s.charAt(0).toUpperCase()+s.slice(1)};
+ $('mus').innerHTML=`<span><i style="background:var(--hot)"></i><b style="color:var(--ink)">Main</b> ${esc(cap(e.primary))}</span>`+(e.secondary.length?`<span><i style="background:var(--hot);opacity:.4"></i><b style="color:var(--ink)">Also</b> ${esc(cap(e.secondary))}</span>`:'');
+ $('rows').innerHTML=[...e.sets].reverse().map(q=>`<tr><td>${dm(q.date)}</td><td class="n">${kgs(q.kg)} kg × ${q.reps}</td><td class="n">${f2(q.speed)}</td></tr>`).join('');
+ $('all').innerHTML=E.map(q=>{const t=main(q),z=t&&t.days.length>1;return`<tr><td><a href="#${q.id}">${esc(q.name)}</a></td><td class="n">${z?kgs(t.kg)+' kg':'–'}</td><td class="n">${!t?'not visible':!z?(q.floor?'hard to read':'no repeat yet'):t.verdict==='same'?'about the same':`${Math.abs(Math.round(t.change))}% ${t.verdict}`}</td></tr>`}).join('');
+ pickKg(m?m.kg:null);draw()}
+$('kg').addEventListener('click',v=>{const b=v.target.closest('button');if(b){pickKg(+b.dataset.k);$('kg').querySelector('[aria-pressed=true]').focus()}});
+addEventListener('hashchange',()=>{show();scrollTo(0,0)});addEventListener('scroll',()=>$('tip').hidden=true,{passive:true});
+const ro=new ResizeObserver(draw);ro.observe($('speed').parentNode);show();
+}
+</script></body></html>

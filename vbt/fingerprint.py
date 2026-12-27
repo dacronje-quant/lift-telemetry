@@ -68,6 +68,7 @@ EDGE_FLAGGED = 1.2        # ...or this many times, when its speed or travel is i
 # distance real sets keep from their own exercise on other days. Not sensitive: fully right
 # 43 / 45 / 42 of 99 at 1.4 / 1.7 / 2.0.
 CYCLE_LIMIT = 1.7
+TRAVEL = (0.5, 1.6)       # a rep moves this many times the usual distance, or its speed is not trusted
 BARBELL = ("bench", "squat", "deadlift", "ohp", "rdl")
 
 
@@ -155,6 +156,16 @@ def fingerprint(x):
         limit = 1.8 * np.median(far[keep]) + 1e-6
         rep = pieces[[i for i in keep if far[i] <= limit]].mean(0)
     return {"shape": rep.reshape(POINTS, -1), "period_s": d / FS}
+
+
+def height(shape, period_s, points=48):
+    """Height of the wrist through one rep (m, mean 0) from a print's vertical speed."""
+    v = np.asarray(shape)[:, 6] * 0.5
+    h = np.fft.rfft(v)
+    k = np.arange(1, len(h))
+    h[0] = 0                                                # a rep ends where it began
+    h[1:] /= 2j * np.pi * k / period_s                      # integrate exactly, as a periodic signal
+    return np.fft.irfft(h, points) * points / len(v)
 
 
 def window_print(ch, t0, t1):
@@ -280,6 +291,12 @@ class Library:
             self._limits[pct] = float(np.percentile(v, pct)) if len(v) >= 10 else 0.2
         return self._limits[pct]
 
+    def travel(self, exercise):
+        """How far the wrist moves in one rep of this exercise (m, median of its prints), or None."""
+        name = self.name_for(exercise)
+        v = [np.ptp(height(r[3], r[4])) for r, lab in zip(self.rows, self.label) if lab == name]
+        return float(np.median(v)) if v else None
+
     def cycles(self, ch, reps, exercise):
         """Distance of every single cycle to one exercise's prints; None if it has none."""
         name = self.name_for(exercise)
@@ -328,8 +345,9 @@ def match(lib, ch, t0, t1):
     return {"exercise": None if verdict == "unknown" else near[0][1], "verdict": verdict, "nearest": near[:3]}
 
 
-def edge_count(lib, ch, reps, exercise, key):
-    """Rep count of a racked barbell set in a known window, without unrack and re-rack.
+def edge_range(lib, ch, reps, exercise, key):
+    """(first, last + 1): the cycles of a racked barbell set in a known window that are reps,
+    without unrack and re-rack.
 
     At most one cycle per end is left out: when it is far from your stored reps of this
     exercise compared with the rest of the set, or somewhat far and flagged as implausible.
@@ -346,12 +364,32 @@ def edge_count(lib, ch, reps, exercise, key):
 
     def odd(i):
         return d[i] > EDGE_FAR * med or (not reps[i]["ok"] and d[i] > EDGE_FLAGGED * med)
-    n = len(reps)
-    if odd(n - 1):
-        n -= 1
-    if n > 3 and odd(0):
-        n -= 1
-    return n
+    first, end = 0, len(reps)
+    if odd(end - 1):
+        end -= 1
+    if end > 3 and odd(0):
+        first = 1
+    return first, end
+
+
+def edge_count(lib, ch, reps, exercise, key):
+    """Rep count of a racked set without unrack and re-rack (see edge_range), or None."""
+    r = edge_range(lib, ch, reps, exercise, key)
+    return None if r is None else r[1] - r[0]
+
+
+def real_reps(lib, ch, reps, exercise):
+    """The cycles whose speed can be trusted: plausible, looking like your stored reps of this
+    exercise (a re-rack or a stumble can read twice as fast as any rep) and moving about as far.
+
+    The travel check matters for deadlifts: the plates hitting the floor upset the velocity
+    integration, so the "lifting phase" can run 3 s and 1.4 m where the wrist really moves 0.55 m.
+    Elsewhere it hardly ever applies."""
+    d = lib.cycles(ch, reps, exercise) if lib and reps else None
+    if not d:
+        return [r for r in reps if r["ok"]]
+    limit, far = CYCLE_LIMIT * lib.limit(95), lib.travel(exercise)
+    return [r for r, x in zip(reps, d) if r["ok"] and x <= limit and TRAVEL[0] * far <= r["rom"] <= TRAVEL[1] * far]
 
 
 def matching_runs(dist, limit):

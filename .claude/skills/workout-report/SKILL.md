@@ -96,6 +96,8 @@ Every sentence grounded in numbers on the page; plain words. Re-run the pipeline
   The workout report holds no learning content.
 - Republish `reports/learning.html` to the **existing** learning Artifact (URL in
   `CLAUDE.md`; pass it as `url`), never as a new one.
+- Republish `reports/exercises.html` to the **existing** "My lifts" Artifact the same way (URL
+  in `CLAUDE.md`), and say in the reply which weights moved faster or slower than last time.
 - Reviewed session → re-run `python -m vbt.pipeline run <id>` (rebuilds its evidence),
   then `python -m vbt.evaluate --record` (~80 s, workouts in parallel; prints a per-workout
   table against the last recorded line, ending in `worse on: ...`) and `python -m vbt.personal`. Say whether

@@ -214,8 +214,9 @@ def analyze_sets(data, logged, wins, groups, placement="wrist", hr=None, prints=
         t0, t1 = w["t_start"], w["t_end"]
         res = analyze_set(data, t0, t1, g["key"], placement=placement, profile=h.get("profile"))
         reps = res["reps"]
-        if ch is not None:
-            res["edge_reps"] = fingerprint.edge_count(prints, ch, reps, h["label"], g["key"])
+        edge = fingerprint.edge_range(prints, ch, reps, h["label"], g["key"]) if ch is not None else None
+        inside = reps[edge[0]:edge[1]] if edge else reps       # without unrack / re-rack
+        res["edge_reps"] = len(inside) if edge else None
         flag, delta, bouts, bouts_clean = count_verdict(reps, h["reps"], prof["bouts"], W.known_count(res)) if reps \
             else ("watch fewer", h["reps"], [0], [0])
         if w.get("reps_unsure") and flag in ("watch fewer", "watch more"):
@@ -225,7 +226,11 @@ def analyze_sets(data, logged, wins, groups, placement="wrist", hr=None, prints=
             # most cycles implausible: the reps weren't isolated (e.g. very slow pulls below
             # the position filter band), so a velocity here would be a made-up number
             res = {**res, "mean_velocity": None, "best_mean_velocity": None, "velocity_loss_pct": None}
-        feats = set_features(data, *span)
+        # lifting speed of every rep that can be trusted, for vbt.exercises (speed over time)
+        real = fingerprint.real_reps(prints, ch, reps, h["label"]) if ch is not None else [r for r in reps if r["ok"]]
+        speeds = [R(r["mean_velocity"], 3) for r in real] if len(real) >= 2 and 2 * len(real) >= len(reps) else []
+        # what the set looks like, for recognising it on other days: reps only, no re-rack
+        feats = set_features(data, *((inside[0]["t_start"], inside[-1]["t_end"]) if inside else span))
         hr_stats = set_hr_stats(hr[0], hr[1], span[0], span[1]) if hr is not None else None
         failure = compute_failure_score(reps, g["key"], res.get("velocity_loss_pct"), hr_stats) if reps else None
         form = analyze_form(reps) if reps else None
@@ -243,7 +248,7 @@ def analyze_sets(data, logged, wins, groups, placement="wrist", hr=None, prints=
              "profile_source": "personal" if h.get("profile") else "generic",
              "bouts": bouts, "bouts_clean": bouts_clean, "flag": flag, "delta": delta,
              "mean_velocity": R(res.get("mean_velocity")), "best_velocity": R(res.get("best_mean_velocity")),
-             "velocity_loss_pct": R(res.get("velocity_loss_pct"), 1),
+             "velocity_loss_pct": R(res.get("velocity_loss_pct"), 1), "rep_speeds": speeds,
              "failure": failure, "form": form, "hr": hr_stats,
              "tut_s": R(res.get("tut_s"), 1),
              "con_s": R(sum(r["concentric_s"] for r in reps), 1),
@@ -519,7 +524,9 @@ def run_many(ids, root=SESSIONS, redetect=False, jobs=1):
             print(line)
     if Path(root).resolve() == SESSIONS.resolve():
         from .learning import build as build_learning
+        from .exercises import build as build_exercises
         print("learning page:", build_learning(root))
+        print("exercise page:", build_exercises(root))
     return lines
 
 
@@ -628,6 +635,8 @@ def run(sid, root=SESSIONS, redetect=False, html=True, quiet=False, learning=Tru
         if learning and Path(root).resolve() == SESSIONS.resolve():
             from .learning import build as build_learning
             lp = build_learning(root)
+            from .exercises import build as build_exercises
+            build_exercises(root)
             if not quiet:
                 print("learning page:", lp)
     if not quiet:

@@ -59,6 +59,10 @@ data toward that. Three mechanisms carry it:
   `reports/learning.html` (`python -m vbt.learning`; the pipeline rebuilds it), published
   as a single Artifact that is updated in place after every workout:
   https://claude.ai/artifact/L6TKF62UyjYP97cihDmz83
+- **Exercise pages** (`reports/exercises.html`, `python -m vbt.exercises`; the pipeline rebuilds
+  it): one view per exercise with speed at the same weight over time, every recent rep, rep
+  shape, totals and muscles. Update this Artifact in place after every workout too:
+  https://claude.ai/artifact/3LzxFZoZK1YABCrBZFLags
 
 ## Working agreement (ongoing project)
 This is a living project: the user sends a new workout (workout log + sensor recording)
@@ -260,3 +264,13 @@ For every new workout:
   * RecoFit unchanged (28.9 / 76.3 / 76.5%). Caveat: these rules were designed on the same 5
     workouts (thresholds re-chosen without each scored workout gave 63 instead of 65), so the
     next workout's first look is the real test.
+- 2026-12-27 (later): exercise pages (user liked the Torq exercise view, asked for the name on
+  top and speed x weight over time). `vbt/exercises.py` + `vbt/templates/exercises.html`.
+  * A set's speed = mean of its 3 fastest trusted reps (`rep_speeds` in analysis.json). Trusted =
+    plausible, looks like the stored reps, travels 0.5-1.6 x the usual distance. "Faster" or
+    "slower" only beyond 2 standard errors of the user's own same-day, same-weight spread.
+  * Found: deadlift velocities are mostly wrong. Floor contacts upset the integration, so the
+    lifting phase reads ~3.5 s and 1.4-1.8 m (real travel ~0.55 m). Only 2 of 21 deadlift sets
+    have a trusted speed; the page says so. The workout reports still show the old values.
+  * The unrack / re-rack cycle is now left out of the features learned from racked sets: it had
+    shifted a Nov 1 bench window (IoU 0.765 -> 0.760); back to 0.765, counts unchanged.

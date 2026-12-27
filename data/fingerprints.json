@@ -1,5 +1,5 @@
 {"about": "One fingerprint per checked set (vbt/fingerprint.py): the average rep, 16 steps x 7 channels, int8, base64. Rebuilt automatically.", "channels": ["pose_x", "pose_y", "pose_z", "turn_x", "turn_y", "turn_z", "speed_up"], "step": [120.0, 120.0, 120.0, 30.0, 30.0, 30.0, 30.0], "points": 16, "sessions": {
- "2026-11-01": {"source": "ef357951d540", "prints": [
+ "2026-11-01": {"source": "1f1e3536b70c", "prints": [
   {"set": 1, "exercise": "Bench Press (Barbell)", "kg": 40.0, "reps": 6, "period_s": 1.68, "shape": "eAX7AQAAAHgD/AECAwZ4AP8ABgUKd/oGAQsLGHbwDwMKCyl06RYDBQYxc+cXAv7/LXTqFAH7+yJ27hAA+/sWdvINAP/+CXbxDgEDBPh16xECBAvfdOUT//8Cw3XqDvn28Ll3+gP58u3PeAX6Afr68w=="},
   {"set": 2, "exercise": "Bench Press (Barbell)", "kg": 60.0, "reps": 6, "period_s": 2.44, "shape": "d/MHAP/+BHfyCAEDBfV16QwCAgjgdOUN///+0XbuB/z489J4//z9+fXqeAX3AP8AAHgD+AECAgN4APwBBAQIePkDAgYHE3bxCgEGBRx17A8BAgQgdeoQAf8AH3XtDQD8/Rd28An//f4Ld/EHAP4A/w=="},
   {"set": 3, "exercise": "Bench Press (Barbell)", "kg": 70.0, "reps": 6, "period_s": 2.44, "shape": "dvQGAQQED3XuDAEFBhd06BEBAwQbc+YSAP8AGXTnEAD+/RN16w0A/f0Odu4JAP7+B3bsCAIBB/V04woCAgbic98N/wH/23TlCf3599d39f779vDgeAP2//78+ncC9gECAgR4APgAAgECeP/6AAICBA=="},
@@ -23,7 +23,7 @@
   {"set": 21, "exercise": "Lateral Raise (Dumbbell)", "kg": 8.0, "reps": 10, "period_s": 1.76, "shape": "5xaPGyL/mv4CiRIV/bIL+YkACP/mCwOJ6/cAH/sYjObm/UfgLJbp3/tVxzmo7OH6TrNAv/Hk+jumQtT36fwmoEHk+vH9FZxA7/33/QqbPvQE+/8Dmj7xDwUC+Z883hUaAuOuNL4YKv/CxySgGSz+pA=="},
   {"set": 22, "exercise": "Lateral Raise (Dumbbell)", "kg": 8.0, "reps": 10, "period_s": 2.12, "shape": "q1QFEQsD+LBS4yAdAdrAQbYlJfu02iGVHyH3oPQFihQW+bAF+IkDCv3gBwCJ7vkAGfcYjOjq/0DeL5jp5f1PxkCu6uT9SLRLy+3n/zKsUObz7QAcqlH6+PP/DalQB/35/gSoTgoF/f3/p0wECwX/+A=="}
  ]},
- "2026-11-14": {"source": "637d58affab0", "prints": [
+ "2026-11-14": {"source": "eba99c46134c", "prints": [
   {"set": 1, "exercise": "Squat (Barbell)", "kg": 60.0, "reps": 6, "period_s": 2.68, "shape": "YPK6AP8A/GDzuf8A/wFg9LkAAAD/YPS5/wAAAGD0uf/+ARhd9LUA/AE7WfOxAP0BQVjzrwAAADdY8rAAAAAmV/OvAP8A/lfzrwABANRa87EBBP/CXvS2/wX/t2L3vP4EANFh9rsD+wD/YPS5AP8AAg=="},
   {"set": 2, "exercise": "Squat (Barbell)", "kg": 80.0, "reps": 4, "period_s": 3.6, "shape": "Xum5AP8A/l7puQD/AP5d6bgAAAD+Xuq5/wEA/l/sugABAPtf7LoB/wAHXuu4AP4AJ1vqtQD+ASxZ6bMA/wAmWemzAAAAIFnpswAAABBY6LIA/wHkWeizAQP/013puAAD/81i678AB//VY+rAAfoAAw=="},
   {"set": 3, "exercise": "Squat (Barbell)", "kg": 105.0, "reps": 5, "period_s": 3.64, "shape": "W/OzAf4AAFvzswAAAP1b87QAAAD8XPO0AAEA+1zztAEAAPpc8rQAAAD6W/KzAP4AE1nysAD/ACtX8a8A/gEoVPGsAP8AIVXxrQABABlV8qwA/QH5UfCpAAAA4VPxqwEB/+NV8q0AAv7iWvSxAAT/2w=="},
@@ -46,7 +46,7 @@
   {"set": 20, "exercise": "Triceps Rope Pushdown", "kg": 21.0, "reps": 12, "period_s": 1.96, "shape": "rkra/BcV7cNXz/4TFOnZYMn/DxLo7WXG/wwQ6f9nxf8JDuwNZ8b/BgzwGWbI/gQJ9R1myQAA/gEUZ8cC+fAT/mjFAPHoIeBlyf3r5yTDXNUB5uYfqUrjC+PmFZg27wnv8AqUMfD6Cgf+oEDl9xkV8w=="},
   {"set": 21, "exercise": "Triceps Rope Pushdown", "kg": 21.0, "reps": 10, "period_s": 2.28, "shape": "GmbJAPnyEgJpyf7y6h/gaM/86uYjvVzbCOPlHaFE6BLj6hCVNfL7AP0Cmz3s8xQN+atN3/oUEfG/WtX/ERHs1WPNAQ4Q6upnyAEKD+v9aMcACA7tDGfHAAQK8hZmxwADCPYfZcgAAgX5ImTJ/wD/AQ=="}
  ]},
- "2026-11-22": {"source": "fd4bd289a7e8", "prints": [
+ "2026-11-22": {"source": "ca610a9a63cf", "prints": [
   {"set": 1, "exercise": "Squat (Barbell)", "kg": 60.0, "reps": 5, "period_s": 2.88, "shape": "V/GvAP4BNVbwrQD/AStV8K3/AAAgVfGtAP8ADlTwrAD/AOtV8a0BA//OWfKxAAX+v17ztgAF/7xg8rkC/wLmXfC2Af7/Al3xtv8BAAFe8rb/AAAAXvK2/wAAAV3ztgD/AAZc8rUA/wAUW/KzAP0BLg=="},
   {"set": 2, "exercise": "Squat (Barbell)", "kg": 80.0, "reps": 4, "period_s": 2.88, "shape": "XfC2AAEA/l3wtwAAAP1d8LcAAAD/Xe+3AP4BGVnusgD7ATVW7q8A/gA2Ve6uAP8ALFTtrQAAASJU7a0AAAARUuyrAP4B7lHrqgAAANVT66wBBP/PV+ywAAP/xlvvtP0F/s5e8LcC/gD7XfC2AAAAAw=="},
   {"set": 3, "exercise": "Squat (Barbell)", "kg": 100.0, "reps": 3, "period_s": 4.2, "shape": "VfCtAAL/CVfwrwAA/wZX8a8AAAADWPGvAAAAAFfxr/8BAP9Y8rAAAAD8WPOw/wAA+VjysAEAAQhV8a3//QEqUfGp//0CKE7wpwACACFQ8Kj/AQAST/Kn//0B50zxpAEAAN9O8KcCBP7cVfGtAAX/0g=="},
@@ -72,7 +72,7 @@
   {"set": 23, "exercise": "Hammer Curl (Dumbbell)", "kg": 12.5, "reps": 6, "period_s": 3.96, "shape": "OGXgBgMi2kRb3v4B6hT/c+b499QutFr0+//aHo8m+Pr/5giJDP3zAP7+iRH/A/4EAIoXAAQAAf6LGf3/AQD/ihf9AP//AYoY/f8AAQKKFP39APsCiQz9Af//Ao4gAAn9GPq1VfEQAyzfBm7mAQUs0w=="},
   {"set": 24, "exercise": "Lateral Raise (Dumbbell)", "kg": 8.0, "reps": 10, "period_s": 1.68, "shape": "p04PCwED/6lSABgQBfOwUeEiHwTdv0W7JioAvNounCUs/5/4EowhIwCWD/qKFhYArh3vjgUMAOAg9I7t+wAYEgyM3uf7Rvcokt7b9l7YP6Tf2vVfwE3A49/3TbFS3unl+TOpUffu6/kbpk0K+PL6Cg=="}
  ]},
- "2026-11-29": {"source": "68bbbcc92f32", "prints": [
+ "2026-11-29": {"source": "741c9efffab6", "prints": [
   {"set": 1, "exercise": "Bench Press (Barbell)", "kg": 40.0, "reps": 8, "period_s": 2.16, "shape": "dwn/AAIBBHcHAwAEAwd3AwgBBQQMdwANAQUDEXb8EgEFBBZ2+RYBAwMadfcXAAABGXX3FgH9/xV2+RIA/P4Pd/oNAPz/DHf7CwACAv529BECBgjYdvIR+/n5uHcBAvjw7sh3DfcD/v33dwz5AQQCCA=="},
   {"set": 2, "exercise": "Bench Press (Barbell)", "kg": 60.0, "reps": 5, "period_s": 2.28, "shape": "eAP9AQUFCXf7BQIICBR28g4CBggedewTAQIDH3XrEwD/ABt17BIA/v4Udu4OAPz+D3bwCgD+AAN27AsBAwbsdOYPAAED2nXpDP3699F3+QD59O3Zdwr2//z693cK9gECAgV3CfgBAgADeAj7AQIBAw=="},
   {"set": 3, "exercise": "Bench Press (Barbell)", "kg": 70.0, "reps": 3, "period_s": 3.0, "shape": "d/ULAQUEF3bwEQADAhp17hIA/gAXdvAMAPv+EnfyBgD8/wt39AD//v8Fd/ACAgQG9XXmCAIDBed05AoA///kdusF/vr24HcB+Pr48Ot3DPMBAQEDdwr2AAEBBHcJ9wABAAN3CPkAAQEDeAb9AQQCBQ=="},
@@ -99,7 +99,7 @@
   {"set": 24, "exercise": "Hammer Curl (Dumbbell)", "kg": 10.0, "reps": 10, "period_s": 3.64, "shape": "ihULAAD/AooQCgIA/AKKEAsF/QgBljUMDf4j8c9r+Q4CMdIkb+sEASzPTFrp/gIB/ixt8f8E3CbmdPX9/9gqq1T9+//eGY8nA/n/6QaJDgj8/vr+iQwK/gAE/4oUCwAABP+LGAoBAAEAixgLAf8AAQ=="},
   {"set": 25, "exercise": "Hammer Curl (Dumbbell)", "kg": 12.5, "reps": 5, "period_s": 7.88, "shape": "wmTqA/7iGowc9/788gCTMvcHABz0F27X/w8v0mY55voB6w/wdeoC/eAfn0Pt//zvC4oV+v3//gCiSvYK/x7tH27dAAci3WU64P8AAP8OdOQB/dYqlTTx/frkCIoT/P8AAQCMHf4G/wACihcA/f8BBA=="}
  ]},
- "2026-12-05": {"source": "5b049932e390", "prints": [
+ "2026-12-05": {"source": "d875f7ea3b0e", "prints": [
   {"set": 1, "exercise": "Bench Press (Barbell)", "kg": 40.0, "reps": 10, "period_s": 2.2, "shape": "d/MDAgME9nbrCQMFCdZ15wn9+vu9d/b79/LtzXcE8AL8/Pd3A/ABAwMGdwD1AQcFCnf4/gQHCBl28QUCBAUgde4IAAEAHHbwB//+/hN38wT//v0Md/YD///+B3f3Av8AAAR39gMBAgIFd/QFAQECCA=="},
   {"set": 2, "exercise": "Bench Press (Barbell)", "kg": 60.0, "reps": 6, "period_s": 2.44, "shape": "d/ACAQMF9XXnBgIDCON04gkBAQHZdegG/Pr11Hf6+vr28ON3BfIA///+dwT0AQIBA3cC9QABAgN4/fgBBAUKd/X/AwYIFXbtBwIFBh516AwBAgIfdecLAP3/G3bqB//8/RN27QL//P4Ld+///wAB/w=="},
   {"set": 3, "exercise": "Bench Press (Barbell)", "kg": 70.0, "reps": 3, "period_s": 2.68, "shape": "eAH4AP/+/HgA+QEBAQJ4/fsBAgMEd/cAAgYHDXbuCAIGBRN16Q8BAwMVdOcRAP8CFHTmDwH+/xJ16Q0A/v4OduwJAP3/CnbtBQD+/wZ26wUBAQX4dOIGAQEH5XPeBwAA/t115gP9+vXbd/n4+vny6g=="},

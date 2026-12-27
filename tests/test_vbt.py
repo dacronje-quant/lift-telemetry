@@ -785,3 +785,42 @@ def test_learned_signal_is_judged_on_the_count_shown():
     row = lambda day, a, b: {"session": day, "trials": {"a": {"err": a}, "b": {"err": b}}}  # noqa: E731
     rows = [row("d1", 1, 0), row("d1", 1, 0), row("d1", 1, 0), row("d2", 0, 1)]
     assert _held_out(rows, "a") == (0.75, 1.0)       # learn-then-apply is worse than generic
+
+
+# ------------------------------------------------------------------ exercise page
+def test_exercise_page_calls_a_change_only_beyond_set_to_set_noise():
+    from vbt.exercises import noise, set_speed, trends
+    assert set_speed([0.18, 0.25, 0.26, 0.24, 0.20]) == 0.25          # slow first rep left out
+    assert set_speed([0.3]) is None and set_speed([]) is None and set_speed(None) is None
+    row = lambda date, kg, v: {"date": date, "kg": kg, "speed": v}  # noqa: E731
+    sets = [row("d1", 80, 0.50), row("d1", 80, 0.52), row("d1", 80, 0.51), row("d2", 80, 0.515), row("d2", 80, 0.525),
+            row("d1", 60, 0.60), row("d2", 60, 0.75), row("d2", 40, 0.9)]
+    sd = noise(sets)
+    assert 0.005 < sd < 0.012 and noise(sets[-3:]) is None
+    t = {r["kg"]: r for r in trends(sets, sd)}
+    assert t[80]["verdict"] == "same" and t[60]["verdict"] == "faster" and t[60]["change"] == 25.0
+    assert "verdict" not in t[40]                                      # one workout: no trend
+
+
+def test_exercise_page_rep_shape_recovers_travel():
+    from vbt.exercises import rep_shape
+    ph = 2 * np.pi * np.arange(16) / 16
+    shape = np.zeros((16, 7))
+    period, travel = 3.0, 0.40                                         # 40 cm down and up in 3 s
+    shape[:, 6] = -travel / 2 * 2 * np.pi / period * np.sin(ph + 1.0) / 0.5
+    y = rep_shape(shape, period, "top")
+    assert abs(min(y) + 40) < 0.5 and y[0] == 0 == y[-1] and abs(max(y)) < 0.5
+    assert abs(max(rep_shape(shape, period, "bottom")) - 40) < 0.5
+
+
+def test_real_reps_leave_out_unlike_and_implausible_cycles():
+    from vbt.fingerprint import real_reps
+    rng = np.random.default_rng(3)
+    lib = _print_library(rng)
+    t, x, (a, b) = _motion("press", 5, 2.0, rng)
+    far = lib.travel("Bench Press (Barbell)")
+    reps = [{"t_start": a + 2 * i, "t_end": a + 2 * i + 2, "ok": i != 1, "rom": far} for i in range(6)]  # the 6th is idle
+    assert [r["t_start"] for r in real_reps(lib, (t, x), reps, "Bench Press (Barbell)")] == [a, a + 4, a + 6, a + 8]
+    assert len(real_reps(None, None, reps, "Bench Press (Barbell)")) == 5                       # no library: plausible ones
+    reps[0]["rom"], reps[2]["rom"] = 2.5 * far, 0.3 * far                                       # mistracked travel
+    assert [r["t_start"] for r in real_reps(lib, (t, x), reps, "Bench Press (Barbell)")] == [a + 6, a + 8]
