@@ -60,7 +60,7 @@ def compare(old, new, sd):
 
 
 def trends(sets, sd):
-    """Per weight lifted on 2+ days: daily speeds and the change since the time before."""
+    """Per weight: daily speeds, the change since the time before and, from 3 days on, since the first."""
     by = defaultdict(lambda: defaultdict(list))
     for s in sets:
         by[s["kg"]][s["date"]].append(s["speed"])
@@ -70,6 +70,8 @@ def trends(sets, sd):
         row = {"kg": kg, "days": [{"date": x, "speed": round(float(np.mean(days[x])), 3)} for x in d]}
         if len(d) > 1:
             row["change"], row["verdict"] = compare(days[d[-2]], days[d[-1]], sd)
+        if len(d) > 2:
+            row["since_first"] = compare(days[d[0]], days[d[-1]], sd)
         out.append(row)
     return out
 

@@ -800,6 +800,8 @@ def test_exercise_page_calls_a_change_only_beyond_set_to_set_noise():
     t = {r["kg"]: r for r in trends(sets, sd)}
     assert t[80]["verdict"] == "same" and t[60]["verdict"] == "faster" and t[60]["change"] == 25.0
     assert "verdict" not in t[40]                                      # one workout: no trend
+    drift = trends([row("d1", 70, 0.36), row("d2", 70, 0.34), row("d3", 70, 0.32)], 0.012)[0]
+    assert drift["verdict"] == "same" and drift["since_first"][1] == "slower"   # small steps add up
 
 
 def test_exercise_page_rep_shape_recovers_travel():

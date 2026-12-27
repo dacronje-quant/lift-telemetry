@@ -1,10 +1,10 @@
 {
- "when": "2026-12-27T12:20:32+00:00",
- "commit": "889b26d+uncommitted",
+ "when": "2026-12-27T12:31:11+00:00",
+ "commit": "a4f478f",
  "n_trusted_sessions": 5,
  "detection": {
   "recall": 1.0,
-  "mean_iou": 0.868
+  "mean_iou": 0.869
  },
  "sensor_only": {
   "fully_right_pct": 45.5,
@@ -26,9 +26,9 @@
    "not_recorded_ok": null,
    "prior_model": true,
    "recall": 1.0,
-   "mean_iou": 0.76,
+   "mean_iou": 0.765,
    "missed": [],
-   "rep_count_mae": 0.409,
+   "rep_count_mae": 0.364,
    "verdict_consistent": 0.773,
    "count_exact": 13,
    "count_n": 22,
@@ -178,7 +178,7 @@
  "classifier_loso": {
   "n_sessions": 5,
   "n_test_sets": 104,
-  "acc": 0.76,
+  "acc": 0.817,
   "per_session": {
    "2026-11-01": {
     "n": 19,
@@ -186,19 +186,19 @@
    },
    "2026-11-14": {
     "n": 19,
-    "acc": 0.789
+    "acc": 0.842
    },
    "2026-11-22": {
     "n": 24,
-    "acc": 0.708
+    "acc": 0.792
    },
    "2026-11-29": {
     "n": 25,
-    "acc": 0.76
+    "acc": 0.84
    },
    "2026-12-05": {
     "n": 17,
-    "acc": 0.765
+    "acc": 0.824
    }
   }
  }

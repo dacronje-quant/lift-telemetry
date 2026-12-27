@@ -95,7 +95,7 @@ function say(){
  if(d.length<2){$('say').textContent=`${w} moved at ${f2(n.speed)} m/s on ${dm(n.date)}`;$('why').textContent=e.floor?`Only ${e.sets.length} of ${e.n_sets} sets can be read: the plates hitting the floor upset the speed reading. The reps are still counted.`:'Lift this weight again in another workout to see whether it gets faster.';return}
  const q=d[d.length-2],c=Math.abs(Math.round(t.change));
  $('say').textContent=t.verdict==='same'?`${w} moves about as fast as on ${dm(q.date)}`:`${w} is moving ${c}% ${t.verdict} than on ${dm(q.date)}`;
- $('why').textContent=`${f2(n.speed)} m/s on ${dm(n.date)}, ${f2(q.speed)} on ${dm(q.date)}${d.length>2?`, ${f2(d[0].speed)} on ${dm(d[0].date)}`:''}. ${t.verdict==='same'?'The difference is within':'That is more than'} how much your sets normally vary (about ${f2(e.noise)} m/s).`}
+ $('why').textContent=`${f2(n.speed)} m/s on ${dm(n.date)}, ${f2(q.speed)} on ${dm(q.date)}${d.length>2?`, ${f2(d[0].speed)} on ${dm(d[0].date)}`:''}. ${t.since_first&&t.since_first[1]!=='same'?`Since ${dm(d[0].date)} it is ${Math.abs(Math.round(t.since_first[0]))}% ${t.since_first[1]}. `:''}${t.verdict==='same'?'The latest change is within':'The latest change is more than'} how much your sets normally vary (about ${f2(e.noise)} m/s).`}
 
 function draw(){speed();shape();reps()}
 function pickKg(k){kg=k;$('kg').innerHTML=e.trends.map(t=>`<button type="button" data-k="${t.kg}" aria-pressed="${t.kg===kg}">${kgs(t.kg)} kg</button>`).join('');say();speed()}
