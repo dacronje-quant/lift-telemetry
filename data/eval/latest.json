@@ -1,6 +1,6 @@
 {
- "when": "2026-12-06T13:50:15+00:00",
- "commit": "22ffcb7",
+ "when": "2026-12-27T15:34:14+00:00",
+ "commit": "55334d3",
  "n_trusted_sessions": 5,
  "detection": {
   "recall": 0.973,
@@ -28,7 +28,7 @@
    "recall": 1.0,
    "mean_iou": 0.765,
    "missed": [],
-   "rep_count_mae": 0.364,
+   "rep_count_mae": 0.409,
    "verdict_consistent": 0.773,
    "recall_unlogged_set": 0.857,
    "recall_invisible_set": 1.0,
@@ -57,8 +57,8 @@
    "recall": 1.0,
    "mean_iou": 0.767,
    "missed": [],
-   "rep_count_mae": 1.238,
-   "verdict_consistent": 0.81,
+   "rep_count_mae": 1.143,
+   "verdict_consistent": 0.857,
    "recall_unlogged_set": 0.9,
    "recall_invisible_set": 1.0,
    "invisible_set_skipped": false,
@@ -87,7 +87,7 @@
    "mean_iou": 0.866,
    "missed": [],
    "rep_count_mae": 0.417,
-   "verdict_consistent": 0.857,
+   "verdict_consistent": 0.929,
    "recall_unlogged_set": 0.957,
    "recall_invisible_set": 1.0,
    "invisible_set_skipped": true,
@@ -120,7 +120,7 @@
     22
    ],
    "rep_count_mae": 0.174,
-   "verdict_consistent": 0.826,
+   "verdict_consistent": 0.87,
    "recall_unlogged_set": 0.833,
    "recall_invisible_set": 0.72,
    "invisible_set_skipped": false,
@@ -176,11 +176,11 @@
   "per_session": {
    "2026-11-01": {
     "n": 19,
-    "acc": 0.789
+    "acc": 0.737
    },
    "2026-11-14": {
     "n": 19,
-    "acc": 0.789
+    "acc": 0.842
    },
    "2026-11-22": {
     "n": 24,
@@ -188,11 +188,11 @@
    },
    "2026-11-29": {
     "n": 25,
-    "acc": 0.76
+    "acc": 0.72
    },
    "2026-12-05": {
     "n": 17,
-    "acc": 0.765
+    "acc": 0.824
    }
   }
  }
