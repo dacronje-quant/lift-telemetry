@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Live workout replay</title>
+<meta name="claude:search" content="Replay of a gym workout as a smartwatch would show it live: exercise name, rep counter, speed of each rep and rest timer on a watch face you can play, pause and scrub. Below it the finished workout with speed bars per set, charts of lifting speed against weight, and movement traces for sets where the counted reps differ from the log.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..112,400..800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#141313);--ink:light-dark(#171515,#f4f1ef);--dim:light-dark(#67605e,#aaa29f);--line:light-dark(#dcd7d5,#3a3635);--red:#c4161f;--mark:light-dark(#c4161f,#ff6a63);--bar:light-dark(#171515,#e9e4e2)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.05;margin:0;font-stretch:88%}h1{font-size:clamp(32px,5vw,50px);font-weight:800}h2{font-size:clamp(26px,3.6vw,38px);font-weight:800}h3{font-size:20px;font-weight:700}
+p{margin:0;max-width:66ch}.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.in{max-width:1080px;margin:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.hero{background:var(--red);color:#fff}.hero .in{display:grid;gap:24px;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+.hero p{margin-top:12px;font-size:17px}
+.watch{width:236px;height:286px;border-radius:62px;background:#2b2828;padding:13px;position:relative;box-shadow:0 0 0 2px #454040 inset,14px 18px 0 #8e0d14}
+.watch:before,.watch:after{content:"";position:absolute;left:44px;right:44px;height:34px;background:#1b1919;z-index:0}.watch:before{top:-30px;border-radius:12px 12px 0 0}.watch:after{bottom:-30px;border-radius:0 0 12px 12px}
+.face{position:relative;z-index:1;background:#000;border-radius:50px;height:100%;padding:20px 20px 16px;display:flex;flex-direction:column;color:#fff}
+.face .top{display:flex;justify-content:space-between;font-size:14px;color:#c9c3c1;font-variant-numeric:tabular-nums}
+#nm{font-size:18px;font-weight:700;line-height:1.1;margin-top:8px;height:40px;display:flex;align-items:center}
+#big{font-size:82px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;font-stretch:80%}#big small{font-size:18px;font-weight:600;margin-left:6px;color:#c9c3c1;font-stretch:100%}
+#sub{font-size:15px;color:#fff;height:22px;font-variant-numeric:tabular-nums}#mini{flex:1;display:flex;align-items:flex-end;gap:3px;margin-top:4px}#mini i{flex:0 1 12px;background:#ff5a52;border-radius:2px 2px 0 0}
+.ctl{grid-column:1/-1;display:grid;gap:12px}
+.strip{position:relative;height:34px;background:#a00f17;border-radius:4px;overflow:hidden}.strip b{position:absolute;top:0;bottom:0;background:#fff}.strip s{position:absolute;top:0;bottom:0;width:3px;background:#000}
+input[type=range]{width:100%;height:44px;margin:-6px 0;accent-color:#fff}
+.btn{display:flex;flex-wrap:wrap;gap:8px}button{font:600 16px Archivo,Arial,sans-serif;min-height:44px;padding:0 18px;border-radius:6px;border:2px solid #fff;background:transparent;color:#fff;cursor:pointer}button[aria-pressed=true],#play{background:#fff;color:#a00f17}button:focus-visible,input:focus-visible{outline:3px solid #000;outline-offset:2px}
+@media(max-width:640px){.hero .in{grid-template-columns:minmax(0,1fr);justify-items:center}.hero header,.ctl{justify-self:stretch}.watch{margin:26px 0 34px}}
+</style>
+<section class="band hero"><div class="in">
+<header><h1>Your workout, counted while you lift</h1><p id="intro"></p></header>
+<div class="watch" role="img" aria-label="Watch face replaying the workout"><div class="face"><div class="top"><span id="ph"></span><span id="ck"></span></div><div id="nm"></div><div id="big"></div><div id="sub"></div><div id="mini"></div></div></div>
+<div class="ctl"><div class="strip" id="strip" aria-hidden="true"></div><input type="range" id="seek" min="0" step="0.1" aria-label="Position in the workout">
+<div class="btn"><button id="play">Pause</button><button id="next">Next set</button><button data-x="1" aria-pressed="false">1×</button><button data-x="8" aria-pressed="true">8×</button><button data-x="60" aria-pressed="false">60×</button></div></div>
+</div></section>
+<style>
+#done .in{display:grid;gap:30px}.ex{display:grid;gap:4px}.ex h3{padding-bottom:8px;border-bottom:3px solid var(--ink)}
+.set{display:grid;grid-template-columns:64px 74px minmax(0,1fr) 92px;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.set b{font-size:22px;font-weight:800;line-height:1.1}.set small{display:block;font-size:13px;color:var(--dim);line-height:1.25}.set .d{color:var(--mark);font-weight:600}
+.bars{display:flex;align-items:flex-end;gap:2px;height:44px}.bars i{flex:0 1 16px;background:var(--bar);border-radius:3px 3px 0 0;min-height:2px}.bars i.x{background:none;border:1px dashed var(--dim);border-bottom:0;height:30%}
+@media(max-width:480px){.set{grid-template-columns:50px 60px minmax(0,1fr) 78px;gap:8px}.set b{font-size:19px}}
+</style>
+<section class="band" id="done"><div class="in"><header><h2>The finished workout</h2><p style="margin-top:10px">Each bar is one rep; taller is faster. Rope pushdowns and curls mostly turn the wrist, so they show seconds per rep instead of speed.</p></header><div id="list" style="display:grid;gap:34px"></div></div></section>
+<style>
+#lv{background:light-dark(#f1eeec,#1f1d1c)}#lv .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:26px;margin-top:24px}#lv svg{width:100%;height:230px;display:block;overflow:visible}#lv text{font:13px Archivo,Arial,sans-serif;fill:var(--dim)}#tip{position:fixed;z-index:9;background:var(--ink);color:var(--bg);font-size:14px;padding:6px 10px;border-radius:5px;pointer-events:none;opacity:0}
+</style>
+<section class="band" id="lv"><div class="in"><h2>Heavier is slower, in every lift</h2><p style="margin-top:10px">Average lifting speed of every checked barbell set in five workouts. Red dots are this workout.</p><div class="g" id="charts"></div></div></section>
+<style>
+#dis .c{display:grid;gap:26px;margin-top:24px}#dis svg{width:100%;height:120px;display:block}#dis .h{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;margin-bottom:4px}#dis .h span{color:var(--dim)}#dis .h b{color:var(--mark)}
+#dis text{font:600 13px Archivo,Arial,sans-serif;fill:var(--ink)}
+</style>
+<section class="band" id="dis"><div class="in"><h2>Where the count and your log disagree</h2><p style="margin-top:10px">The line is your wrist’s movement. Numbered blocks are the reps the watch counted. If you can see more reps than numbers, the watch missed some; if not, the logged number may be the target rather than what you did.</p><div class="c" id="dl"></div></div></section>
+<div id="tip"></div>
+<script id="data" type="application/json">/*DATA*/</script>
+<script>{
+const D=JSON.parse(document.getElementById('data').textContent),$=i=>document.getElementById(i),short=s=>s.replace(/\s*\(.*\)/,''),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const mm=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const T0=D.sets[0].a-12,T1=D.sets[D.sets.length-1].b+20,W=T1-T0,vmax=Math.max(...D.speeds.map(s=>s[2]));
+const day=new Date(D.date+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'long'}),off=D.sets.filter(s=>s.log&&s.n!==s.log&&!s.unsure).length,known=D.sets.filter(s=>s.log&&!s.unsure).length;
+$('intro').textContent=`${day}, replayed from the recording. The watch knew which exercises were planned, not the sets or reps. It found ${D.sets.length} sets, and its count matches your log in ${known-off} of the ${known} you were sure of.`;
+$('strip').innerHTML=D.sets.map(s=>`<b style="left:${100*(s.a-T0)/W}%;width:${Math.max(.4,100*(s.b-s.a)/W)}%"></b>`).join('')+'<s id="now"></s>';
+$('seek').max=W;
+let t=D.sets[Math.min(3,D.sets.length-1)].a-4,x=8,on=!matchMedia('(prefers-reduced-motion:reduce)').matches,prev=0;
+const at=t=>{let a=0,b=D.status.length-1;while(a<b){const m=(a+b+1)>>1;D.status[m][0]<=t?a=m:b=m-1}return D.status[a]};
+function draw(){
+ const [,ph,e,n]=at(t),done=D.sets.filter(s=>s.b<=t),last=done[done.length-1],cur=D.sets.find(s=>t>=s.a-1&&t<=s.b+4);
+ $('ck').textContent=mm(t-T0);$('seek').value=t-T0;$('now').style.left=100*(t-T0)/W+'%';
+ const sp=cur?D.speeds.filter(s=>s[0]<=t&&s[0]>=cur.a):[],bars=l=>$('mini').innerHTML=l.map(v=>`<i style="height:${Math.max(6,100*v/vmax)}%"></i>`).join('');
+ if(ph===2){$('ph').textContent='Lifting';$('nm').textContent=short(D.plan[e]);$('big').innerHTML=n+'<small>reps</small>';const v=sp[sp.length-1];$('sub').textContent=v?`Last rep ${v[2].toFixed(2)} m/s`:'';bars(sp.map(s=>s[2]))}
+ else if(ph===1&&!(last&&t-last.b<6)){$('ph').textContent='Getting ready';$('nm').textContent=short(D.plan[e]);$('big').innerHTML='–';$('sub').textContent='';bars([])}
+ else{$('ph').textContent='Rest';$('nm').textContent=last?`${short(D.plan[last.ex])}, ${last.n} reps`:'Waiting for the first set';$('big').innerHTML=last?mm(t-last.b):'–';$('sub').textContent=last&&last.loss!=null?`Slowed ${Math.round(last.loss)}% in that set`:'';bars(last?last.v.filter(v=>v):[])}
+}
+function tick(now){if(on){t+=Math.min(.1,(now-prev)/1000)*x;if(t>T1)t=T0;draw()}prev=now;requestAnimationFrame(tick)}
+$('play').onclick=()=>{on=!on;$('play').textContent=on?'Pause':'Play'};$('play').textContent=on?'Pause':'Play';
+$('seek').oninput=e=>{t=T0+ +e.target.value;draw()};
+$('next').onclick=()=>{const s=D.sets.find(s=>s.a-3>t+1)||D.sets[0];t=s.a-3;draw()};
+document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{x=+b.dataset.x;document.querySelectorAll('[data-x]').forEach(c=>c.setAttribute('aria-pressed',c===b))});
+draw();requestAnimationFrame(tick);
+const order=[...new Set(D.sets.map(s=>s.ex))];
+$('list').innerHTML=order.map(e=>{const S=D.sets.filter(s=>s.ex===e),m=Math.max(...S.flatMap(s=>s.v.filter(v=>v)),.01);return `<div class="ex"><h3>${esc(D.plan[e])}</h3>${S.map(s=>{const g=s.v.filter(v=>v);return `<div class="set"><div><b>${s.kg}</b><small>kg</small></div><div><b>${s.n}</b><small>${s.log&&s.log!==s.n?`<span class="d">log: ${s.log}${s.unsure?'?':''}</span>`:'reps'}</small></div>${g.length?`<div class="bars">${s.v.map(v=>v?`<i style="height:${100*v/m}%" title="${v.toFixed(2)} m/s"></i>`:'<i class="x" title="no reliable speed"></i>').join('')}</div>`:`<div>${s.tempo.toFixed(1)} s per rep</div>`}<div>${g.length?g[0].toFixed(2)+'→'+g[g.length-1].toFixed(2):''}<small>${g.length?'m/s · ':''}${s.rest?'rest '+mm(s.rest):'first set'}</small></div></div>`}).join('')}</div>`}).join('');
+const nm={bench:'Bench press',squat:'Squat',deadlift:'Deadlift'};
+$('charts').innerHTML=Object.keys(nm).filter(k=>D.lifts[k]).map(k=>`<figure style="margin:0"><h3>${nm[k]}</h3><svg id="c-${k}" role="img" aria-label="${nm[k]}: speed against weight, correlation ${D.lifts[k].r}"></svg></figure>`).join('');
+function charts(){for(const k in nm){const s=$('c-'+k);if(!s)continue;const L=D.lifts[k].sets,w=s.clientWidth,h=230,l=34,b=26,X0=Math.min(...L.map(p=>p[0]))-5,X1=Math.max(...L.map(p=>p[0]))+5,X=v=>l+(w-l-8)*(v-X0)/(X1-X0),Y=v=>h-b-(h-b-10)*v/1;
+ let o='';for(const y of[0,.25,.5,.75,1])o+=`<line x1="${l}" x2="${w}" y1="${Y(y)}" y2="${Y(y)}" stroke="var(--line)"/><text x="0" y="${Y(y)+4}">${y?y.toFixed(2):0}</text>`;
+ for(let x=Math.ceil(X0/20)*20;x<=X1;x+=20)o+=`<text x="${X(x)}" y="${h-6}" text-anchor="middle">${x} kg</text>`;
+ o+=L.slice().sort((a,b)=>(a[2]===D.date)-(b[2]===D.date)).map(p=>`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="5.5" fill="${p[2]===D.date?'var(--mark)':'var(--bar)'}" fill-opacity="${p[2]===D.date?1:.55}" stroke="var(--bg)" stroke-width="1.5" data-t="${p[0]} kg, ${p[1].toFixed(2)} m/s, ${p[2]}"/>`).join('');s.innerHTML=o}
+ for(const s of document.querySelectorAll('#dl svg')){const d=D.sets[+s.dataset.i],q=d.trace,w=s.clientWidth,h=120,n=q.y.length,dt=.08,lo=Math.min(...q.y),hi=Math.max(...q.y),X=t=>w*(t-q.t0)/(n*dt),Y=v=>h-8-(h-34)*(v-lo)/(hi-lo||1);
+ let o='';q.edges.slice(0,-1).forEach((a,i)=>{const c=X(a),e=X(q.edges[i+1]);o+=`<rect x="${c+1}" y="20" width="${Math.max(1,e-c-2)}" height="${h-20}" fill="var(--mark)" opacity=".13"/><text x="${(c+e)/2}" y="13" text-anchor="middle">${i+1}</text>`});
+ s.innerHTML=o+`<path d="M${q.y.map((v,i)=>X(q.t0+i*dt).toFixed(1)+' '+Y(v).toFixed(1)).join('L')}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/>`}}
+$('dl').innerHTML=D.sets.map((s,i)=>s.trace?`<div><div class="h"><h3>${esc(short(D.plan[s.ex]))} ${s.kg} kg</h3><span><b>${s.n} counted</b>, ${s.log} logged${s.unsure?' (you were unsure)':''}</span></div><svg data-i="${i}" role="img" aria-label="Movement trace, ${s.n} reps counted"></svg></div>`:'').join('');
+charts();const ro=new ResizeObserver(charts);ro.observe(document.body);
+const tip=$('tip');addEventListener('pointerover',e=>{const c=e.target.closest&&e.target.closest('[data-t]');if(!c){tip.style.opacity=0;return}tip.textContent=c.dataset.t;tip.style.opacity=1;const r=c.getBoundingClientRect();tip.style.left=Math.min(innerWidth-tip.offsetWidth-8,Math.max(8,r.left-tip.offsetWidth/2))+'px';tip.style.top=r.top-40+'px'});
+}</script></body></html>

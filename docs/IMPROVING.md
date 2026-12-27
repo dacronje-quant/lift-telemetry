@@ -17,6 +17,56 @@ Every reviewed workout, from any sensor and any log, is a labelled example. The 
 3. **Change one thing**, re-run step 2, keep it only if it doesn't hurt any session.
 4. `python -m vbt.pipeline run --all` to refresh every report.
 
+## Which way is up (2026-12-27)
+Apple's user acceleration points against the movement. The code projected it the wrong way, so up
+and down were swapped everywhere and every "concentric" speed was the lowering phase. Shown on
+checked sets without trusting any convention: all 19 squats "started by going up", the bar was
+"rising" before 62 of 64 deadlift floor contacts, hand height ran against the forearm's swing in
+11 of 11 curl sets (median r -0.96). Fixed in `core.vertical_acceleration`.
+
+Speeds are now measured over the lifting phase only, found on `workout.drift_free_velocity`
+(running-median drift removal, no high-pass). Heavier must be slower; speed vs weight over the 63
+checked barbell sets:
+
+| | before | now |
+|---|---|---|
+| bench | -0.78 | -0.89 |
+| squat | -0.74 | -0.96 |
+| deadlift | -0.56 | -0.95 |
+
+Counting: the peak rules were tuned on the swapped signal. Turning it over for everything gives
+public RecoFit exact 28.9 -> 41.2%, bench 33 -> 48%, but squat 68 -> 11% and readiness 27.3 -> 19.2%.
+So `counting_signal` stays as tuned; only bench reports (known window) count the right way up.
+The old bench "+1" was the filter ringing on the first and last half rep, not the unrack.
+
+**Next, measured but not adopted:** count barbell reps as lifts in `drift_free_velocity`
+(`workout.find_lifts`), untuned: bench 17/27 exact (reports 13), squat 16/19 (13), pulldown 7/10 (5).
+Deadlift 8/17 is worse than floor contacts (9).
+
+## Live mode (2026-12-27): `vbt/live.py`
+Keyword spotting for lifts: an HMM per exercise (setup states, 10 rep phases, finish states) against
+a background model, trained by aligning each checked window to exactly its N reps. Leave-one-workout-out,
+no log, no look-ahead, 110 checked sets (99 with a trusted count):
+
+| | `infer.py` | `live.py` | + knows today's exercises |
+|---|---|---|---|
+| found | 98 | 108 | 108 |
+| named | 67 | 98 | 105 |
+| reps exact | 30 | 57 | 57 |
+| reps within 1 | 63 | 80 | 80 |
+| fully right | 27 (27.3%) | 57 (57.6%) | 57 |
+| detections that match no set | 30 | 0 | 0 |
+
+Per workout, fully right: Nov 1 8 -> **7**, Nov 14 3 -> 13, Nov 22 7 -> 11, Nov 29 7 -> 17, Dec 5 2 -> 9.
+Dec 5 was held out of all design work; its first and only untouched score was 8/17 exact, 17/18
+named (the 18th was a new exercise). Later fixes used it.
+
+What made the difference: the setup / finish states (exact 24 -> 53 of 82 on the first four workouts).
+They take the unrack and re-rack, which peak counting could not tell from reps.
+
+Tried and dropped: scoring rep durations (-2 sets), 3 edge states, training on the count the motion
+suggests instead of the logged one (-2), one model per kind of lift (names -16 without a plan).
+
 ## Toward sensor-only (the end goal)
 Every report and every `vbt.evaluate` run includes a **shadow test**: `vbt/infer.py` gets
 only the sensor data plus what `vbt/personal.py` learned from *other* checked workouts,

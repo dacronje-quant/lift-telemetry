@@ -1,0 +1,1512 @@
+{
+ "plan_known": true,
+ "total": {
+  "n_sets": 110,
+  "n_reps_checked": 99,
+  "found": 108,
+  "named": 105,
+  "reps_exact": 57,
+  "reps_within1": 80,
+  "fully_right": 57,
+  "false_sets": 0,
+  "readiness_pct": 57.6
+ },
+ "sessions": [
+  {
+   "session": "2026-11-01",
+   "n_sets": 22,
+   "n_reps_checked": 22,
+   "found": 22,
+   "named": 19,
+   "reps_exact": 7,
+   "reps_within1": 14,
+   "fully_right": 7,
+   "false_sets": 0,
+   "rows": [
+    {
+     "set": 1,
+     "label": "Bench Press (Barbell)",
+     "kg": 40.0,
+     "reps": 6,
+     "reps_unsure": false,
+     "guess": "Bench Press (Barbell)",
+     "sensed": [
+      6
+     ],
+     "named": true,
+     "rep_err": 0
+    },
+    {
+     "set": 2,
+     "label": "Bench Press (Barbell)",
+     "kg": 60.0,
+     "reps": 6,
+     "reps_unsure": false,
+     "guess": "Bench Press (Barbell)",
+     "sensed": [
+      5
+     ],
+     "named": true,
+     "rep_err": 1
+    },
+    {
+     "set": 3,
+     "label": "Bench Press (Barbell)",
+     "kg": 70.0,
+     "reps": 6,
+     "reps_unsure": false,
+     "guess": "Bench Press (Barbell)",
+     "sensed": [
+      6
+     ],
+     "named": true,
+     "rep_err": 0
+    },
+    {
+     "set": 4,
+     "label": "Bench Press (Barbell)",
+     "kg": 80.0,
+     "reps": 6,
+     "reps_unsure": false,
+     "guess": "Bench Press (Barbell)",
+     "sensed": [
+      6
+     ],
+     "named": true,
+     "rep_err": 0
+    },
+    {
+     "set": 5,
+     "label": "Deadlift (Barbell)",
+     "kg": 60.0,
+     "reps": 5,
+     "reps_unsure": false,
+     "guess": "Deadlift (Barbell)",
+     "sensed": [
+      5
+     ],
+     "named": true,
+     "rep_err": 0
+    },
+    {
+     "set": 6,
+     "label": "Deadlift (Barbell)",
+     "kg": 80.0,
+     "reps": 5,
+     "reps_unsure": false,
+     "guess": "Deadlift (Barbell)",
+     "sensed": [
+      6
+     ],
+     "named": true,
+     "rep_err": 1
+    },
+    {
+     "set": 7,
+     "label": "Deadlift (Barbell)",
+     "kg": 100.0,
+     "reps": 5,
+     "reps_unsure": false,
+     "guess": "Deadlift (Barbell)",
+     "sensed": [
+      6
+     ],
+     "named": true,
+     "rep_err": 1
+    },
+    {
+     "set": 8,
+     "label": "Deadlift (Barbell)",
+     "kg": 100.0,
+     "reps": 5,
+     "reps_unsure": false,
+     "guess": "Deadlift (Barbell)",
+     "sensed": [
+      5
+     ],
+     "named": true,
+     "rep_err": 0
+    },
+    {
+     "set": 9,
+     "label": "Bulgarian Split Squat (Dumbbell)",
+     "kg": 10.0,
+     "reps": 7,
+     "reps_unsure": false,
+     "guess": "Deadlift (Barbell)",
+     "sensed": [
+      11
+     ],
+     "named": false,
+     "rep_err": 4
+    },
+    {
+     "set": 10,
+     "label": "Bulgarian Split Squat (Dumbbell)",
+     "kg": 10.0,
+     "reps": 7,
+     "reps_unsure": false,
+     "guess": "Deadlift (Barbell)",
+     "sensed": [
+      12
+     ],
+     "named": false,
+     "rep_err": 5
+    },
+    {
+     "set": 11,
+     "label": "Bulgarian Split Squat (Dumbbell)",
+     "kg": 10.0,
+     "reps": 7,
+     "reps_unsure": false,
+     "guess": "Deadlift (Barbell)",
+     "sensed": [
+      14
+     ],
+     "named": false,
+     "rep_err": 7
+    },
+    {
+     "set": 12,
+     "label": "Pulldown (Wide Parellel Grip)",
+     "kg": 60.0,
+     "reps": 10,
+     "reps_unsure": false,
+     "guess": "Pulldown (Wide Parellel Grip)",
+     "sensed": [
+      9
+     ],
+     "named": true,
+     "rep_err": 1
+    },
+    {
+     "set": 13,
+     "label": "Pulldown (Wide Parellel Grip)",
+     "kg": 50.0,
+     "reps": 12,
+     "reps_unsure": false,
+     "guess": "Pulldown (Wide Parellel Grip)",
+     "sensed": [
+      11
+     ],
+     "named": true,
+     "rep_err": 1
+    },
+    {
+     "set": 14,
+     "label": "Pulldown (Wide Parellel Grip)",
+     "kg": 50.0,
+     "reps": 12,
+     "reps_unsure": false,
+     "guess": "Pulldown (Wide Parellel Grip)",
+     "sensed": [
+      10
+     ],
+     "named": true,
+     "rep_err": 2
+    },
+    {
+     "set": 15,
+     "label": "Triceps Rope Pushdown",
+     "kg": 21.0,
+     "reps": 10,
+     "reps_unsure": false,
+     "guess": "Triceps Rope Pushdown",
+     "sensed": [
+      9
+     ],
+     "named": true,
+     "rep_err": 1
+    },
+    {
+     "set": 16,
+     "label": "Triceps Rope Pushdown",
+     "kg": 21.0,
+     "reps": 10,
+     "reps_unsure": false,
+     "guess": "Triceps Rope Pushdown",
+     "sensed": [
+      10
+     ],
+     "named": true,
+     "rep_err": 0
+    },
+    {
+     "set": 17,
+     "label": "Triceps Rope Pushdown",
+     "kg": 21.0,
+     "reps": 10,
+     "reps_unsure": false,
+     "guess": "Triceps Rope Pushdown",
+     "sensed": [
+      9
+     ],
+     "named": true,
+     "rep_err": 1
+    },
+    {
+     "set": 18,
+     "label": "Hammer Curl (Dumbbell)",
+     "kg": 12.5,
+     "reps": 12,
+     "reps_unsure": false,
+     "guess": "Hammer Curl (Dumbbell)",
+     "sensed": [
+      10
+     ],
+     "named": true,
+     "rep_err": 2
+    },
+    {
+     "set": 19,
+     "label": "Hammer Curl (Dumbbell)",
+     "kg": 12.5,
+     "reps": 10,
+     "reps_unsure": false,
+     "guess": "Hammer Curl (Dumbbell)",
+     "sensed": [
+      8
+     ],
+     "named": true,
+     "rep_err": 2
+    },
+    {
+     "set": 20,
+     "label": "Hammer Curl (Dumbbell)",
+     "kg": 12.5,
+     "reps": 7,
+     "reps_unsure": false,
+     "guess": "Hammer Curl (Dumbbell)",
+     "sensed": [
+      7
+     ],
+     "named": true,
+     "rep_err": 0
+    },
+    {
+     "set": 21,
+     "label": "Lateral Raise (Dumbbell)",
+     "kg": 8.0,
+     "reps": 10,
+     "reps_unsure": false,
+     "guess": "Lateral Raise (Dumbbell)",
+     "sensed": [
+      8
+     ],
+     "named": true,
+     "rep_err": 2
+    },
+    {
+     "set": 22,
+     "label": "Lateral Raise (Dumbbell)",
+     "kg": 8.0,
+     "reps": 10,
+     "reps_unsure": false,
+     "guess": "Lateral Raise (Dumbbell)",
+     "sensed": [
+      8
+     ],
+     "named": true,
+     "rep_err": 2
+    }
+   ],
+   "readiness_pct": 31.8
+  },
+  {
+   "session": "2026-11-14",
+   "n_sets": 21,
+   "n_reps_checked": 21,
+   "found": 19,
+   "named": 19,
+   "reps_exact": 13,
+   "reps_within1": 19,
+   "fully_right": 13,
+   "false_sets": 0,
+   "rows": [
+    {
+     "set": 1,
+     "label": "Squat (Barbell)",
+     "kg": 60.0,
+     "reps": 6,
+     "reps_unsure": false,
+     "guess": "Squat (Barbell)",
+     "sensed": [
+      5
+     ],
+     "named": true,
+     "rep_err": 1
+    },
+    {
+     "set": 2,
+     "label": "Squat (Barbell)",
+     "kg": 80.0,
+     "reps": 4,
+     "reps_unsure": false,
+     "guess": "Squat (Barbell)",
+     "sensed": [
+      4
+     ],
+     "named": true,
+     "rep_err": 0
+    },
+    {
+     "set": 3,
+     "label": "Squat (Barbell)",
+     "kg": 105.0,
+     "reps": 5,
+     "reps_unsure": false,
+     "guess": "Squat (Barbell)",
+     "sensed": [
+      5
+     ],
+     "named": true,
+     "rep_err": 0
+    },
+    {
+     "set": 4,
+     "label": "Squat (Barbell)",
+     "kg": 105.0,
+     "reps": 5,
+     "reps_unsure": false,
+     "guess": "Squat (Barbell)",
+     "sensed": [
+      5
+     ],
+     "named": true,
+     "rep_err": 0
+    },
+    {
+     "set": 5,
+     "label": "Squat (Barbell)",
+     "kg": 105.0,
+     "reps": 5,
+     "reps_unsure": false,
+     "guess": "Squat (Barbell)",
+     "sensed": [
+      5
+     ],
+     "named": true,
+     "rep_err": 0
+    },
+    {
+     "set": 6,
+     "label": "Deadlift (Barbell)",
+     "kg": 60.0,
+     "reps": 5,
+     "reps_unsure": false,
+     "guess": "Deadlift (Barbell)",
+     "sensed": [
+      5
+     ],
+     "named": true,
+     "rep_err": 0
+    },
+    {
+     "set": 7,
+     "label": "Deadlift (Barbell)",
+     "kg": 90.0,
+     "reps": 5,
+     "reps_unsure": false,
+     "guess": "Deadlift (Barbell)",
+     "sensed": [
+      5
+     ],
+     "named": true,
+     "rep_err": 0
+    },
+    {
+     "set": 8,
+     "label": "Deadlift (Barbell)",
+     "kg": 110.0,
+     "reps": 5,
+     "reps_unsure": false,
+     "guess": "Deadlift (Barbell)",
+     "sensed": [
+      5
+     ],
+     "named": true,
+     "rep_err": 0
+    },
+    {
+     "set": 9,
+     "label": "Deadlift (Barbell)",
+     "kg": 110.0,
+     "reps": 5,
+     "reps_unsure": false,
+     "guess": "Deadlift (Barbell)",
+     "sensed": [
+      5
+     ],
+     "named": true,
+     "rep_err": 0
+    },
+    {
+     "set": 10,
+     "label": "Deadlift (Barbell)",
+     "kg": 110.0,
+     "reps": 3,
+     "reps_unsure": false,
+     "guess": "Deadlift (Barbell)",
+     "sensed": [
+      3
+     ],
+     "named": true,
+     "rep_err": 0
+    },
+    {
+     "set": 11,
+     "label": "Bench Press (Barbell)",
+     "kg": 40.0,
+     "reps": 8,
+     "reps_unsure": false,
+     "guess": "Bench Press (Barbell)",
+     "sensed": [
+      8
+     ],
+     "named": true,
+     "rep_err": 0
+    },
+    {
+     "set": 12,
+     "label": "Bench Press (Barbell)",
+     "kg": 60.0,
+     "reps": 5,
+     "reps_unsure": false,
+     "guess": "Bench Press (Barbell)",
+     "sensed": [
+      6
+     ],
+     "named": true,
+     "rep_err": 1
+    },
+    {
+     "set": 13,
+     "label": "Bench Press (Barbell)",
+     "kg": 80.0,
+     "reps": 6,
+     "reps_unsure": false,
+     "guess": "Bench Press (Barbell)",
+     "sensed": [
+      6
+     ],
+     "named": true,
+     "rep_err": 0
+    },
+    {
+     "set": 14,
+     "label": "Bench Press (Barbell)",
+     "kg": 80.0,
+     "reps": 6,
+     "reps_unsure": false,
+     "guess": "Bench Press (Barbell)",
+     "sensed": [
+      6
+     ],
+     "named": true,
+     "rep_err": 0
+    },
+    {
+     "set": 15,
+     "label": "Bench Press (Barbell)",
+     "kg": 80.0,
+     "reps": 6,
+     "reps_unsure": false,
+     "guess": "Bench Press (Barbell)",
+     "sensed": [
+      6
+     ],
+     "named": true,
+     "rep_err": 0
+    },
+    {
+     "set": 16,
+     "label": "Lying Leg Curl (Machine)",
+     "kg": 35.0,
+     "reps": 12,
+     "reps_unsure": false,
+     "guess": null,
+     "sensed": null,
+     "named": false,
+     "rep_err": null
+    },
+    {
+     "set": 17,
+     "label": "Lying Leg Curl (Machine)",
+     "kg": 35.0,
+     "reps": 12,
+     "reps_unsure": false,
+     "guess": null,
+     "sensed": null,
+     "named": false,
+     "rep_err": null
+    },
+    {
+     "set": 18,
+     "label": "Lat Pulldown (Cable)",
+     "kg": 70.0,
+     "reps": 8,
+     "reps_unsure": false,
+     "guess": "Lat Pulldown (Cable)",
+     "sensed": [
+      7
+     ],
+     "named": true,
+     "rep_err": 1
+    },
+    {
+     "set": 19,
+     "label": "Lat Pulldown (Cable)",
+     "kg": 70.0,
+     "reps": 8,
+     "reps_unsure": false,
+     "guess": "Lat Pulldown (Cable)",
+     "sensed": [
+      7
+     ],
+     "named": true,
+     "rep_err": 1
+    },
+    {
+     "set": 20,
+     "label": "Triceps Rope Pushdown",
+     "kg": 21.0,
+     "reps": 12,
+     "reps_unsure": false,
+     "guess": "Triceps Rope Pushdown",
+     "sensed": [
+      11
+     ],
+     "named": true,
+     "rep_err": 1
+    },
+    {
+     "set": 21,
+     "label": "Triceps Rope Pushdown",
+     "kg": 21.0,
+     "reps": 10,
+     "reps_unsure": false,
+     "guess": "Triceps Rope Pushdown",
+     "sensed": [
+      9
+     ],
+     "named": true,
+     "rep_err": 1
+    }
+   ],
+   "readiness_pct": 61.9
+  },
+  {
+   "session": "2026-11-22",
+   "n_sets": 24,
+   "n_reps_checked": 14,
+   "found": 24,
+   "named": 24,
+   "reps_exact": 11,
+   "reps_within1": 14,
+   "fully_right": 11,
+   "false_sets": 0,
+   "rows": [
+    {
+     "set": 1,
+     "label": "Squat (Barbell)",
+     "kg": 60.0,
+     "reps": 5,
+     "reps_unsure": false,
+     "guess": "Squat (Barbell)",
+     "sensed": [
+      5
+     ],
+     "named": true,
+     "rep_err": 0
+    },
+    {
+     "set": 2,
+     "label": "Squat (Barbell)",
+     "kg": 80.0,
+     "reps": 4,
+     "reps_unsure": false,
+     "guess": "Squat (Barbell)",
+     "sensed": [
+      4
+     ],
+     "named": true,
+     "rep_err": 0
+    },
+    {
+     "set": 3,
+     "label": "Squat (Barbell)",
+     "kg": 100.0,
+     "reps": 3,
+     "reps_unsure": false,
+     "guess": "Squat (Barbell)",
+     "sensed": [
+      3
+     ],
+     "named": true,
+     "rep_err": 0
+    },
+    {
+     "set": 4,
+     "label": "Squat (Barbell)",
+     "kg": 110.0,
+     "reps": 5,
+     "reps_unsure": false,
+     "guess": "Squat (Barbell)",
+     "sensed": [
+      5
+     ],
+     "named": true,
+     "rep_err": 0
+    },
+    {
+     "set": 5,
+     "label": "Squat (Barbell)",
+     "kg": 110.0,
+     "reps": 5,
+     "reps_unsure": false,
+     "guess": "Squat (Barbell)",
+     "sensed": [
+      5
+     ],
+     "named": true,
+     "rep_err": 0
+    },
+    {
+     "set": 6,
+     "label": "Squat (Barbell)",
+     "kg": 110.0,
+     "reps": 5,
+     "reps_unsure": false,
+     "guess": "Squat (Barbell)",
+     "sensed": [
+      5
+     ],
+     "named": true,
+     "rep_err": 0
+    },
+    {
+     "set": 7,
+     "label": "Deadlift (Barbell)",
+     "kg": 60.0,
+     "reps": 5,
+     "reps_unsure": false,
+     "guess": "Deadlift (Barbell)",
+     "sensed": [
+      5
+     ],
+     "named": true,
+     "rep_err": 0
+    },
+    {
+     "set": 8,
+     "label": "Deadlift (Barbell)",
+     "kg": 100.0,
+     "reps": 4,
+     "reps_unsure": false,
+     "guess": "Deadlift (Barbell)",
+     "sensed": [
+      4
+     ],
+     "named": true,
+     "rep_err": 0
+    },
+    {
+     "set": 9,
+     "label": "Deadlift (Barbell)",
+     "kg": 120.0,
+     "reps": 5,
+     "reps_unsure": false,
+     "guess": "Deadlift (Barbell)",
+     "sensed": [
+      5
+     ],
+     "named": true,
+     "rep_err": 0
+    },
+    {
+     "set": 10,
+     "label": "Deadlift (Barbell)",
+     "kg": 120.0,
+     "reps": 5,
+     "reps_unsure": false,
+     "guess": "Deadlift (Barbell)",
+     "sensed": [
+      5
+     ],
+     "named": true,
+     "rep_err": 0
+    },
+    {
+     "set": 11,
+     "label": "Bench Press (Barbell)",
+     "kg": 60.0,
+     "reps": 10,
+     "reps_unsure": false,
+     "guess": "Bench Press (Barbell)",
+     "sensed": [
+      9
+     ],
+     "named": true,
+     "rep_err": 1
+    },
+    {
+     "set": 12,
+     "label": "Bench Press (Barbell)",
+     "kg": 60.0,
+     "reps": 10,
+     "reps_unsure": false,
+     "guess": "Bench Press (Barbell)",
+     "sensed": [
+      9
+     ],
+     "named": true,
+     "rep_err": 1
+    },
+    {
+     "set": 13,
+     "label": "Bench Press (Barbell)",
+     "kg": 60.0,
+     "reps": 8,
+     "reps_unsure": false,
+     "guess": "Bench Press (Barbell)",
+     "sensed": [
+      9
+     ],
+     "named": true,
+     "rep_err": 1
+    },
+    {
+     "set": 14,
+     "label": "Bench Press (Barbell)",
+     "kg": 60.0,
+     "reps": 8,
+     "reps_unsure": false,
+     "guess": "Bench Press (Barbell)",
+     "sensed": [
+      8
+     ],
+     "named": true,
+     "rep_err": 0
+    },
+    {
+     "set": 15,
+     "label": "Lat Pulldown (Cable)",
+     "kg": 70.0,
+     "reps": 8,
+     "reps_unsure": true,
+     "guess": "Lat Pulldown (Cable)",
+     "sensed": [
+      6
+     ],
+     "named": true,
+     "rep_err": 2
+    },
+    {
+     "set": 16,
+     "label": "Triceps Pushdown",
+     "kg": 20.0,
+     "reps": 10,
+     "reps_unsure": true,
+     "guess": "Triceps Pushdown",
+     "sensed": [
+      5
+     ],
+     "named": true,
+     "rep_err": 5
+    },
+    {
+     "set": 17,
+     "label": "Lat Pulldown (Cable)",
+     "kg": 55.0,
+     "reps": 8,
+     "reps_unsure": true,
+     "guess": "Lat Pulldown (Cable)",
+     "sensed": [
+      9
+     ],
+     "named": true,
+     "rep_err": 1
+    },
+    {
+     "set": 18,
+     "label": "Triceps Pushdown",
+     "kg": 17.5,
+     "reps": 10,
+     "reps_unsure": true,
+     "guess": "Triceps Pushdown",
+     "sensed": [
+      6
+     ],
+     "named": true,
+     "rep_err": 4
+    },
+    {
+     "set": 19,
+     "label": "Lat Pulldown (Cable)",
+     "kg": 55.0,
+     "reps": 7,
+     "reps_unsure": true,
+     "guess": "Lat Pulldown (Cable)",
+     "sensed": [
+      6
+     ],
+     "named": true,
+     "rep_err": 1
+    },
+    {
+     "set": 20,
+     "label": "Triceps Pushdown",
+     "kg": 17.5,
+     "reps": 8,
+     "reps_unsure": true,
+     "guess": "Triceps Pushdown",
+     "sensed": [
+      7
+     ],
+     "named": true,
+     "rep_err": 1
+    },
+    {
+     "set": 21,
+     "label": "Hammer Curl (Dumbbell)",
+     "kg": 10.0,
+     "reps": 10,
+     "reps_unsure": true,
+     "guess": "Hammer Curl (Dumbbell)",
+     "sensed": [
+      10
+     ],
+     "named": true,
+     "rep_err": 0
+    },
+    {
+     "set": 22,
+     "label": "Lateral Raise (Dumbbell)",
+     "kg": 8.0,
+     "reps": 10,
+     "reps_unsure": true,
+     "guess": "Lateral Raise (Dumbbell)",
+     "sensed": [
+      8
+     ],
+     "named": true,
+     "rep_err": 2
+    },
+    {
+     "set": 23,
+     "label": "Hammer Curl (Dumbbell)",
+     "kg": 12.5,
+     "reps": 6,
+     "reps_unsure": true,
+     "guess": "Hammer Curl (Dumbbell)",
+     "sensed": [
+      6
+     ],
+     "named": true,
+     "rep_err": 0
+    },
+    {
+     "set": 24,
+     "label": "Lateral Raise (Dumbbell)",
+     "kg": 8.0,
+     "reps": 10,
+     "reps_unsure": true,
+     "guess": "Lateral Raise (Dumbbell)",
+     "sensed": [
+      9
+     ],
+     "named": true,
+     "rep_err": 1
+    }
+   ],
+   "readiness_pct": 78.6
+  },
+  {
+   "session": "2026-11-29",
+   "n_sets": 25,
+   "n_reps_checked": 25,
+   "found": 25,
+   "named": 25,
+   "reps_exact": 17,
+   "reps_within1": 22,
+   "fully_right": 17,
+   "false_sets": 0,
+   "rows": [
+    {
+     "set": 1,
+     "label": "Bench Press (Barbell)",
+     "kg": 40.0,
+     "reps": 8,
+     "reps_unsure": false,
+     "guess": "Bench Press (Barbell)",
+     "sensed": [
+      8
+     ],
+     "named": true,
+     "rep_err": 0
+    },
+    {
+     "set": 2,
+     "label": "Bench Press (Barbell)",
+     "kg": 60.0,
+     "reps": 5,
+     "reps_unsure": false,
+     "guess": "Bench Press (Barbell)",
+     "sensed": [
+      5
+     ],
+     "named": true,
+     "rep_err": 0
+    },
+    {
+     "set": 3,
+     "label": "Bench Press (Barbell)",
+     "kg": 70.0,
+     "reps": 3,
+     "reps_unsure": false,
+     "guess": "Bench Press (Barbell)",
+     "sensed": [
+      3
+     ],
+     "named": true,
+     "rep_err": 0
+    },
+    {
+     "set": 4,
+     "label": "Bench Press (Barbell)",
+     "kg": 80.0,
+     "reps": 6,
+     "reps_unsure": false,
+     "guess": "Bench Press (Barbell)",
+     "sensed": [
+      6
+     ],
+     "named": true,
+     "rep_err": 0
+    },
+    {
+     "set": 5,
+     "label": "Bench Press (Barbell)",
+     "kg": 82.5,
+     "reps": 5,
+     "reps_unsure": false,
+     "guess": "Bench Press (Barbell)",
+     "sensed": [
+      5
+     ],
+     "named": true,
+     "rep_err": 0
+    },
+    {
+     "set": 6,
+     "label": "Bench Press (Barbell)",
+     "kg": 82.5,
+     "reps": 6,
+     "reps_unsure": false,
+     "guess": "Bench Press (Barbell)",
+     "sensed": [
+      6
+     ],
+     "named": true,
+     "rep_err": 0
+    },
+    {
+     "set": 7,
+     "label": "Bench Press (Barbell)",
+     "kg": 60.0,
+     "reps": 9,
+     "reps_unsure": false,
+     "guess": "Bench Press (Barbell)",
+     "sensed": [
+      8
+     ],
+     "named": true,
+     "rep_err": 1
+    },
+    {
+     "set": 8,
+     "label": "Squat (Barbell)",
+     "kg": 70.0,
+     "reps": 5,
+     "reps_unsure": false,
+     "guess": "Squat (Barbell)",
+     "sensed": [
+      4
+     ],
+     "named": true,
+     "rep_err": 1
+    },
+    {
+     "set": 9,
+     "label": "Squat (Barbell)",
+     "kg": 90.0,
+     "reps": 5,
+     "reps_unsure": false,
+     "guess": "Squat (Barbell)",
+     "sensed": [
+      5
+     ],
+     "named": true,
+     "rep_err": 0
+    },
+    {
+     "set": 10,
+     "label": "Squat (Barbell)",
+     "kg": 110.0,
+     "reps": 6,
+     "reps_unsure": false,
+     "guess": "Squat (Barbell)",
+     "sensed": [
+      6
+     ],
+     "named": true,
+     "rep_err": 0
+    },
+    {
+     "set": 11,
+     "label": "Squat (Barbell)",
+     "kg": 110.0,
+     "reps": 5,
+     "reps_unsure": false,
+     "guess": "Squat (Barbell)",
+     "sensed": [
+      5
+     ],
+     "named": true,
+     "rep_err": 0
+    },
+    {
+     "set": 12,
+     "label": "Squat (Barbell)",
+     "kg": 110.0,
+     "reps": 5,
+     "reps_unsure": false,
+     "guess": "Squat (Barbell)",
+     "sensed": [
+      4
+     ],
+     "named": true,
+     "rep_err": 1
+    },
+    {
+     "set": 13,
+     "label": "Deadlift (Barbell)",
+     "kg": 70.0,
+     "reps": 6,
+     "reps_unsure": false,
+     "guess": "Deadlift (Barbell)",
+     "sensed": [
+      5
+     ],
+     "named": true,
+     "rep_err": 1
+    },
+    {
+     "set": 14,
+     "label": "Deadlift (Barbell)",
+     "kg": 110.0,
+     "reps": 3,
+     "reps_unsure": false,
+     "guess": "Deadlift (Barbell)",
+     "sensed": [
+      3
+     ],
+     "named": true,
+     "rep_err": 0
+    },
+    {
+     "set": 15,
+     "label": "Deadlift (Barbell)",
+     "kg": 130.0,
+     "reps": 3,
+     "reps_unsure": false,
+     "guess": "Deadlift (Barbell)",
+     "sensed": [
+      3
+     ],
+     "named": true,
+     "rep_err": 0
+    },
+    {
+     "set": 16,
+     "label": "Deadlift (Barbell)",
+     "kg": 130.0,
+     "reps": 3,
+     "reps_unsure": false,
+     "guess": "Deadlift (Barbell)",
+     "sensed": [
+      3
+     ],
+     "named": true,
+     "rep_err": 0
+    },
+    {
+     "set": 17,
+     "label": "Pulldown (Wide Parellel Grip)",
+     "kg": 60.0,
+     "reps": 11,
+     "reps_unsure": false,
+     "guess": "Pulldown (Wide Parellel Grip)",
+     "sensed": [
+      11
+     ],
+     "named": true,
+     "rep_err": 0
+    },
+    {
+     "set": 18,
+     "label": "Pulldown (Wide Parellel Grip)",
+     "kg": 60.0,
+     "reps": 10,
+     "reps_unsure": false,
+     "guess": "Pulldown (Wide Parellel Grip)",
+     "sensed": [
+      10
+     ],
+     "named": true,
+     "rep_err": 0
+    },
+    {
+     "set": 19,
+     "label": "Pulldown (Wide Parellel Grip)",
+     "kg": 60.0,
+     "reps": 11,
+     "reps_unsure": false,
+     "guess": "Pulldown (Wide Parellel Grip)",
+     "sensed": [
+      9
+     ],
+     "named": true,
+     "rep_err": 2
+    },
+    {
+     "set": 20,
+     "label": "Triceps Pushdown",
+     "kg": 21.0,
+     "reps": 12,
+     "reps_unsure": false,
+     "guess": "Triceps Pushdown",
+     "sensed": [
+      10
+     ],
+     "named": true,
+     "rep_err": 2
+    },
+    {
+     "set": 21,
+     "label": "Triceps Pushdown",
+     "kg": 21.0,
+     "reps": 10,
+     "reps_unsure": false,
+     "guess": "Triceps Pushdown",
+     "sensed": [
+      9
+     ],
+     "named": true,
+     "rep_err": 1
+    },
+    {
+     "set": 22,
+     "label": "Triceps Pushdown",
+     "kg": 21.0,
+     "reps": 10,
+     "reps_unsure": false,
+     "guess": "Triceps Pushdown",
+     "sensed": [
+      8
+     ],
+     "named": true,
+     "rep_err": 2
+    },
+    {
+     "set": 23,
+     "label": "Hammer Curl (Dumbbell)",
+     "kg": 12.5,
+     "reps": 10,
+     "reps_unsure": false,
+     "guess": "Hammer Curl (Dumbbell)",
+     "sensed": [
+      10
+     ],
+     "named": true,
+     "rep_err": 0
+    },
+    {
+     "set": 24,
+     "label": "Hammer Curl (Dumbbell)",
+     "kg": 10.0,
+     "reps": 10,
+     "reps_unsure": false,
+     "guess": "Hammer Curl (Dumbbell)",
+     "sensed": [
+      10
+     ],
+     "named": true,
+     "rep_err": 0
+    },
+    {
+     "set": 25,
+     "label": "Hammer Curl (Dumbbell)",
+     "kg": 12.5,
+     "reps": 5,
+     "reps_unsure": false,
+     "guess": "Hammer Curl (Dumbbell)",
+     "sensed": [
+      5
+     ],
+     "named": true,
+     "rep_err": 0
+    }
+   ],
+   "readiness_pct": 68.0
+  },
+  {
+   "session": "2026-12-05",
+   "n_sets": 18,
+   "n_reps_checked": 17,
+   "found": 18,
+   "named": 18,
+   "reps_exact": 9,
+   "reps_within1": 11,
+   "fully_right": 9,
+   "false_sets": 0,
+   "rows": [
+    {
+     "set": 1,
+     "label": "Bench Press (Barbell)",
+     "kg": 40.0,
+     "reps": 10,
+     "reps_unsure": false,
+     "guess": "Bench Press (Barbell)",
+     "sensed": [
+      10
+     ],
+     "named": true,
+     "rep_err": 0
+    },
+    {
+     "set": 2,
+     "label": "Bench Press (Barbell)",
+     "kg": 60.0,
+     "reps": 6,
+     "reps_unsure": false,
+     "guess": "Bench Press (Barbell)",
+     "sensed": [
+      6
+     ],
+     "named": true,
+     "rep_err": 0
+    },
+    {
+     "set": 3,
+     "label": "Bench Press (Barbell)",
+     "kg": 70.0,
+     "reps": 3,
+     "reps_unsure": false,
+     "guess": "Bench Press (Barbell)",
+     "sensed": [
+      3
+     ],
+     "named": true,
+     "rep_err": 0
+    },
+    {
+     "set": 4,
+     "label": "Bench Press (Barbell)",
+     "kg": 80.0,
+     "reps": 8,
+     "reps_unsure": false,
+     "guess": "Bench Press (Barbell)",
+     "sensed": [
+      8
+     ],
+     "named": true,
+     "rep_err": 0
+    },
+    {
+     "set": 5,
+     "label": "Bench Press (Barbell)",
+     "kg": 80.0,
+     "reps": 6,
+     "reps_unsure": false,
+     "guess": "Bench Press (Barbell)",
+     "sensed": [
+      6
+     ],
+     "named": true,
+     "rep_err": 0
+    },
+    {
+     "set": 6,
+     "label": "Bench Press (Barbell)",
+     "kg": 80.0,
+     "reps": 4,
+     "reps_unsure": false,
+     "guess": "Bench Press (Barbell)",
+     "sensed": [
+      4
+     ],
+     "named": true,
+     "rep_err": 0
+    },
+    {
+     "set": 7,
+     "label": "Bench Press (Barbell)",
+     "kg": 50.0,
+     "reps": 16,
+     "reps_unsure": false,
+     "guess": "Bench Press (Barbell)",
+     "sensed": [
+      13
+     ],
+     "named": true,
+     "rep_err": 3
+    },
+    {
+     "set": 8,
+     "label": "Pulldown (Wide Parellel Grip)",
+     "kg": 70.0,
+     "reps": 12,
+     "reps_unsure": true,
+     "guess": "Pulldown (Wide Parellel Grip)",
+     "sensed": [
+      9
+     ],
+     "named": true,
+     "rep_err": 3
+    },
+    {
+     "set": 9,
+     "label": "Pulldown (Wide Parellel Grip)",
+     "kg": 70.0,
+     "reps": 10,
+     "reps_unsure": false,
+     "guess": "Pulldown (Wide Parellel Grip)",
+     "sensed": [
+      10
+     ],
+     "named": true,
+     "rep_err": 0
+    },
+    {
+     "set": 10,
+     "label": "Pulldown (Wide Parellel Grip)",
+     "kg": 70.0,
+     "reps": 8,
+     "reps_unsure": false,
+     "guess": "Pulldown (Wide Parellel Grip)",
+     "sensed": [
+      9
+     ],
+     "named": true,
+     "rep_err": 1
+    },
+    {
+     "set": 11,
+     "label": "Triceps Rope Pushdown",
+     "kg": 21.0,
+     "reps": 12,
+     "reps_unsure": false,
+     "guess": "Triceps Rope Pushdown",
+     "sensed": [
+      9
+     ],
+     "named": true,
+     "rep_err": 3
+    },
+    {
+     "set": 12,
+     "label": "Triceps Rope Pushdown",
+     "kg": 21.0,
+     "reps": 13,
+     "reps_unsure": false,
+     "guess": "Triceps Rope Pushdown",
+     "sensed": [
+      10
+     ],
+     "named": true,
+     "rep_err": 3
+    },
+    {
+     "set": 13,
+     "label": "Triceps Rope Pushdown",
+     "kg": 21.0,
+     "reps": 13,
+     "reps_unsure": false,
+     "guess": "Triceps Rope Pushdown",
+     "sensed": [
+      9
+     ],
+     "named": true,
+     "rep_err": 4
+    },
+    {
+     "set": 14,
+     "label": "Squat (Barbell)",
+     "kg": 50.0,
+     "reps": 10,
+     "reps_unsure": false,
+     "guess": "Squat (Barbell)",
+     "sensed": [
+      8
+     ],
+     "named": true,
+     "rep_err": 2
+    },
+    {
+     "set": 15,
+     "label": "Squat (Barbell)",
+     "kg": 70.0,
+     "reps": 8,
+     "reps_unsure": false,
+     "guess": "Squat (Barbell)",
+     "sensed": [
+      7
+     ],
+     "named": true,
+     "rep_err": 1
+    },
+    {
+     "set": 16,
+     "label": "Squat (Barbell)",
+     "kg": 90.0,
+     "reps": 3,
+     "reps_unsure": false,
+     "guess": "Squat (Barbell)",
+     "sensed": [
+      3
+     ],
+     "named": true,
+     "rep_err": 0
+    },
+    {
+     "set": 17,
+     "label": "Hammer Curl (Dumbbell)",
+     "kg": 12.5,
+     "reps": 12,
+     "reps_unsure": false,
+     "guess": "Hammer Curl (Dumbbell)",
+     "sensed": [
+      12
+     ],
+     "named": true,
+     "rep_err": 0
+    },
+    {
+     "set": 18,
+     "label": "Single Arm Lateral Raise (Cable)",
+     "kg": 5.0,
+     "reps": 10,
+     "reps_unsure": false,
+     "guess": "Single Arm Lateral Raise (Cable)",
+     "sensed": [
+      7
+     ],
+     "named": true,
+     "rep_err": 3
+    }
+   ],
+   "readiness_pct": 52.9
+  }
+ ]
+}

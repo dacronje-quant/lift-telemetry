@@ -40,7 +40,8 @@ estimate_1rm([60, 80, 100], [0.95, 0.72, 0.50], lift="squat")
 ```
 
 ## How it works
-1. Vertical accel = user acceleration projected onto −gravity (CoreMotion gives both).
+1. Vertical accel = user acceleration along gravity (CoreMotion gives both; its user acceleration
+   points *against* the movement, so along gravity means up).
 2. Band-passed double integration → drift-free position → peaks/valleys = reps.
 3. For each rep: integrate accel top→top with zero-velocity resets at both ends
    (stationary) + linear de-drift; the concentric phase is the positive-velocity lobe.
@@ -54,6 +55,18 @@ python -m vbt WristMotion.csv --session
 Sets are split on rest periods of 20 s or more (`split_sets` in `vbt/session.py`; tune `min_rest_s`,
 `active_thresh`). Walking between stations can show up as a false "set". Most of
 those have no reps and get dropped.
+
+## Live: name the exercise and count reps during the set
+`vbt/live.py` sees one sample at a time and never looks ahead; `apple/LiftEngine` is the same engine in
+Swift for the watch, checked to give identical results.
+```bash
+python -m vbt.live [--plan] [--rows]              # score: each workout with a model from the others
+python -m vbt.live replay 2026-12-05              # what the watch would have said, line by line
+python -m vbt.livepage 2026-12-05 replay.html     # the same as a page with a watch face
+python -m vbt.live export                         # model file for the watch (apple/model.json)
+cd apple/LiftEngine && swift test                 # Swift = Python? (fixture: python apple/make_fixture.py)
+```
+Plan and comparison with other apps: `docs/BEAT-THE-FIELD.md`.
 
 ## One workout → one report
 ```bash

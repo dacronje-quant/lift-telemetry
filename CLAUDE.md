@@ -48,6 +48,11 @@ data toward that. Two mechanisms carry it:
   *shadow test*: log hidden, knowledge from other workouts only, scored against the log.
   "Readiness" = share of logged sets found, named and counted exactly. That number is the
   project's north star; report it after every workout.
+- `vbt/live.py` (since 2026-12-27) is the live mode: names and counts during the set, one sample at a
+  time, no log, no look-ahead. `python -m vbt.live [--plan]` (~60 s) scores it the same way as the shadow
+  test, and it now beats `infer.py` clearly (57.6 vs 27.3% fully right). `apple/LiftEngine` is the same
+  engine in Swift: after any change to live.py run `python apple/make_fixture.py` and `swift test`; the
+  two must stay identical. Plan: `docs/BEAT-THE-FIELD.md`.
 - **Learning is kept out of the workout reports.** `reports/<id>.html` is about that
   workout only. Everything about the system learning (readiness trend, per-workout shadow
   tests, learned per-exercise settings, scoreboard history) lives on one page,
@@ -206,3 +211,16 @@ For every new workout:
   The rest of the drop is naming: one more rope workout moved prototypes, so rope and bar
   pushdown (same motion) swap names on Nov 1 / 14. Tried: session-balanced prototypes
   (no change, reverted).
+- 2026-12-27: no new workout; asked to beat the Motra replacements. (1) New live mode (HMM per
+  exercise with setup / finish states, `vbt/live.py`), 110 checked sets, other workouts only: found
+  98 -> 108, named 67 -> 98 (105 knowing the day's exercises), exact 30 -> 57 of 99, fully right 27.3 ->
+  57.6%, unmatched detections 30 -> 0; worse only on Nov 1 (8 -> 7). Dec 5 untouched test: 8/17
+  exact, 17/18 named. Swift port gives identical reps, sets and speeds on all five workouts. (2) Found
+  while checking its rep speeds: **up and down were swapped** in `core.vertical_acceleration`, so
+  every speed in every earlier report was the lowering phase. Fixed; speed vs weight r bench -0.78
+  -> -0.89, squat -0.74 -> -0.96, deadlift -0.56 -> -0.95. Reports rebuilt; velocity notes of 5
+  sessions withdrawn (`withdrawn_2026_12_27` in notes.json). Reports published before this date
+  still show the old speeds. Set finding and `infer.py` scores unchanged; report counts exact 42 ->
+  46% (bench 33 -> 48%), Nov 1 rep_count_mae 0.364 -> 0.409. RecoFit 28.9 -> 28.1% exact, within 1
+  76.3 -> 78.1%. (3) Logged counts look like targets on high-rep sets (Dec 5: 16 bench and 10 squat logged,
+  13 and 8 by both the live mode and an independent count of lifts): ask the user before tuning counts further.
