@@ -275,3 +275,4 @@ For every new workout:
     have a trusted speed; the page says so. The workout reports still show the old values.
   * The unrack / re-rack cycle is now left out of the features learned from racked sets: it had
     shifted a Nov 1 bench window (IoU 0.765 -> 0.760); back to 0.765, counts unchanged.
+  * User: Back Squat (Nov 7) is the same exercise as Squat (Barbell) (`data/aliases.json`).

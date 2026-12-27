@@ -1,5 +1,5 @@
 {
- "note": "Exercise names confirmed by the user to be the same exercise (2026-11-07). First name in each group is the canonical one. Matching is case-insensitive.",
+ "note": "Exercise names confirmed by the user to be the same exercise (2026-11-07; Back Squat 2026-12-27). First name in each group is the canonical one. Matching is case-insensitive.",
  "same": [
   [
    "Bench Press (Barbell)",
@@ -20,6 +20,10 @@
   [
    "Triceps Rope Pushdown",
    "Rope Cable Triceps Pushdown"
+  ],
+  [
+   "Squat (Barbell)",
+   "Back Squat"
   ]
  ],
  "different": [
