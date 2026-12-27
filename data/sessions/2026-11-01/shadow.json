@@ -2,14 +2,14 @@
 "mode": "other workouts",
 "n_sets": 22,
 "trained_on_sets": 88,
-"found": 22,
-"false_sets": 5,
-"unmatched_found": 5,
-"named": 16,
+"found": 20,
+"false_sets": 3,
+"unmatched_found": 3,
+"named": 17,
 "n_reps_checked": 22,
-"reps_exact": 9,
-"reps_within1": 12,
-"fully_right": 8,
+"reps_exact": 11,
+"reps_within1": 16,
+"fully_right": 10,
 "rows": [
 {
 "set": 1,
@@ -37,11 +37,11 @@
 "known": true,
 "named": true,
 "sensed": [
-7
+6
 ],
-"rep_err": 1,
+"rep_err": 0,
 "t_start": 164.82,
-"t_end": 183.58
+"t_end": 181.62
 },
 {
 "set": 3,
@@ -53,11 +53,11 @@
 "known": true,
 "named": true,
 "sensed": [
-8
+7
 ],
-"rep_err": 2,
+"rep_err": 1,
 "t_start": 311.82,
-"t_end": 335.78
+"t_end": 332.7
 },
 {
 "set": 4,
@@ -85,11 +85,11 @@
 "known": true,
 "named": true,
 "sensed": [
-9
+6
 ],
-"rep_err": 4,
-"t_start": 667.66,
-"t_end": 711.3
+"rep_err": 1,
+"t_start": 682.58,
+"t_end": 707.9
 },
 {
 "set": 6,
@@ -97,15 +97,15 @@
 "logged": 5,
 "found": true,
 "reps_checked": true,
-"guess": "Pulldown (Wide Parellel Grip)",
+"guess": "Deadlift (Barbell)",
 "known": true,
-"named": false,
+"named": true,
 "sensed": [
-11
+5
 ],
-"rep_err": 6,
-"t_start": 765.12,
-"t_end": 805.54
+"rep_err": 0,
+"t_start": 776.88,
+"t_end": 803.68
 },
 {
 "set": 7,
@@ -121,23 +121,14 @@
 ],
 "rep_err": 0,
 "t_start": 942.4,
-"t_end": 970.34
+"t_end": 967.0
 },
 {
 "set": 8,
 "label": "Deadlift (Barbell)",
 "logged": 5,
-"found": true,
-"reps_checked": true,
-"guess": "Lying Leg Curl (Machine)",
-"known": true,
-"named": false,
-"sensed": [
-12
-],
-"rep_err": 7,
-"t_start": 1115.0,
-"t_end": 1167.38
+"found": false,
+"reps_checked": true
 },
 {
 "set": 9,
@@ -145,15 +136,15 @@
 "logged": 7,
 "found": true,
 "reps_checked": true,
-"guess": "Pulldown (Wide Parellel Grip)",
+"guess": "Deadlift (Barbell)",
 "known": true,
 "named": false,
 "sensed": [
-9
+6
 ],
-"rep_err": 2,
-"t_start": 1309.32,
-"t_end": 1333.78
+"rep_err": 1,
+"t_start": 1308.1,
+"t_end": 1323.64
 },
 {
 "set": 10,
@@ -161,15 +152,15 @@
 "logged": 7,
 "found": true,
 "reps_checked": true,
-"guess": "Bench Press (Barbell)",
+"guess": "Deadlift (Barbell)",
 "known": true,
 "named": false,
 "sensed": [
-15
+10
 ],
-"rep_err": 8,
-"t_start": 1407.36,
-"t_end": 1442.26
+"rep_err": 3,
+"t_start": 1405.9,
+"t_end": 1438.56
 },
 {
 "set": 11,
@@ -287,17 +278,8 @@
 "set": 18,
 "label": "Hammer Curl (Dumbbell)",
 "logged": 12,
-"found": true,
-"reps_checked": true,
-"guess": "Hammer Curl (Dumbbell)",
-"known": true,
-"named": true,
-"sensed": [
-10
-],
-"rep_err": 2,
-"t_start": 2349.68,
-"t_end": 2377.92
+"found": false,
+"reps_checked": true
 },
 {
 "set": 19,
@@ -305,15 +287,15 @@
 "logged": 10,
 "found": true,
 "reps_checked": true,
-"guess": "Triceps Rope Pushdown",
+"guess": "Hammer Curl (Dumbbell)",
 "known": true,
-"named": false,
+"named": true,
 "sensed": [
-3
+8
 ],
-"rep_err": 7,
-"t_start": 2475.44,
-"t_end": 2487.72
+"rep_err": 2,
+"t_start": 2467.9,
+"t_end": 2499.44
 },
 {
 "set": 20,
@@ -366,36 +348,24 @@
 ],
 "unmatched": [
 {
-"t_start": 25.22,
-"t_end": 45.56,
-"guess": "Triceps Rope Pushdown",
-"reps": 8
+"t_start": 1154.88,
+"t_end": 1164.1,
+"guess": "Deadlift (Barbell)",
+"reps": 0
 },
 {
-"t_start": 347.98,
-"t_end": 363.46,
-"guess": "Triceps Rope Pushdown",
+"t_start": 1582.2,
+"t_end": 1592.44,
+"guess": "Deadlift (Barbell)",
 "reps": 4
 },
 {
-"t_start": 388.54,
-"t_end": 397.64,
-"guess": "Lying Leg Curl (Machine)",
-"reps": 4
-},
-{
-"t_start": 717.2,
-"t_end": 743.6,
-"guess": "Lying Leg Curl (Machine)",
-"reps": 9
-},
-{
-"t_start": 1955.04,
-"t_end": 1975.38,
-"guess": "Lying Leg Curl (Machine)",
-"reps": 7
+"t_start": 1956.48,
+"t_end": 1968.16,
+"guess": "Deadlift (Barbell)",
+"reps": 2
 }
 ],
-"readiness_pct": 36.4,
+"readiness_pct": 45.5,
 "reference": "checked windows"
 }

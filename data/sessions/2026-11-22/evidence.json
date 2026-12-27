@@ -2,7 +2,7 @@
 "session": "2026-11-22",
 "placement": "wrist",
 "sets_hash": "7c98a6465998",
-"code_hash": "004380916d32",
+"code_hash": "87d7d0445884",
 "features": [
 "g_x",
 "g_y",
@@ -34,7 +34,7 @@
 "generic": "pos/top",
 "trials": {
 "pos/top": {
-"err": 0,
+"err": 1,
 "n": 6
 },
 "pos/bottom": {
@@ -62,7 +62,7 @@
 "n": 5
 },
 "gz/bottom": {
-"err": 0,
+"err": 1,
 "n": 6
 }
 },
@@ -190,7 +190,7 @@
 "generic": "pos/top",
 "trials": {
 "pos/top": {
-"err": 0,
+"err": 1,
 "n": 5
 },
 "pos/bottom": {
@@ -214,11 +214,11 @@
 "n": 0
 },
 "gz/top": {
-"err": 0,
+"err": 1,
 "n": 5
 },
 "gz/bottom": {
-"err": 0,
+"err": 1,
 "n": 5
 }
 },
@@ -350,7 +350,7 @@
 "n": 3
 },
 "pos/bottom": {
-"err": 0,
+"err": 1,
 "n": 4
 },
 "gx/top": {
@@ -506,11 +506,11 @@
 "n": 5
 },
 "pos/bottom": {
-"err": 1,
+"err": 3,
 "n": 8
 },
 "gx/top": {
-"err": 0,
+"err": 1,
 "n": 6
 },
 "gx/bottom": {
@@ -526,7 +526,7 @@
 "n": 5
 },
 "gz/top": {
-"err": 0,
+"err": 1,
 "n": 6
 },
 "gz/bottom": {
@@ -658,11 +658,11 @@
 "generic": "pos/top",
 "trials": {
 "pos/top": {
-"err": 0,
+"err": 1,
 "n": 6
 },
 "pos/bottom": {
-"err": 2,
+"err": 5,
 "n": 10
 },
 "gx/top": {
@@ -682,11 +682,11 @@
 "n": 4
 },
 "gz/top": {
-"err": 0,
+"err": 1,
 "n": 6
 },
 "gz/bottom": {
-"err": 0,
+"err": 1,
 "n": 6
 }
 },
@@ -818,15 +818,15 @@
 "n": 5
 },
 "pos/bottom": {
-"err": 1,
+"err": 4,
 "n": 9
 },
 "gx/top": {
-"err": 0,
+"err": 1,
 "n": 6
 },
 "gx/bottom": {
-"err": 0,
+"err": 1,
 "n": 6
 },
 "gy/top": {
@@ -838,11 +838,11 @@
 "n": 5
 },
 "gz/top": {
-"err": 0,
+"err": 1,
 "n": 6
 },
 "gz/bottom": {
-"err": 0,
+"err": 1,
 "n": 6
 }
 },
@@ -970,27 +970,27 @@
 "generic": "pos/bottom",
 "trials": {
 "pos/top": {
-"err": 1,
+"err": 2,
 "n": 7
 },
 "pos/bottom": {
-"err": 0,
+"err": 1,
 "n": 6
 },
 "gx/top": {
-"err": 0,
+"err": 1,
 "n": 6
 },
 "gx/bottom": {
-"err": 0,
+"err": 1,
 "n": 6
 },
 "gy/top": {
-"err": 1,
+"err": 3,
 "n": 8
 },
 "gy/bottom": {
-"err": 0,
+"err": 2,
 "n": 7
 },
 "gz/top": {
@@ -998,7 +998,7 @@
 "n": 6
 },
 "gz/bottom": {
-"err": 1,
+"err": 2,
 "n": 7
 }
 },
@@ -1130,11 +1130,11 @@
 "n": 4
 },
 "pos/bottom": {
-"err": 0,
+"err": 4,
 "n": 8
 },
 "gx/top": {
-"err": 0,
+"err": 1,
 "n": 5
 },
 "gx/bottom": {
@@ -1142,19 +1142,19 @@
 "n": 0
 },
 "gy/top": {
-"err": 1,
+"err": 2,
 "n": 6
 },
 "gy/bottom": {
-"err": 0,
+"err": 1,
 "n": 5
 },
 "gz/top": {
-"err": 0,
+"err": 2,
 "n": 6
 },
 "gz/bottom": {
-"err": 0,
+"err": 2,
 "n": 6
 }
 },
@@ -1282,11 +1282,11 @@
 "generic": "pos/bottom",
 "trials": {
 "pos/top": {
-"err": 0,
+"err": 1,
 "n": 6
 },
 "pos/bottom": {
-"err": 0,
+"err": 2,
 "n": 7
 },
 "gx/top": {
@@ -1294,23 +1294,23 @@
 "n": 0
 },
 "gx/bottom": {
-"err": 0,
+"err": 1,
 "n": 6
 },
 "gy/top": {
-"err": 1,
+"err": 2,
 "n": 7
 },
 "gy/bottom": {
-"err": 0,
+"err": 2,
 "n": 7
 },
 "gz/top": {
-"err": 0,
+"err": 2,
 "n": 7
 },
 "gz/bottom": {
-"err": 0,
+"err": 2,
 "n": 7
 }
 },
@@ -1438,11 +1438,11 @@
 "generic": "pos/bottom",
 "trials": {
 "pos/top": {
-"err": 0,
+"err": 6,
 "n": 11
 },
 "pos/bottom": {
-"err": 0,
+"err": 5,
 "n": 10
 },
 "gx/top": {
@@ -1450,23 +1450,23 @@
 "n": 0
 },
 "gx/bottom": {
-"err": 0,
+"err": 1,
 "n": 6
 },
 "gy/top": {
-"err": 0,
+"err": 2,
 "n": 7
 },
 "gy/bottom": {
-"err": 0,
+"err": 3,
 "n": 8
 },
 "gz/top": {
-"err": 0,
+"err": 4,
 "n": 9
 },
 "gz/bottom": {
-"err": 0,
+"err": 2,
 "n": 7
 }
 },
@@ -1602,7 +1602,7 @@
 "n": 9
 },
 "gx/top": {
-"err": 0,
+"err": 6,
 "n": 16
 },
 "gx/bottom": {
@@ -1762,7 +1762,7 @@
 "n": 8
 },
 "gx/bottom": {
-"err": 0,
+"err": 6,
 "n": 16
 },
 "gy/top": {
@@ -1778,7 +1778,7 @@
 "n": 10
 },
 "gz/bottom": {
-"err": 0,
+"err": 1,
 "n": 11
 }
 },
@@ -1906,7 +1906,7 @@
 "generic": "pos/top",
 "trials": {
 "pos/top": {
-"err": 1,
+"err": 2,
 "n": 10
 },
 "pos/bottom": {
@@ -1914,11 +1914,11 @@
 "n": 9
 },
 "gx/top": {
-"err": 0,
+"err": 8,
 "n": 16
 },
 "gx/bottom": {
-"err": 0,
+"err": 7,
 "n": 15
 },
 "gy/top": {
@@ -1926,7 +1926,7 @@
 "n": 9
 },
 "gy/bottom": {
-"err": 0,
+"err": 1,
 "n": 9
 },
 "gz/top": {
@@ -2062,7 +2062,7 @@
 "generic": "pos/top",
 "trials": {
 "pos/top": {
-"err": 0,
+"err": 1,
 "n": 9
 },
 "pos/bottom": {
@@ -2070,11 +2070,11 @@
 "n": 8
 },
 "gx/top": {
-"err": 0,
+"err": 3,
 "n": 11
 },
 "gx/bottom": {
-"err": 1,
+"err": 4,
 "n": 12
 },
 "gy/top": {
@@ -2086,11 +2086,11 @@
 "n": 8
 },
 "gz/top": {
-"err": 0,
+"err": 3,
 "n": 11
 },
 "gz/bottom": {
-"err": 0,
+"err": 2,
 "n": 10
 }
 },
@@ -3186,7 +3186,7 @@
 "n_clean": 6,
 "rep_s": 1.89,
 "rom_m": 0.8197632425047623,
-"rotation_deg": 63.92111890906822,
+"rotation_deg": 63.92111890906835,
 "mean_velocity": 0.8817959827271252,
 "velocity_loss_pct": 4.538257798498281
 },

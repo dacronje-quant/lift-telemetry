@@ -35,6 +35,7 @@ from .align import detect_sets, evaluate_alignment
 from .loadvelocity import estimate_1rm
 from . import library
 from . import personal
+from . import fingerprint
 from .infer import shadow_test
 from .fatigue import compute_failure_score, analyze_form, set_hr_stats
 
@@ -193,8 +194,10 @@ def load_session_hr(d):
     return None
 
 
-def analyze_sets(data, logged, wins, groups, placement="wrist", hr=None):
+def analyze_sets(data, logged, wins, groups, placement="wrist", hr=None, prints=None):
+    """prints: vbt.fingerprint.Library of OTHER workouts, or None."""
     sets, rep_rows = [], []
+    ch = fingerprint.channels(data) if prints and fingerprint.usable(data, placement) else None
     for i, (h, w) in enumerate(zip(logged, wins["sets"])):
         g = groups[h["label"]]
         prof = PROFILES.get(g["key"], PROFILES["auto"])
@@ -211,7 +214,9 @@ def analyze_sets(data, logged, wins, groups, placement="wrist", hr=None):
         t0, t1 = w["t_start"], w["t_end"]
         res = analyze_set(data, t0, t1, g["key"], placement=placement, profile=h.get("profile"))
         reps = res["reps"]
-        flag, delta, bouts, bouts_clean = count_verdict(reps, h["reps"], prof["bouts"], res.get("floor_reps")) if reps \
+        if ch is not None:
+            res["edge_reps"] = fingerprint.edge_count(prints, ch, reps, h["label"], g["key"])
+        flag, delta, bouts, bouts_clean = count_verdict(reps, h["reps"], prof["bouts"], W.known_count(res)) if reps \
             else ("watch fewer", h["reps"], [0], [0])
         if w.get("reps_unsure") and flag in ("watch fewer", "watch more"):
             flag = "log unsure"          # the user isn't sure of the logged count: no verdict
@@ -233,7 +238,7 @@ def analyze_sets(data, logged, wins, groups, placement="wrist", hr=None):
              "auto_score": w.get("score"), "channel": res.get("channel"),
              "sensor_reps": W.counted_reps(res, prof["bouts"]) if reps else 0,
              "clean_reps": sum(r["ok"] for r in reps), "cycles": len(reps),
-             "floor_reps": res.get("floor_reps"),
+             "floor_reps": res.get("floor_reps"), "edge_reps": res.get("edge_reps"),
              "sensor_range": _count_range(data, t0, t1, g["key"], placement, h.get("profile")),
              "profile_source": "personal" if h.get("profile") else "generic",
              "bouts": bouts, "bouts_clean": bouts_clean, "flag": flag, "delta": delta,
@@ -498,6 +503,7 @@ def run_many(ids, root=SESSIONS, redetect=False, jobs=1):
     """Run several sessions, `jobs` at a time. Evidence is refreshed once up front, so
     workers only write their own session's files; the learning page is built once."""
     personal.refresh_evidence(root)
+    fingerprint.refresh(root)
     jobs = max(1, min(jobs, len(ids)))
     if jobs == 1:
         lines = []
@@ -519,12 +525,12 @@ def run_many(ids, root=SESSIONS, redetect=False, jobs=1):
 
 def _run_quiet(sid, root, redetect):
     """Worker: analyse one session, return its one-line summary (not the large result)."""
-    sm = run(sid, root, redetect, quiet=True, learning=False)["summary"]
+    sm = run(sid, root, redetect, quiet=True, learning=False, refresh_prints=False)["summary"]
     return (f"{sid}: {sm['n_seen']}/{sm['n_sets']} sets seen, match {sm['n_match']} ambiguous "
             f"{sm['n_ambiguous']} fewer {sm['n_fewer']} more {sm['n_more']}")
 
 
-def run(sid, root=SESSIONS, redetect=False, html=True, quiet=False, learning=True):
+def run(sid, root=SESSIONS, redetect=False, html=True, quiet=False, learning=True, refresh_prints=True):
     warnings.filterwarnings("ignore", category=RuntimeWarning)
     d, meta, log, data = load_session(sid, root)
     logged = logged_sets(log)
@@ -532,6 +538,8 @@ def run(sid, root=SESSIONS, redetect=False, html=True, quiet=False, learning=Tru
     # personal profiles learned from OTHER checked workouts (never from this one),
     # their evidence first brought up to date with the current code
     personal.refresh_evidence(root, exclude=sid)
+    if refresh_prints:
+        fingerprint.refresh(root)
     learned = personal.profiles(root, exclude=sid)
     for s in logged:
         if (personal.lookup(learned, s["label"]) or {}).get("profile"):
@@ -554,7 +562,8 @@ def run(sid, root=SESSIONS, redetect=False, html=True, quiet=False, learning=Tru
             groups[h["label"]] = {"id": code, "name": re.sub(r"\s*\(.*?\)", "", h["label"]).strip() or h["label"],
                                   "label": h["label"], "key": h["exercise_key"], "slot": len(groups) + 1,
                                   "visible": PROFILES.get(h["exercise_key"], PROFILES["auto"]).get("visible", True)}
-    sets, rep_rows = analyze_sets(data, logged, wins, groups, placement, hr=load_session_hr(d))
+    sets, rep_rows = analyze_sets(data, logged, wins, groups, placement, hr=load_session_hr(d),
+                                  prints=fingerprint.load(root, exclude=sid))
     exercises = {g["id"]: g for g in groups.values()}
     summary = summarize(sets, data)
     when = None

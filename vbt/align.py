@@ -332,11 +332,16 @@ def _contiguous_runs(logged_sets):
     return runs
 
 
-def _align_with_auto_supersets(data, logged_sets, runs, model, fs, cache, min_gain=3.0, **kw):
+def _align_with_auto_supersets(data, logged_sets, runs, model, fs, cache, min_gain=4.0, **kw):
     """Try interleaving adjacent contiguous exercise pairs (undeclared supersets).
 
     Accepts an interleave only when the total DP alignment score improves by at
     least ``min_gain``, and maps assigned windows back to ``logged_sets`` order.
+
+    min_gain: measured 2026-12-27 on every eligible pair of 5 workouts. The one real
+    undeclared superset gains 7.4; the best wrong one (Nov 1, deadlift + split squat, which
+    would misplace 27% of that workout) gains 2.9, or 3.1 with an invisible set in the log.
+    The first cutoff, 3.0, accepted that one: recall_invisible_set on Nov 1 fell 1.00 -> 0.73.
     """
     feats_cache = {}
     best_out, best_score = align_sets(data, logged_sets, runs=runs, model=model, fs=fs,

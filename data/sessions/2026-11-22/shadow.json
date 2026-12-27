@@ -3,13 +3,13 @@
 "n_sets": 24,
 "trained_on_sets": 86,
 "found": 20,
-"false_sets": 4,
-"unmatched_found": 4,
-"named": 13,
+"false_sets": 0,
+"unmatched_found": 0,
+"named": 16,
 "n_reps_checked": 14,
-"reps_exact": 7,
-"reps_within1": 11,
-"fully_right": 7,
+"reps_exact": 8,
+"reps_within1": 12,
+"fully_right": 8,
 "rows": [
 {
 "set": 1,
@@ -17,16 +17,15 @@
 "logged": 5,
 "found": true,
 "reps_checked": true,
-"guess": "Bulgarian Split Squat (Dumbbell)",
+"guess": "Squat (Barbell)",
 "known": true,
-"named": false,
+"named": true,
 "sensed": [
-9,
-1
+5
 ],
-"rep_err": 4,
+"rep_err": 0,
 "t_start": 227.91,
-"t_end": 259.47
+"t_end": 244.43
 },
 {
 "set": 2,
@@ -86,11 +85,11 @@
 "known": true,
 "named": true,
 "sensed": [
-6
+5
 ],
-"rep_err": 1,
+"rep_err": 0,
 "t_start": 1060.85,
-"t_end": 1092.29
+"t_end": 1086.25
 },
 {
 "set": 6,
@@ -122,7 +121,7 @@
 ],
 "rep_err": 0,
 "t_start": 1705.63,
-"t_end": 1733.15
+"t_end": 1728.95
 },
 {
 "set": 8,
@@ -130,31 +129,22 @@
 "logged": 4,
 "found": true,
 "reps_checked": true,
-"guess": "Bulgarian Split Squat (Dumbbell)",
+"guess": "Deadlift (Barbell)",
 "known": true,
-"named": false,
+"named": true,
 "sensed": [
-8
+2
 ],
-"rep_err": 4,
-"t_start": 1853.09,
-"t_end": 1885.21
+"rep_err": 2,
+"t_start": 1855.79,
+"t_end": 1877.11
 },
 {
 "set": 9,
 "label": "Deadlift (Barbell)",
 "logged": 5,
-"found": true,
-"reps_checked": true,
-"guess": "Bulgarian Split Squat (Dumbbell)",
-"known": true,
-"named": false,
-"sensed": [
-10
-],
-"rep_err": 5,
-"t_start": 2030.11,
-"t_end": 2064.13
+"found": false,
+"reps_checked": true
 },
 {
 "set": 10,
@@ -169,7 +159,7 @@
 5
 ],
 "rep_err": 0,
-"t_start": 2301.27,
+"t_start": 2308.23,
 "t_end": 2344.47
 },
 {
@@ -182,11 +172,11 @@
 "known": true,
 "named": true,
 "sensed": [
-10
+9
 ],
-"rep_err": 0,
+"rep_err": 1,
 "t_start": 2598.09,
-"t_end": 2623.71
+"t_end": 2621.35
 },
 {
 "set": 12,
@@ -263,8 +253,17 @@
 "set": 17,
 "label": "Lat Pulldown (Cable)",
 "logged": 8,
-"found": false,
-"reps_checked": false
+"found": true,
+"reps_checked": false,
+"guess": "Bench Press (Barbell)",
+"known": true,
+"named": false,
+"sensed": [
+8
+],
+"rep_err": 0,
+"t_start": 3244.57,
+"t_end": 3269.93
 },
 {
 "set": 18,
@@ -288,9 +287,9 @@
 "logged": 7,
 "found": true,
 "reps_checked": false,
-"guess": "Pulldown (Wide Parellel Grip)",
+"guess": "Lat Pulldown (Cable)",
 "known": true,
-"named": false,
+"named": true,
 "sensed": [
 8
 ],
@@ -361,32 +360,7 @@
 "t_end": 3645.65
 }
 ],
-"unmatched": [
-{
-"t_start": 478.49,
-"t_end": 495.29,
-"guess": "Triceps Rope Pushdown",
-"reps": 3
-},
-{
-"t_start": 1362.43,
-"t_end": 1372.39,
-"guess": "Single Arm Lateral Raise (Cable)",
-"reps": 3
-},
-{
-"t_start": 1908.97,
-"t_end": 1917.91,
-"guess": "Lying Leg Curl (Machine)",
-"reps": 3
-},
-{
-"t_start": 2552.15,
-"t_end": 2583.69,
-"guess": "Lying Leg Curl (Machine)",
-"reps": 5
-}
-],
-"readiness_pct": 50.0,
+"unmatched": [],
+"readiness_pct": 57.1,
 "reference": "checked windows"
 }

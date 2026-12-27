@@ -330,6 +330,7 @@ def test_watch_bundle_dashboard_and_apple_scaffold(tmp_path):
 
 # ------------------------------------------------------------------ 11. FastAPI Studio endpoints
 def test_fastapi_app_routes():
+    pytest.importorskip("fastapi")
     from vbt.app import app
     routes = {r.path for r in app.routes if hasattr(r, "path")}
     for expected in ("/", "/api/overview", "/api/sessions", "/api/recovery", "/api/radar", "/api/prs", "/api/plates", "/api/catalog", "/api/learning", "/api/watch/profile-bundle", "/mcp"):

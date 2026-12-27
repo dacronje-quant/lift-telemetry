@@ -163,6 +163,22 @@ treat the numbers as optimistic until more reviewed sessions exist.
    Parellel Grip)"); otherwise `workout.same_exercise` groups names with the same words,
    equipment ignored, strict on purpose. Ask the user when a new name looks like a known one.
 
+## Tried 2026-12-27 (fingerprints and counters)
+- Other rep counters on the 82 checked sets of Nov 1 - 29 (repo counter 43 exact): open-source
+  imu-exercise-reps at its best setting 39%, warped template matching 43%, swing counting 28%
+  (repo 52%). Choosing the best counter per exercise on other workouts: no gain.
+- Edge-cycle rule on every exercise instead of racked lifts: within +-1 fell 91 -> 84 of 99.
+- Sensor-only trimming of non-barbell sets to matching cycles: cuts real reps (Nov 1 lateral
+  raises 10 -> 7).
+- A second, wider look (2.0 x) at segments nothing explains: +1 set found, +6 false sets.
+- Floor contacts as the sensor-only deadlift count: exact 46 -> 42-45.
+- Leg curl may not pass on looks alone: the wrist is still, so standing around matches it
+  (false sets 16 -> 8 with that rule).
+- Open: rope vs bar pushdown need something other than wrist shape (weight, or cable stack
+  order); the re-rack cycle leaves the count but is still in a set's velocity averages; a
+  superset name in log.json that matches no exercise exactly ("Hammer Curl") is ignored
+  silently and only the auto-superset check repairs it.
+
 ## Data that would help most
 - **An unbroken recording.** Nov 1 (no gaps) recorded location, barometer, compass and
   magnetometer too; Nov 7 (16 gaps) only motion + heart rate, and Sensor Logger had updated

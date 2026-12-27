@@ -9,13 +9,13 @@ log-free use is measured, not guessed.
 Steps:
 1. candidate segments: regular-rhythm runs on every rep signal (vbt.align.candidate_runs),
    overlapping runs merged;
-2. recognise: nearest personal prototype (vbt.personal.Prototypes) on the segment's motion
-   features, then again on the refined rep span;
+2. recognise: the most similar stored sets (vbt.fingerprint), or, without a fingerprint
+   library, the nearest personal prototype (vbt.personal.Prototypes);
 3. count: that exercise's generic profile re-detects the reps and the set's true edges
    (learned rep signals are for known windows only; learned count mode and norms apply);
-4. filter: keep segments that look like lifting (enough regular, clean reps, range of
-   motion plausible for that exercise as you do it); unrecognised but clean, regular
-   movement is kept as "unknown exercise";
+4. filter: keep stretches whose reps look like stored sets of that exercise; without a
+   fingerprint library, segments that look like lifting (enough regular, clean reps,
+   plausible range of motion), where unrecognised regular movement is kept as "unknown";
 5. join: consecutive segments of the same exercise a few seconds apart are one set
    (split-squat legs, a re-grip).
 """
@@ -27,6 +27,7 @@ import numpy as np
 from .align import candidate_runs
 from .workout import PROFILES, FEATURES, analyze_set, set_features, split_bouts, rep_shape, same_exercise
 from . import personal as P
+from . import fingerprint as F
 
 MIN_REPS = 3
 UNKNOWN_FACTOR = 2.5      # distance beyond this x the exercises' own spread -> "unknown"
@@ -35,6 +36,8 @@ UNKNOWN_FACTOR = 2.5      # distance beyond this x the exercises' own spread -> 
 # filter once checked sessions provide enough real and noise examples.
 MIN_ROM_M = 0.15          # reps smaller than this are fidgeting / walking arm swing
 NEAR_DIST = 1.2           # close to a known exercise's prototype
+LOOK_PCT = 95             # a set may sit as far from its exercise as 95% of your real sets do
+PRINT_WEIGHT = 20.0       # fingerprint distance (0.05-0.3) vs rhythm (0.5 x cv): the look decides
 LIFT_CV, LIFT_ROM, LIFT_CLEAN = 0.25, 0.25, 0.75   # or unmistakably lift-like on its own
 
 
@@ -71,7 +74,91 @@ def _quality(reps):
     return cv, clean, rom
 
 
-def infer_sets(data, protos, prof_by_label=None, placement="wrist", fs=50.0, distances=None):
+def _fits(reps, key, norm_rom):
+    """Do these cycles make a plausible set of this exercise? -> (cv, clean, rom) or None."""
+    if len(reps) < MIN_REPS:
+        return None
+    bouts = PROFILES.get(key, PROFILES["auto"])["bouts"]
+    if bouts > 1:
+        units = split_bouts(reps, bouts)
+        if len(units) < 2 or min(len(u) for u in units) < 2:
+            return None
+    cv, clean, rom = _quality(reps)
+    ok = cv <= 0.45 and clean >= 0.5 and rom >= (0.5 * norm_rom if norm_rom else 0.10)
+    return (cv, clean, rom) if ok else None
+
+
+def _by_prototype(data, a, b, protos, prof_by_label, placement, fs, distances):
+    """The best lift-like hypothesis for one segment, by motion-feature prototypes (no fingerprints)."""
+    best = None
+    for label in protos.labels:
+        key = protos.keys.get(label, "auto")
+        # generic rep signals only. A learned signal (vbt.personal) is chosen on sets with
+        # known edges; here, tried as a hypothesis on every segment, it also finds tidy
+        # "reps" in other exercises, and with unknown edges it counts worse (2026-12-05:
+        # rope pushdown gz/bottom cost 6 points of readiness; recounting with it after
+        # naming still lost 4 exact counts). Learned count_mode and norms still apply.
+        reps = _count(data, a - 2, b + 2, key, placement, fs)["reps"]
+        fit = _fits(reps, key, (prof_by_label.get(label) or {}).get("rom_m"))
+        if fit is None:
+            continue
+        cv, clean, rom = fit
+        span = (reps[0]["t_start"], reps[-1]["t_end"])
+        f = set_features(data, *span)
+        # rep shape helps choose WHICH exercise; the set-vs-noise gate (is_set) stays on
+        # the summary-feature distance it was calibrated with
+        full = distances(f, span, rep_shape(data, reps)).get(label, np.inf)
+        dist = distances(f, span, None).get(label, np.inf)
+        # only hypotheses under which the segment looks like a real set compete
+        if is_set(dist, cv, rom, clean) and (best is None or full + 0.5 * cv < best[0]):
+            best = (full + 0.5 * cv, label, key, reps, dist, cv, rom, dist <= UNKNOWN_FACTOR * protos.spread)
+    return [best[1:]] if best else []
+
+
+def _by_look(data, a, b, protos, prof_by_label, placement, fs, distances, ch, prints):
+    """Every set in one segment, by fingerprints: stretches whose cycles look like stored reps.
+
+    A segment can hold more than one set (supersets) or a set plus plate handling, so each
+    exercise proposes the stretch that looks like it and the closest looks win, as long as
+    they don't overlap."""
+    limit = F.CYCLE_LIMIT * prints.limit(95)
+    found = []
+    for label in protos.labels:
+        key = protos.keys.get(label, "auto")
+        norm = (prof_by_label.get(label) or {}).get("rom_m")
+        every = _count(data, a - 2, b + 2, key, placement, fs)["reps"]
+        if len(every) < MIN_REPS:
+            continue
+        prof = PROFILES.get(key, PROFILES["auto"])
+        runs = [every[i:j] for i, j in F.matching_runs(prints.cycles(ch, every, label) or [], limit) if j - i >= MIN_REPS]
+        tidy = _fits(every, key, norm)
+        # barbell: only the matching cycles (walk-outs, bar setup and plates go). Elsewhere a
+        # tidy segment keeps all its cycles: nothing is racked, and trimming cut real reps.
+        if tidy and not (runs and key in F.BARBELL):
+            options = [every]
+        else:
+            options = runs if prof["bouts"] == 1 else []
+        for reps in options:
+            cv, clean, rom = _quality(reps)
+            span = (reps[0]["t_start"], reps[-1]["t_end"])
+            p = F.window_print(ch, *span)
+            look = next((d for d, c in prints.rank(p["shape"]) if c == prints.name_for(label)), np.inf) if p else np.inf
+            dist = distances(set_features(data, *span), span, None).get(label, np.inf)
+            # A set looks like stored sets as a whole. Second chance: it tidily repeats cycles
+            # that do; the only way in for lifts that leave the wrist still (leg curl), whose
+            # print looks like standing around.
+            whole = look <= prints.limit(LOOK_PCT) and prof.get("visible", True)
+            if whole or (runs and tidy and is_set(dist, cv, rom, clean)):
+                found.append((PRINT_WEIGHT * min(look, 9.0) + 0.5 * cv, label, key, reps, dist, cv, rom, True))
+    keep = []
+    for h in sorted(found, key=lambda h: h[0]):
+        t0, t1 = h[3][0]["t_start"], h[3][-1]["t_end"]
+        if all(t1 <= k[3][0]["t_start"] or t0 >= k[3][-1]["t_end"] for k in keep):
+            keep.append(h)
+    return [h[1:] for h in keep]
+
+
+def infer_sets(data, protos, prof_by_label=None, placement="wrist", fs=50.0, distances=None, prints=None):
     """Sensor-only set list. protos: vbt.personal.Prototypes (required).
 
     Every known exercise is tried as a hypothesis for each candidate segment: its
@@ -82,60 +169,32 @@ def infer_sets(data, protos, prof_by_label=None, placement="wrist", fs=50.0, dis
 
     distances: optional callable(features, (t0, t1), shape) -> {label: distance}, used by
     the shadow test to hide the set being judged from the prototypes.
+
+    prints: optional vbt.fingerprint.Library of other workouts; it then replaces the
+    prototypes (see _by_look). Measured 2026-12-27, 5 workouts, 110 sets, log hidden: found
+    98 -> 101, named 67 -> 88, exact 31 -> 46 and fully right 27 -> 45 of 99, false sets
+    25 -> 8. Every workout is better on named, exact and fully right; Nov 1 finds 20
+    sets instead of 22 (one of the two had been "found" as another exercise). The design was
+    chosen on these workouts, so the next new workout is the real test.
     """
     prof_by_label = prof_by_label or {}
     distances = distances or (lambda f, span, shape=None: protos.distances(f, shape))
+    ch = F.channels(data) if prints and F.usable(data, placement) else None
     out = []
     for a, b in _blocks(data):
-        best = None
-        for label in protos.labels:
-            key = protos.keys.get(label, "auto")
-            # generic rep signals only. A learned signal (vbt.personal) is chosen on sets with
-            # known edges; here, tried as a hypothesis on every segment, it also finds tidy
-            # "reps" in other exercises, and with unknown edges it counts worse (2026-12-05:
-            # rope pushdown gz/bottom cost 6 points of readiness; recounting with it after
-            # naming still lost 4 exact counts). Learned count_mode and norms still apply.
-            res = _count(data, a - 2, b + 2, key, placement, fs)
-            reps = res["reps"]
-            if len(reps) < MIN_REPS:
-                continue
-            bouts_req = PROFILES.get(key, PROFILES["auto"])["bouts"]
-            if bouts_req > 1:
-                units = split_bouts(reps, bouts_req)
-                if len(units) < 2 or min(len(u) for u in units) < 2:
-                    continue
-            cv, clean, rom = _quality(reps)
-            norm = (prof_by_label.get(label) or {}).get("rom_m")
-            if not (cv <= 0.45 and clean >= 0.5 and rom >= (0.5 * norm if norm else 0.10)):
-                continue
-            span = (reps[0]["t_start"], reps[-1]["t_end"])
-            f = set_features(data, *span)
-            # rep shape helps choose WHICH exercise; the set-vs-noise gate (is_set) stays on
-            # the summary-feature distance it was calibrated with
-            full = distances(f, span, rep_shape(data, reps)).get(label, np.inf)
-            dist = distances(f, span, None).get(label, np.inf)
-            score = full + 0.5 * cv
-            # only hypotheses under which the segment looks like a real set compete
-            if not is_set(dist, cv, rom, clean):
-                continue
-            if best is None or score < best[0]:
-                best = (score, label, key, res, span, dist, cv, rom)
-        if best is None:
-            continue
-        _, label, key, res, span, dist, cv, rom = best
-        reps = res["reps"]
-        known = dist <= UNKNOWN_FACTOR * protos.spread
-        mode = (prof_by_label.get(label) or {}).get("count_mode", "all")
-        bouts_n = PROFILES.get(key, PROFILES["auto"])["bouts"]
-        units = split_bouts(reps, bouts_n)
-        counted = [sum(r["ok"] for r in u) if mode == "clean" else len(u) for u in units]
-        out.append({"t_start": round(span[0] - 1.0, 2), "t_end": round(span[1] + 1.0, 2),
-                    "label": label if known else None, "guess": label, "key": key,
-                    "distance": round(dist, 3),
-                    "reps": sum(counted), "cycles": len(reps), "clean_reps": sum(r["ok"] for r in reps),
-                    "bouts": counted, "count_mode": mode,
-                    "rep_cv": round(cv, 3), "rom_m": round(rom, 3),
-                    "mean_velocity": res.get("mean_velocity")})
+        found = _by_prototype(data, a, b, protos, prof_by_label, placement, fs, distances) if ch is None \
+            else _by_look(data, a, b, protos, prof_by_label, placement, fs, distances, ch, prints)
+        for label, key, reps, dist, cv, rom, known in found:
+            mode = (prof_by_label.get(label) or {}).get("count_mode", "all")
+            units = split_bouts(reps, PROFILES.get(key, PROFILES["auto"])["bouts"])
+            counted = [sum(r["ok"] for r in u) if mode == "clean" else len(u) for u in units]
+            out.append({"t_start": round(reps[0]["t_start"] - 1.0, 2), "t_end": round(reps[-1]["t_end"] + 1.0, 2),
+                        "label": label if known else None, "guess": label, "key": key,
+                        "distance": round(dist, 3),
+                        "reps": sum(counted), "cycles": len(reps), "clean_reps": sum(r["ok"] for r in reps),
+                        "bouts": counted, "count_mode": mode,
+                        "rep_cv": round(cv, 3), "rom_m": round(rom, 3), "_reps": reps,
+                        "mean_velocity": round(float(np.mean([r["mean_velocity"] for r in reps])), 3)})
     # join consecutive segments of the same exercise (per-side bouts, re-grips)
     joined = []
     for s in sorted(out, key=lambda s: s["t_start"]):
@@ -143,9 +202,11 @@ def infer_sets(data, protos, prof_by_label=None, placement="wrist", fs=50.0, dis
             prev = joined[-1]
             bouts = PROFILES.get(prev["key"], PROFILES["auto"])["bouts"]
             if s["t_start"] - prev["t_end"] <= (15.0 if bouts > 1 else 4.0):
-                res = _count(data, prev["t_start"], s["t_end"], s["key"], placement, fs)
-                reps = res["reps"]
-                prev.update(t_end=s["t_end"], reps=len(reps), clean_reps=sum(r["ok"] for r in reps),
+                if ch is not None:       # the cycles are already checked: just put them together
+                    reps = prev["_reps"] + [r for r in s["_reps"] if r["t_start"] >= prev["_reps"][-1]["t_end"] - 0.5]
+                else:
+                    reps = _count(data, prev["t_start"], s["t_end"], s["key"], placement, fs)["reps"]
+                prev.update(t_end=s["t_end"], reps=len(reps), clean_reps=sum(r["ok"] for r in reps), _reps=reps,
                             bouts=[len(u) for u in split_bouts(reps, bouts)])
                 continue
         if joined and s["t_start"] < joined[-1]["t_end"]:
@@ -154,6 +215,8 @@ def infer_sets(data, protos, prof_by_label=None, placement="wrist", fs=50.0, dis
                 joined[-1] = s
             continue
         joined.append(s)
+    for s in joined:
+        del s["_reps"]
     return joined
 
 
@@ -210,7 +273,9 @@ def shadow_test(d, data, log_sets, truth, root, placement="wrist"):
                 keep = [r for r in rows if r["index"] not in hide]
                 cache[hide] = P.Prototypes(keep) if len({r["label"] for r in keep}) >= 2 else protos
             return cache[hide].distances(f, shape)
-    inferred = infer_sets(data, protos, prof_by_label, placement, distances=distances)
+    # fingerprints need other workouts too; the same-day fallback stays on prototypes
+    prints = F.load(root, exclude=sid) if others else None
+    inferred = infer_sets(data, protos, prof_by_label, placement, distances=distances, prints=prints)
     m = _match(inferred, truth)
     rows = []
     for i, (s, g) in enumerate(zip(log_sets, truth)):

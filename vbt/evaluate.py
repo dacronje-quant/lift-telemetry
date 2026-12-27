@@ -10,7 +10,8 @@ Metrics (each session evaluated with models trained on the *other* sessions):
 * robustness: the same with (a) one logged set removed (a set done but not
   logged) and (b) a fake machine set inserted (logged but invisible);
 * rep counts: |auto-window count - truth-window count|, and the share of sets
-  whose verdict vs. the logged count is match/ambiguous;
+  whose verdict vs. the logged count is match/ambiguous; count_exact: sets counted
+  exactly as logged in their checked window, with the generic rep signals;
 * sensor only (the end goal): log hidden, personal knowledge from the other
   sessions only -> sets found, named, reps exact, "fully right" share. With a
   single checked session it falls back to same-day leave-one-set-out (flagged);
@@ -32,10 +33,11 @@ import numpy as np
 from .io import is_excluded
 
 from .align import detect_sets, evaluate_alignment
-from .workout import analyze_set, count_verdict, PROFILES, FEATURES
+from .workout import analyze_set, count_verdict, known_count, PROFILES, FEATURES
 from . import library
 from .pipeline import SESSIONS, load_session, logged_sets, TRUSTED, ROOT
 from .infer import shadow_test
+from . import fingerprint
 
 EVAL = ROOT / "data/eval"
 
@@ -55,7 +57,10 @@ def eval_session(sid, root=SESSIONS, stress=True):
     prior = library.exercise_model(library.load_rows(root, exclude=sid, min_source="trusted"))
     found, _ = detect_sets(data, logged, prior_model=prior)
     ev = evaluate_alignment(found, truth)
-    count_diff, verdict_ok = [], []
+    count_diff, verdict_ok, exact = [], [], []
+    placement = (meta.get("sensor_info") or {}).get("placement") or "wrist"
+    prints = fingerprint.load(root, exclude=sid) if fingerprint.usable(data, placement) else None
+    ch = fingerprint.channels(data) if prints else None
     for h, f, g in zip(logged, found, truth):
         if f["skipped"] or g.get("unsure") or g.get("skipped") or g.get("t_start") is None:
             continue
@@ -65,14 +70,19 @@ def eval_session(sid, root=SESSIONS, stress=True):
         if g.get("reps_unsure"):
             continue                     # logged count not trusted: no verdict against it
         prof = PROFILES.get(h["exercise_key"], PROFILES["auto"])
-        v = count_verdict(a["reps"], h["reps"], prof["bouts"], a.get("floor_reps"))[0] if a["reps"] else "watch fewer"
+        if prints:
+            a["edge_reps"] = fingerprint.edge_count(prints, ch, a["reps"], h["label"], h["exercise_key"])
+        v = count_verdict(a["reps"], h["reps"], prof["bouts"], known_count(a))[0] if a["reps"] else "watch fewer"
         verdict_ok.append(v in ("match", "ambiguous"))
+        exact.append(v == "match")
     res = {"session": sid, "n_sets": ev["n_scored"], "n_logged": len(logged),
            "not_recorded_ok": ev["not_recorded_ok"], "prior_model": prior is not None,
            "recall": round(ev["recall"], 3), "mean_iou": round(ev["mean_iou"], 3),
            "missed": [r["set"] for r in ev["rows"] if not r["found"]],
            "rep_count_mae": round(float(np.mean(count_diff)), 3) if count_diff else None,
-           "verdict_consistent": round(float(np.mean(verdict_ok)), 3) if verdict_ok else None}
+           "verdict_consistent": round(float(np.mean(verdict_ok)), 3) if verdict_ok else None,
+           # sets whose count equals the log (per leg on one-sided lifts), checked windows
+           "count_exact": int(sum(exact)), "count_n": len(exact)}
     if stress and len(logged) > 3:
         k = len(logged) // 3            # a set done but not logged
         lg = [s for i, s in enumerate(logged) if i != k]
@@ -126,6 +136,7 @@ def scoreboard(root=SESSIONS, stress=True, jobs=1):
     warnings.filterwarnings("ignore", category=RuntimeWarning)
     from .personal import refresh_evidence
     refresh_evidence(root)          # learned knowledge must come from the code being scored
+    fingerprint.refresh(root)
     ids = trusted_sessions(root)
     jobs = max(1, min(jobs, len(ids)))
     if jobs == 1:
@@ -202,7 +213,7 @@ def update_first_look(sb, path=None, scored_before=()):
     return fl
 
 
-SESSION_KEYS = ("recall", "mean_iou", "rep_count_mae", "verdict_consistent")
+SESSION_KEYS = ("recall", "mean_iou", "rep_count_mae", "verdict_consistent", "count_exact")
 SO_KEYS = ("found", "named", "reps_exact", "fully_right", "readiness_pct")
 
 

@@ -153,17 +153,17 @@ def count_verdict(reps, logged, n_bouts=1, floor_reps=None):
     units = split_bouts(reps, n_bouts)
     bouts = [len(u) for u in units]
     clean = [sum(r["ok"] for r in u) for u in units]
-    if floor_reps is not None and floor_reps >= 2 and n_bouts == 1:
-        # floor lifts: the floor contacts are the count (see floor_contacts). When they
-        # disagree with the log, the range spanned by contacts and cycles decides, so the
+    known = floor_reps              # pass known_count(res): floor contacts or cycles minus re-rack
+    if known is not None and known >= 2 and n_bouts == 1:
+        # When the better-evidenced count disagrees with the log, the range spanned by it and the cycles decides, so the
         # label never contradicts the count shown and is never stricter than cycles alone.
-        lo, hi = min(clean[0], floor_reps), max(bouts[0], floor_reps)
-        if floor_reps == logged:
-            return "match", 0, [floor_reps], clean
+        lo, hi = min(clean[0], known), max(bouts[0], known)
+        if known == logged:
+            return "match", 0, [known], clean
         if lo <= logged <= hi:
-            return "ambiguous", 0, [floor_reps], clean
-        return ("watch fewer", logged - hi, [floor_reps], clean) if logged > hi \
-            else ("watch more", lo - logged, [floor_reps], clean)
+            return "ambiguous", 0, [known], clean
+        return ("watch fewer", logged - hi, [known], clean) if logged > hi \
+            else ("watch more", lo - logged, [known], clean)
     verdicts = []
     for lo_n, hi_n in zip(clean, bouts):
         if hi_n == logged:
@@ -422,11 +422,17 @@ def floor_contacts(data, t0, t1, post=FLOOR_POST_S):
     return [float(e[0]) for e in ev]
 
 
-def counted_reps(res, n_bouts=1):
-    """The single rep count for a set: floor contacts for floor lifts when >= 2 were
-    found, otherwise every detected cycle."""
+def known_count(res):
+    """A count from better evidence than the cycles, or None: floor contacts (floor lifts,
+    >= 2 found), else cycles minus unrack / re-rack (racked lifts, vbt.fingerprint.edge_count)."""
     fr = res.get("floor_reps")
-    return fr if fr is not None and fr >= 2 and n_bouts == 1 else len(res["reps"])
+    return fr if fr is not None and fr >= 2 else res.get("edge_reps")
+
+
+def counted_reps(res, n_bouts=1):
+    """The single rep count for a set: known_count when there is one, else every detected cycle."""
+    n = known_count(res)
+    return n if n is not None and n_bouts == 1 else len(res["reps"])
 
 
 def analyze_set(data, t0, t1, exercise, fs=100.0, placement="wrist", profile=None, extend=1,

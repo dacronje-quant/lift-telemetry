@@ -345,14 +345,23 @@ def _fake_evidence(root, sid, n_sets, generic_err, alt_err, label="Bench Press (
 
 def test_personal_profile_needs_two_workouts(tmp_path):
     from vbt.personal import profiles
-    _fake_evidence(tmp_path, "2026-11-01", 4, generic_err=1, alt_err=0)
-    p = profiles(tmp_path)["Bench Press (Barbell)"]
+    curl = dict(label="Hammer Curl (Dumbbell)", key="curl")
+    _fake_evidence(tmp_path, "2026-11-01", 4, generic_err=1, alt_err=0, **curl)
+    p = profiles(tmp_path)["Hammer Curl (Dumbbell)"]
     assert p["best_signal"] == "gy/top" and not p["learned"]          # one workout is not enough
-    _fake_evidence(tmp_path, "2026-11-08", 4, generic_err=1, alt_err=0)
-    p = profiles(tmp_path)["Bench Press (Barbell)"]
+    _fake_evidence(tmp_path, "2026-11-08", 4, generic_err=1, alt_err=0, **curl)
+    p = profiles(tmp_path)["Hammer Curl (Dumbbell)"]
     assert p["learned"] and p["profile"]["channel"] == "gy" and p["count_mode"] == "clean"
     # honest tests never use a session's own evidence
-    assert profiles(tmp_path, exclude="2026-11-08")["Bench Press (Barbell)"]["n_sessions"] == 1
+    assert profiles(tmp_path, exclude="2026-11-08")["Hammer Curl (Dumbbell)"]["n_sessions"] == 1
+
+
+def test_personal_profile_never_replaces_a_better_evidenced_count(tmp_path):
+    """Racked and floor lifts are counted without the re-rack / from floor contacts."""
+    from vbt.personal import profiles
+    for sid in ("2026-11-01", "2026-11-08"):
+        _fake_evidence(tmp_path, sid, 4, generic_err=1, alt_err=0)
+    assert not profiles(tmp_path)["Bench Press (Barbell)"]["learned"]
 
 
 def test_personal_profile_not_adopted_when_generic_is_as_good(tmp_path):
@@ -676,3 +685,103 @@ def test_floor_verdict_never_contradicts_count():
     reps = [{"t_turn": float(i), "ok": i < 6} for i in range(7)]    # 7 cycles, 6 clean
     assert count_verdict(reps, 5, 1, floor_reps=4)[0] == "ambiguous"  # 5 within [4, 7]
     assert count_verdict(reps, 9, 1, floor_reps=4)[:2] == ("watch fewer", 2)
+
+
+# ------------------------------------------------------------------ fingerprints
+def _motion(kind, n_reps, rep_s, rng, lead_s=4.0, start=0.0):
+    """7-channel stand-in for vbt.fingerprint.channels: idle, n reps of one movement, idle."""
+    fs = 25.0
+    m, k = int(lead_s * fs), int(round(rep_s * fs))
+    ph = 2 * np.pi * (np.arange(n_reps * k) / k + start)
+    a, b = {"press": (0, 6), "curl": (1, 3), "row": (2, 5)}[kind]
+    x = np.zeros((2 * m + len(ph), 7))
+    x[m:m + len(ph), a] = 0.5 * np.cos(ph)
+    x[m:m + len(ph), b] = np.sin(ph) + 0.3 * np.sin(2 * ph)
+    x += rng.normal(0, 0.02, x.shape)
+    return np.arange(len(x)) / fs, x, (m / fs, (m + len(ph)) / fs)
+
+
+def _print_library(rng):
+    from vbt.fingerprint import Library, window_print
+    rows = []
+    for day, tempo in (("d1", 2.0), ("d2", 2.6)):
+        for kind, name in (("press", "Bench Press (Barbell)"), ("curl", "Hammer Curl (Dumbbell)"), ("row", "Seated Row")):
+            for i in range(3):
+                t, x, w = _motion(kind, 6, tempo + 0.1 * i, rng)
+                p = window_print((t, x), *w)
+                rows.append((day, i + 1, name, p["shape"], p["period_s"]))
+    return Library(rows)
+
+
+def test_fingerprint_matches_whatever_the_tempo_or_starting_point():
+    from vbt.fingerprint import match, window_print
+    rng = np.random.default_rng(1)
+    lib = _print_library(rng)
+    for kind, name in (("press", "Bench Press (Barbell)"), ("curl", "Hammer Curl (Dumbbell)"), ("row", "Seated Row")):
+        for tempo, start in ((1.6, 0.0), (3.5, 0.4)):
+            t, x, w = _motion(kind, 5, tempo, rng, start=start)
+            r = match(lib, (t, x), *w)
+            assert (r["exercise"], r["verdict"]) == (name, "match")
+            assert abs(window_print((t, x), *w)["period_s"] - tempo) < 0.15
+    # a movement that isn't stored is reported as unknown, not forced onto the nearest one
+    t, x, w = _motion("press", 5, 2.0, rng)
+    r = match(lib, (t, -x[:, [4, 5, 0, 1, 6, 2, 3]]), *w)
+    assert r["exercise"] is None and r["verdict"] == "unknown"
+
+
+def test_fingerprint_storage_is_small_and_lossless_enough():
+    from vbt.fingerprint import decode, encode
+    shape = np.random.default_rng(0).uniform(-1, 1, (16, 7))
+    text = encode(shape)
+    assert len(text) <= 152 and np.abs(decode(text) - shape).max() < 0.02
+
+
+def test_fingerprint_edge_count_drops_rerack_only_on_racked_lifts():
+    from vbt.fingerprint import edge_count
+    rng = np.random.default_rng(2)
+    lib = _print_library(rng)
+    t, x, (a, b) = _motion("press", 5, 2.0, rng)
+    reps = [{"t_start": a + 2 * i, "t_end": a + 2 * i + 2, "ok": True} for i in range(5)]
+    assert edge_count(lib, (t, x), reps, "Bench Press (Barbell)", "bench") == 5
+    rack = {"t_start": b, "t_end": b + 2, "ok": True}               # idle motion after the last rep
+    assert edge_count(lib, (t, x), reps + [rack], "Bench Press (Barbell)", "bench") == 5
+    assert edge_count(lib, (t, x), reps + [rack], "Bench Press (Barbell)", "curl") is None
+    assert edge_count(lib, (t, x), reps + [rack], "Overhead Press", "ohp") is None   # never seen
+    assert edge_count(None, (t, x), reps, "Bench Press (Barbell)", "bench") is None
+
+
+def test_fingerprint_matching_runs():
+    from vbt.fingerprint import matching_runs
+    assert matching_runs([9, 1, 1, 9, 1, 1, 9, 9, 1, 1, 1], 2) == [(1, 6), (8, 11)]
+    assert matching_runs([9, 9], 2) == [] and matching_runs([], 2) == []
+
+
+def test_fingerprint_library_leaves_the_judged_workout_out(tmp_path):
+    from vbt import fingerprint as F
+    p = tmp_path / "fingerprints.json"
+    one = {"set": 1, "kg": 1, "reps": 5, "period_s": 2.0, "shape": F.encode(np.ones((16, 7)) * 0.1)}
+    p.write_text(json.dumps({"sessions": {
+        d: {"source": "x", "prints": [{**one, "exercise": e} for e in ("Squat (Barbell)", "Hammer Curl")]}
+        for d in ("d1", "d2")}}))
+    assert set(F.load(tmp_path, path=p).session) == {"d1", "d2"}
+    assert set(F.load(tmp_path, exclude="d1", path=p).session) == {"d2"}
+
+
+def test_known_count_prefers_floor_contacts_then_edges():
+    from vbt.workout import counted_reps, known_count
+    reps = [{}] * 6
+    assert known_count({"reps": reps, "floor_reps": 5, "edge_reps": 4}) == 5
+    assert counted_reps({"reps": reps, "edge_reps": 5}) == 5
+    assert counted_reps({"reps": reps, "edge_reps": None}) == 6
+    assert counted_reps({"reps": reps, "edge_reps": 5}, n_bouts=2) == 6
+
+
+def test_learned_signal_is_judged_on_the_count_shown():
+    """Doubtful cycles are not free, and a workout never vouches for itself."""
+    from vbt.personal import _count_error, _held_out
+    reps = [{"t_start": i, "t_end": i + 1, "ok": i < 5} for i in range(9)]
+    assert _count_error(reps, 9, 1) == 0 and _count_error(reps, 5, 1) == 4 and _count_error([], 5, 1) == 5
+    # signal "b" is perfect on day 1 only: day 1 must not pick it for its own sets
+    row = lambda day, a, b: {"session": day, "trials": {"a": {"err": a}, "b": {"err": b}}}  # noqa: E731
+    rows = [row("d1", 1, 0), row("d1", 1, 0), row("d1", 1, 0), row("d2", 0, 1)]
+    assert _held_out(rows, "a") == (0.75, 1.0)       # learn-then-apply is worse than generic

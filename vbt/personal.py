@@ -24,6 +24,7 @@ from pathlib import Path
 import numpy as np
 
 from .io import is_excluded
+from .fingerprint import RACKED
 from .workout import PROFILES, FEATURES, analyze_set, set_features, split_bouts, exercise_key, rep_shape, same_exercise
 
 TRUSTED = ("manual", "reviewed")
@@ -38,14 +39,13 @@ MIN_SESSIONS = 2        # ...using evidence from at least this many workouts (on
 
 
 def _count_error(reps, logged, bouts):
-    """Reps the logged count lies outside [clean cycles, all cycles], worst unit."""
-    units = split_bouts(reps, bouts) if reps else [[]]
-    worst = 0
-    for u in units:
-        hi, lo = len(u), sum(r["ok"] for r in u)
-        if not (lo <= logged <= hi):
-            worst = max(worst, min(abs(logged - lo), abs(logged - hi)))
-    return worst
+    """How many reps the count shown in the reports (all cycles) is off, worst unit.
+
+    Until 2026-12-27 any logged count between clean and all cycles was free, so a signal
+    with many doubtful cycles looked perfect. The signals adopted that way (bench gz/top,
+    rope pushdown gz/bottom, hammer curl pos/top) counted 3 of 12 sets right on workouts
+    they had not seen, the generic ones 8 of 12."""
+    return max(abs(len(u) - logged) for u in (split_bouts(reps, bouts) if reps else [[]]))
 
 
 def build_evidence(d, data, log_sets, windows, placement="wrist", fs=50.0):
@@ -185,7 +185,7 @@ def profiles(root="data/sessions", exclude=None, include_calibrated=False):
     count_sessions = defaultdict(set)
     for ev in load_evidence(root, exclude):
         for r in ev["sets"]:
-            by[r["label"]].append(r)
+            by[r["label"]].append({**r, "session": ev["session"]})
             sessions[r["label"]].add(ev["session"])
             if r.get("reps") is not None:
                 count_sessions[r["label"]].add(ev["session"])
@@ -214,7 +214,10 @@ def profiles(root="data/sessions", exclude=None, include_calibrated=False):
         held_gen, held_learned = _held_out(cnt, generic)
         # Adopt only what generalises: evidence from >= 2 workouts, and choosing the
         # signal on the other sets must beat the generic one on held-out sets.
-        adopt = (best is not None and len(cnt) >= MIN_SETS and len(count_sessions[label]) >= MIN_SESSIONS
+        # Not for lifts whose shown count has better evidence than any single signal (floor
+        # contacts, unrack / re-rack removed): the trials here don't include that, so a signal
+        # could "beat" a count nobody sees (2026-12-27: bench 4 vs 5 of 7 exact on Dec 5).
+        adopt = (best is not None and not base.get("floor") and key not in RACKED and len(cnt) >= MIN_SETS and len(count_sessions[label]) >= MIN_SESSIONS
                  and best != generic and held_learned is not None
                  and (held_gen is None or held_learned <= held_gen - MIN_GAIN))
         # Without a log, should edge cycles (setup pull, unrack) count as reps? Learn it from
@@ -245,17 +248,18 @@ def profiles(root="data/sessions", exclude=None, include_calibrated=False):
 
 
 def _held_out(rows, generic):
-    """Leave-one-set-out: pick the best signal on the other sets, score it on the held-out one.
+    """Pick the best signal on the other sets, score it on the held-out one.
 
     Returns (mean held-out error of the generic signal, of the learn-then-apply rule).
-    Sets are grouped by session so a held-out set's own session never chooses for it
-    when other sessions exist.
+    A held-out set's own session never chooses for it when other sessions exist: sets of
+    one workout share their quirks, so they would vouch for each other.
     """
     if len(rows) < 2:
         return None, None
     eg, el = [], []
     for i, r in enumerate(rows):
-        rest = [x for j, x in enumerate(rows) if j != i]
+        rest = [x for x in rows if x.get("session") != r.get("session")] \
+            or [x for j, x in enumerate(rows) if j != i]
         combos = [c for c in r["trials"] if all(c in x["trials"] for x in rest)]
         if not combos:
             continue

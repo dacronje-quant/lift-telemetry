@@ -38,12 +38,17 @@ downstream is source-agnostic.
 ## Goal
 One day the user hands over **sensor data only** and gets the whole workout back (sets,
 exercises, reps, velocity), tailored to how *they* lift. Every logged workout is training
-data toward that. Two mechanisms carry it:
+data toward that. Three mechanisms carry it:
 - `vbt/personal.py` learns per exercise, from checked sets: which rep signal and rest point
   count the user's reps best, whether setup/unrack cycles should count, a motion prototype,
   and personal tempo / range-of-motion / rotation norms. A learned setting replaces the
   generic one only with evidence from >= 2 workouts that also wins on held-out sets.
   `python -m vbt.personal` prints the current state.
+- `vbt/fingerprint.py` is the exercise database: `data/fingerprints.json` (~29 KB) holds the
+  average rep of every checked set (16 steps x 7 channels, int8) and is refreshed automatically
+  by the pipeline and evaluate. It names sets, finds them in sensor-only mode and removes
+  unrack / re-rack cycles. `python -m vbt.fingerprint check` prints its accuracy, `match <sid>
+  <start> <end>` names a window.
 - `vbt/infer.py` is the sensor-only mode. The pipeline and `vbt.evaluate` run it as a
   *shadow test*: log hidden, knowledge from other workouts only, scored against the log.
   "Readiness" = share of logged sets found, named and counted exactly. That number is the
@@ -234,3 +239,24 @@ For every new workout:
     `vbt/dashboard.py` + `reports/dashboard.html`, `vbt/app.py` + `vbt/static/index.html`
     (5-tab FastAPI studio), `vbt/watch_sync.py` (`profile_bundle.json`), and clean-room
     SwiftUI iOS 17+ / watchOS 10+ app scaffold under `apple/`.
+  * Checked later the same day against master on all 5 workouts: rep counts, windows and
+    velocities in reports identical, log-guided and sensor-only equal or better, but not
+    regression-free: Nov 1 `recall_invisible_set` fell 1.00 -> 0.73 (a wrong auto-superset),
+    and the test suite failed because `fastapi` was in no requirements file. Both fixed below.
+- 2026-12-27 (later): merged the Dec 5 branch and gemini-overhaul, then exercise fingerprints.
+  * Superset cutoff 3.0 -> 4.0 points: the one real undeclared superset gains 7.4, the best
+    wrong pair 3.1 (all eligible pairs of 5 workouts measured).
+  * `vbt/fingerprint.py`: nearest 3 stored average reps, tempo- and start-free. Known window,
+    own workout left out: named 86 -> 98 of 104 (all 6 misses are bar pushdown read as rope).
+  * Sensor-only on fingerprints, 110 sets, same 5 workouts: found 98 -> 101, named 67 -> 88,
+    exact 31 -> 46 of 99, readiness 27.3 -> 45.5%, false sets 25 -> 8. Better on every workout
+    except Nov 1 found 22 -> 20 (one of the two had been "found" as a 12-rep leg curl).
+  * Racked lifts (bench, squat, press) drop at most one unlike cycle per end (re-rack).
+  * Found: the learned rep signals from vbt.personal made reports worse (3 of 12 sets exact on
+    unseen workouts vs 8 of 12 generic). The adoption test called any count between clean and
+    all cycles right, and let a workout vouch for itself. Now strict, across workouts only, and
+    off for racked and floor lifts; nothing is adopted. Report counts exact 44 -> 65 of 99,
+    total miss 85 -> 60 reps, +-1 unchanged (87), no workout worse.
+  * RecoFit unchanged (28.9 / 76.3 / 76.5%). Caveat: these rules were designed on the same 5
+    workouts (thresholds re-chosen without each scored workout gave 63 instead of 65), so the
+    next workout's first look is the real test.
