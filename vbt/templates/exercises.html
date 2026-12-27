@@ -37,7 +37,7 @@ summary{cursor:pointer;font-weight:650;font-size:17px;min-height:28px}
 <div class="grid">
  <section class="wide"><h2>Speed at the same weight</h2><p id="say"></p><p class="sub" id="why"></p>
   <div class="kg" id="kg" role="group" aria-label="Weight"></div><svg id="speed" role="img" aria-label="Lifting speed per workout, by weight"></svg>
-  <p class="sub" id="how">Each dot is a set: the average lifting speed of its three fastest reps. The line joins each workout's average. It is a fair comparison only when you lift as fast as you can.</p></section>
+  <p class="sub" id="how">Each dot is a set: the average lifting speed of its three fastest reps. Hollow dots are warm-ups, and the line joins only sets of the same kind. It is a fair comparison only when you lift as fast as you can.</p></section>
  <section><h2>Rep shape</h2><p class="sub" id="shapeSub"></p><svg id="shape" role="img" aria-label="Height of your hand through one rep"></svg></section>
  <section><h2>Recent reps</h2><p class="sub" id="repsSub"></p><svg id="reps" role="img" aria-label="Every recent rep by weight and speed"></svg></section>
  <p class="key wide" id="key"><span><i style="background:var(--hot)"></i>Latest workout</span><span><i style="background:var(--grey)"></i>Before that</span></p>
@@ -55,10 +55,12 @@ const $=i=>document.getElementById(i),E=D.exercises,esc=s=>String(s).replace(/[&
 const day=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)},M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const dm=s=>{const d=day(s);return d.getDate()+' '+M[d.getMonth()]},ago=s=>{const n=new Date(),k=Math.round((new Date(n.getFullYear(),n.getMonth(),n.getDate())-day(s))/864e5);return k<=0?'today':k===1?'yesterday':k<14?k+' days ago':Math.round(k/7)+' weeks ago'};
 const nice=s=>s.replace(/_/g,' '),num=x=>x.toLocaleString('en-GB'),kgs=x=>String(+(+x).toFixed(1)),f2=x=>x.toFixed(2);
-const main=e=>e.trends.filter(t=>t.days.length>1).pop()||e.trends[e.trends.length-1];
+const main=e=>e.trends.filter(t=>t.verdict).pop()||e.trends[e.trends.length-1];
+const like=t=>t.days.filter(d=>d.warmup===t.days[t.days.length-1].warmup);
 let e=E[0],kg=null;
 const ticks=(lo,hi)=>{const s=[.02,.05,.1,.2,.5].find(s=>(hi-lo)/s<=5)||1,o=[];for(let v=Math.ceil(lo/s-1e-9)*s;v<=hi+1e-9;v+=s)o.push(v);return o};
 const tip=(svg,pts)=>{const near=ev=>{const b=svg.getBoundingClientRect(),x=ev.clientX-b.left,y=ev.clientY-b.top;let q=null,m=900;for(const p of pts){const d=(p.x-x)**2+(p.y-y)**2;if(d<m){m=d;q=p}}const t=$('tip');t.hidden=!q;if(q){t.innerHTML='<b>'+esc(q.v)+'</b>'+esc(q.l);const w=t.offsetWidth,l=Math.min(innerWidth-w-8,Math.max(8,b.left+q.x-w/2));t.style.left=l+'px';t.style.top=Math.max(8,b.top+q.y-t.offsetHeight-14)+'px'}};svg.onpointermove=svg.onpointerdown=near;svg.onpointerleave=()=>$('tip').hidden=true};
+const ring=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="var(--card)" stroke="${c}" stroke-width="2"/>`;
 const dot=(x,y,r,c,o=1)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" fill-opacity="${o}" stroke="var(--card)" stroke-width="2"/>`;
 
 function speed(){
@@ -68,11 +70,11 @@ function speed(){
  let o=`<text x="0" y="12">m/s</text>`;for(const v of ticks(lo,hi))o+=`<line x1="${L}" x2="${R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end">${f2(v)}</text>`;
  let lx=1e9;for(const d of [...new Set(S.map(q=>q.date))].sort().reverse()){if(lx-X(d)>48){o+=`<text x="${X(d)}" y="${H-6}" text-anchor="middle">${dm(d)}</text>`;lx=X(d)}}
  const dots=S.map(q=>[X(q.date),Y(q.speed)]),pts=[],used=[],lab=(t,on)=>{const q=t.days[t.days.length-1],px=X(q.date),py=Y(q.speed),w=on?54:42;let x,y;const ok=[[12,4],[-w/2,-12],[-w/2,22],[-12-w,4]].some(([a,b])=>{x=px+a;y=py+b;return x+w<=W&&x>=L&&y<B&&!used.some(u=>x<u[0]+u[2]+4&&u[0]<x+w+4&&Math.abs(u[1]-y)<15)&&!dots.some(d=>d[0]>x-5&&d[0]<x+w+5&&d[1]>y-16&&d[1]<y+6)});if(!ok&&!on)return'';if(!ok){x=px+12;y=py+4}used.push([x,y,w]);return`<text x="${x}" y="${y}" style="${on?'fill:var(--ink);font-weight:650;font-size:15px':''}">${kgs(t.kg)} kg</text>`};
- const line=(t,c,w)=>t.days.length>1?`<path d="M${t.days.map(q=>X(q.date)+' '+Y(q.speed)).join('L')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`:'';
+ const line=(t,c,w)=>like(t).length>1?`<path d="M${like(t).map(q=>X(q.date)+' '+Y(q.speed)).join('L')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`:'';
  const on=e.trends.find(t=>t.kg===kg),off=e.trends.filter(t=>t!==on);let labs=on?lab(on,1):'';
- for(const t of off){o+=`<g opacity=".5">${line(t,'var(--grey)',1.5)}${t.days.map(q=>dot(X(q.date),Y(q.speed),4,'var(--grey)')).join('')}</g>`;for(const q of t.days)pts.push({x:X(q.date),y:Y(q.speed),v:f2(q.speed)+' m/s',l:`${kgs(t.kg)} kg, ${dm(q.date)}`})}
+ for(const t of off){o+=`<g opacity=".5">${line(t,'var(--grey)',1.5)}${t.days.map(q=>q.warmup?ring(X(q.date),Y(q.speed),3,'var(--grey)'):dot(X(q.date),Y(q.speed),4,'var(--grey)')).join('')}</g>`;for(const q of t.days)pts.push({x:X(q.date),y:Y(q.speed),v:f2(q.speed)+' m/s',l:`${kgs(t.kg)} kg${q.warmup?' warm-up':''}, ${dm(q.date)}`})}
  for(const t of [...off].reverse())labs+=lab(t);
- if(on){o+=line(on,'var(--hot)',3);for(const q of S.filter(q=>q.kg===kg)){const x=X(q.date),y=Y(q.speed);o+=dot(x,y,6,'var(--hot)');pts.push({x,y,v:f2(q.speed)+' m/s',l:`${kgs(kg)} kg × ${q.reps}, ${dm(q.date)}`})}}
+ if(on){o+=line(on,'var(--hot)',3);for(const q of S.filter(q=>q.kg===kg)){const x=X(q.date),y=Y(q.speed);o+=q.warmup?ring(x,y,5,'var(--hot)'):dot(x,y,6,'var(--hot)');pts.push({x,y,v:f2(q.speed)+' m/s',l:`${kgs(kg)} kg × ${q.reps}${q.warmup?' warm-up':''}, ${dm(q.date)}`})}}
  s.innerHTML=o+labs;tip(s,pts)}
 
 function shape(){
@@ -91,10 +93,10 @@ function reps(){
 
 function say(){
  const t=e.trends.find(t=>t.kg===kg);if(!t){$('say').textContent=e.shape?'No reliable speed yet':'The watch can\'t see this one';$('why').textContent=e.shape?e.floor?'The plates hitting the floor upset the speed reading, so too few reps can be trusted.':'The sets so far had too few clearly measured reps.':'Your wrist stays almost still in this exercise, so there is no speed or rep shape to show.';return}
- const d=t.days,n=d[d.length-1],w=kgs(kg)+' kg';
- if(d.length<2){$('say').textContent=`${w} moved at ${f2(n.speed)} m/s on ${dm(n.date)}`;$('why').textContent=e.floor?`Only ${e.sets.length} of ${e.n_sets} sets can be read: the plates hitting the floor upset the speed reading. The reps are still counted.`:'Lift this weight again in another workout to see whether it gets faster.';return}
- const q=d[d.length-2],c=Math.abs(Math.round(t.change));
- $('say').textContent=t.verdict==='same'?`${w} moves about as fast as on ${dm(q.date)}`:`${w} is moving ${c}% ${t.verdict} than on ${dm(q.date)}`;
+ const d=like(t),n=d[d.length-1],w=kgs(kg)+' kg',other=t.days.length>d.length;
+ if(d.length<2){$('say').textContent=`${w} moved at ${f2(n.speed)} m/s on ${dm(n.date)}`;$('why').textContent=e.floor?`Only ${e.sets.length} of ${e.n_sets} sets can be read: the plates hitting the floor upset the speed reading. The reps are still counted.`:other?`Before that it was ${n.warmup?'a working set':'a warm-up'}, so the two are not compared.`:'Lift this weight again in another workout to see whether it gets faster.';return}
+ const q=d[d.length-2],W=n.warmup?' as a warm-up':'',c=Math.abs(Math.round(t.change));
+ $('say').textContent=t.verdict==='same'?`${w}${W} moves about as fast as on ${dm(q.date)}`:`${w}${W} is moving ${c}% ${t.verdict} than on ${dm(q.date)}`;
  $('why').textContent=`${f2(n.speed)} m/s on ${dm(n.date)}, ${f2(q.speed)} on ${dm(q.date)}${d.length>2?`, ${f2(d[0].speed)} on ${dm(d[0].date)}`:''}. ${t.since_first&&t.since_first[1]!=='same'?`Since ${dm(d[0].date)} it is ${Math.abs(Math.round(t.since_first[0]))}% ${t.since_first[1]}. `:''}${t.verdict==='same'?'The latest change is within':'The latest change is more than'} how much your sets normally vary (about ${f2(e.noise)} m/s).`}
 
 function draw(){speed();shape();reps()}
@@ -113,8 +115,8 @@ function show(){
  $('men').innerHTML=['front','back'].map(v=>`<svg viewBox="-60 18 120 308" role="img" aria-label="${v} of the body"><g fill="var(--soft)"><ellipse cx="0" cy="37" rx="13" ry="16"/><path d="${D.body.outline[v]}"/></g>${Object.entries(D.body.muscles).map(([k,ps])=>{const c=fill(k);return c?ps.filter(p=>p[0]===v).map(p=>`<path d="${p[1]}" fill="${c[0]}" fill-opacity="${c[1]}"/>`).join(''):''}).join('')}</svg>`).join('');
  const cap=l=>{const s=l.map(nice).join(', ');return s.charAt(0).toUpperCase()+s.slice(1)};
  $('mus').innerHTML=`<span><i style="background:var(--hot)"></i><b style="color:var(--ink)">Main</b> ${esc(cap(e.primary))}</span>`+(e.secondary.length?`<span><i style="background:var(--hot);opacity:.4"></i><b style="color:var(--ink)">Also</b> ${esc(cap(e.secondary))}</span>`:'');
- $('rows').innerHTML=[...e.sets].reverse().map(q=>`<tr><td>${dm(q.date)}</td><td class="n">${kgs(q.kg)} kg × ${q.reps}</td><td class="n">${f2(q.speed)}</td></tr>`).join('');
- $('all').innerHTML=E.map(q=>{const t=main(q),z=t&&t.days.length>1;return`<tr><td><a href="#${q.id}">${esc(q.name)}</a></td><td class="n">${z?kgs(t.kg)+' kg':'–'}</td><td class="n">${!t?'not visible':!z?(q.floor?'hard to read':'no repeat yet'):t.verdict==='same'?'about the same':`${Math.abs(Math.round(t.change))}% ${t.verdict}`}</td></tr>`}).join('');
+ $('rows').innerHTML=[...e.sets].reverse().map(q=>`<tr><td>${dm(q.date)}</td><td class="n">${q.warmup?'warm-up ':''}${kgs(q.kg)} kg × ${q.reps}</td><td class="n">${f2(q.speed)}</td></tr>`).join('');
+ $('all').innerHTML=E.map(q=>{const t=main(q),z=t&&t.verdict;return`<tr><td><a href="#${q.id}">${esc(q.name)}</a></td><td class="n">${z?kgs(t.kg)+' kg':'–'}</td><td class="n">${!t?'not visible':!z?(q.floor?'hard to read':'no repeat yet'):t.verdict==='same'?'about the same':`${Math.abs(Math.round(t.change))}% ${t.verdict}`}</td></tr>`}).join('');
  pickKg(m?m.kg:null);draw()}
 $('kg').addEventListener('click',v=>{const b=v.target.closest('button');if(b){pickKg(+b.dataset.k);$('kg').querySelector('[aria-pressed=true]').focus()}});
 addEventListener('hashchange',()=>{show();scrollTo(0,0)});addEventListener('scroll',()=>$('tip').hidden=true,{passive:true});

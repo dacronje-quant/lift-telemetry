@@ -266,7 +266,8 @@ For every new workout:
     next workout's first look is the real test.
 - 2026-12-27 (later): exercise pages (user liked the Torq exercise view, asked for the name on
   top and speed x weight over time). `vbt/exercises.py` + `vbt/templates/exercises.html`.
-  * A set's speed = mean of its 3 fastest trusted reps (`rep_speeds` in analysis.json). Trusted =
+  * A set's speed = mean of its 3 fastest trusted reps (`rep_speeds` in analysis.json); warm-ups are
+    compared only with warm-ups, working sets with working sets. Trusted =
     plausible, looks like the stored reps, travels 0.5-1.6 x the usual distance. "Faster" or
     "slower" only beyond 2 standard errors of the user's own same-day, same-weight spread.
   * Found: deadlift velocities are mostly wrong. Floor contacts upset the integration, so the

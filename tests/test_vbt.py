@@ -791,9 +791,11 @@ def test_learned_signal_is_judged_on_the_count_shown():
 def test_exercise_page_calls_a_change_only_beyond_set_to_set_noise():
     from vbt.exercises import noise, set_speed, trends
     assert set_speed([0.18, 0.25, 0.26, 0.24, 0.20]) == 0.25          # slow first rep left out
+    assert set_speed([0.17, 0.25, 0.27]) == 0.26                       # also in a set of three
     assert set_speed([0.3]) is None and set_speed([]) is None and set_speed(None) is None
     row = lambda date, kg, v: {"date": date, "kg": kg, "speed": v}  # noqa: E731
     sets = [row("d1", 80, 0.50), row("d1", 80, 0.52), row("d1", 80, 0.51), row("d2", 80, 0.515), row("d2", 80, 0.525),
+            row("d2", 80, 0.52),
             row("d1", 60, 0.60), row("d2", 60, 0.75), row("d2", 40, 0.9)]
     sd = noise(sets)
     assert 0.005 < sd < 0.012 and noise(sets[-3:]) is None
@@ -802,6 +804,9 @@ def test_exercise_page_calls_a_change_only_beyond_set_to_set_noise():
     assert "verdict" not in t[40]                                      # one workout: no trend
     drift = trends([row("d1", 70, 0.36), row("d2", 70, 0.34), row("d3", 70, 0.32)], 0.012)[0]
     assert drift["verdict"] == "same" and drift["since_first"][1] == "slower"   # small steps add up
+    warm = dict(row("d2", 70, 0.21), warmup=True)
+    assert "verdict" not in trends([row("d1", 70, 0.36), warm], 0.012)[0]       # hard set vs warm-up: not compared
+    assert trends([row("d1", 70, 0.36), warm, row("d3", 70, 0.35)], 0.012)[0]["verdict"] == "same"
 
 
 def test_exercise_page_rep_shape_recovers_travel():

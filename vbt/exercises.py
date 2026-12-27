@@ -8,7 +8,7 @@ sets looked like (weight x speed), the shape of one rep, totals and the muscles 
 Speed is the average upward speed of the wrist while lifting (m/s). A set's number is the
 mean of its three fastest trusted reps (`rep_speeds` in analysis.json): the slow first rep out
 of the rack, fatigue at the end of longer sets and tracking glitches stay out, so sets of 4 and
-8 reps at one weight compare fairly (bench 80 kg on 2026-12-05: 0.24, 0.26, 0.26 m/s).
+8 reps at one weight compare fairly (bench 80 kg on 2026-12-05: 0.26, 0.26, 0.25 m/s).
 
 A change counts as faster or slower only when it is larger than your sets at one weight
 differ within a single workout (`noise`, twice the standard error).
@@ -35,21 +35,29 @@ TEMPLATE = Path(__file__).resolve().parent / "templates/exercises.html"
 OUT = ROOT / "reports/exercises.html"
 TOP_REPS = 3
 RECENT_SETS = 10
+NOISE_DOF = 4            # repeated sets an exercise needs before its own spread is used
 
 
 def set_speed(speeds):
-    """One number for a set: mean of its TOP_REPS fastest trusted reps, or None."""
-    return round(float(np.mean(sorted(speeds)[-TOP_REPS:])), 3) if speeds and len(speeds) >= 2 else None
+    """One number for a set: mean of its TOP_REPS fastest trusted reps, or None.
+
+    In a set of 3 only the best 2 count: the slow first rep would pull short sets down."""
+    if not speeds or len(speeds) < 2:
+        return None
+    return round(float(np.mean(sorted(speeds)[-max(2, min(TOP_REPS, len(speeds) - 1)):])), 3)
 
 
-def noise(sets):
-    """How much sets at one weight differ within one workout (standard deviation, m/s), or None."""
+def noise(sets, min_dof=NOISE_DOF):
+    """How much sets at one weight differ within one workout (standard deviation, m/s).
+
+    None with too few repeated sets to tell: the page then uses the median of your other lifts,
+    or what little there is of this one if that is larger."""
     groups = defaultdict(list)
     for s in sets:
-        groups[s["date"], s["kg"]].append(s["speed"])
+        groups[s["date"], s["kg"], bool(s.get("warmup"))].append(s["speed"])
     dev = [(v - np.mean(g)) ** 2 for g in groups.values() if len(g) > 1 for v in g]
     dof = sum(len(g) - 1 for g in groups.values() if len(g) > 1)
-    return float(np.sqrt(sum(dev) / dof)) if dof >= 2 else None
+    return float(np.sqrt(sum(dev) / dof)) if dof >= min_dof else None
 
 
 def compare(old, new, sd):
@@ -60,18 +68,27 @@ def compare(old, new, sd):
 
 
 def trends(sets, sd):
-    """Per weight: daily speeds, the change since the time before and, from 3 days on, since the first."""
+    """Per weight: daily speeds, the change since the time before and, from 3 days on, since the first.
+
+    Like is compared with like: warm-ups with warm-ups, working sets with working sets. (Bench
+    70 kg looked 40% slower since 2026-11-01, when it was a hard set of 6 and later a warm-up of 3.)
+    A day with both counts by its working sets."""
     by = defaultdict(lambda: defaultdict(list))
     for s in sets:
-        by[s["kg"]][s["date"]].append(s["speed"])
+        by[s["kg"]][s["date"]].append(s)
     out = []
     for kg, days in sorted(by.items()):
-        d = sorted(days)
-        row = {"kg": kg, "days": [{"date": x, "speed": round(float(np.mean(days[x])), 3)} for x in d]}
-        if len(d) > 1:
-            row["change"], row["verdict"] = compare(days[d[-2]], days[d[-1]], sd)
-        if len(d) > 2:
-            row["since_first"] = compare(days[d[0]], days[d[-1]], sd)
+        v, warm = {}, {}
+        for d, rows in sorted(days.items()):
+            warm[d] = all(r.get("warmup") for r in rows)
+            v[d] = [r["speed"] for r in rows if bool(r.get("warmup")) == warm[d]]
+        last = max(v)
+        like = [d for d in v if warm[d] == warm[last]]
+        row = {"kg": kg, "days": [{"date": d, "speed": round(float(np.mean(v[d])), 3), "warmup": warm[d]} for d in v]}
+        if len(like) > 1:
+            row["change"], row["verdict"] = compare(v[like[-2]], v[last], sd)
+        if len(like) > 2:
+            row["since_first"] = compare(v[like[0]], v[last], sd)
         out.append(row)
     return out
 
@@ -97,6 +114,7 @@ def collect(root=SESSIONS):
             speed = set_speed(s.get("rep_speeds")) if trusted and not s.get("unsure") else None
             sets[canonical_name(s["label"])].append({
                 "date": a["date"], "key": s["key"], "i": s["i"], "kg": s["kg"], "reps": s["logged_reps"], "speed": speed,
+                "warmup": bool(s.get("warmup")),
                 "speeds": s.get("rep_speeds") if speed else None})
     lib = fingerprint.load(root)
     out = []
@@ -118,7 +136,7 @@ def collect(root=SESSIONS):
             "volume": round(sum((r["kg"] or 0) * (r["reps"] or 0) for r in rows)),
             "n_workouts": len({r["date"] for r in rows}), "last": max(r["date"] for r in rows),
             "best": {k: best[k] for k in ("kg", "reps", "date")},
-            "sets": [{k: r[k] for k in ("date", "i", "kg", "reps", "speed")} for r in timed],
+            "sets": [{k: r[k] for k in ("date", "i", "kg", "reps", "speed", "warmup")} for r in timed],
             "recent": [{k: r[k] for k in ("date", "i", "kg", "speeds")}
                        for r in sorted(timed, key=lambda r: (r["date"], r["i"]))[-RECENT_SETS:]],
             "shape": {"last": [s for new, s, _ in shapes if new], "before": [s for new, s, _ in shapes if not new][-RECENT_SETS:],
@@ -126,7 +144,7 @@ def collect(root=SESSIONS):
     sds = {e["id"]: noise(e["sets"]) for e in out}
     typical = float(np.median([v for v in sds.values() if v])) if any(sds.values()) else 0.03
     for e in out:
-        e["noise"] = round(max(sds[e["id"]] or typical, 0.01), 3)
+        e["noise"] = round(max(sds[e["id"]] or max(typical, noise(e["sets"], 1) or 0), 0.01), 3)
         e["trends"] = trends(e["sets"], e["noise"])
     return {"exercises": sorted(out, key=lambda e: (-e["n_sets"], e["name"]))}
 
