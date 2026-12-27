@@ -78,3 +78,47 @@ python -m vbt.evaluate --record                                        # benchma
 * `reports/learning.html` (`python -m vbt.learning`): the learning page, separate from the workout
   reports: readiness over time, per-workout shadow tests, learned exercise settings, scoreboard.
 * Workflow for new workouts: `.claude/skills/workout-report/SKILL.md`. Improvement loop: `docs/IMPROVING.md`.
+
+## Ultimate Platform (Local-First, Open, No Subscription)
+
+Everything runs 100% locally — no account, no cloud lock-in, no subscription:
+
+* **Interactive Local Web Studio** (`vbt/app.py`, `vbt/static/index.html`):
+  ```bash
+  python -m vbt.app --port 8765
+  ```
+  5-tab UI: Dashboard & clickable Anatomical Muscle Recovery Body Map + 6-Axis Balance Radar + Smart Workout Generator, Sessions & Visual Set Window Editor (+ 1-click "Map Once" calibration), Drag-and-Drop Ingest & Motra Converter, AI Learning Lab, and 231-Exercise Catalog / Visual Plate Calculator / Watch & MCP Sync.
+* **Standalone Training Dashboard** (`vbt/dashboard.py`):
+  ```bash
+  python -m vbt.dashboard    # -> reports/dashboard.html
+  ```
+  Single self-contained HTML page with recovery body map, 6-axis radar, PRs, progressive overload cards, smart workout preview, and links to every session report + `learning.html`.
+* **Local MCP Server for Claude, ChatGPT & AI Agents** (`vbt/mcp_server.py`):
+  ```bash
+  python -m vbt.mcp_server                         # stdio JSON-RPC 2.0
+  python -m vbt.mcp_server --http --port 8766      # standalone Streamable HTTP (also mounted at /mcp in vbt.app)
+  ```
+  Exposes **12 tools** (`list_sessions`, `get_workout_telemetry`, `get_muscle_recovery`, `set_muscle_override`, `get_muscle_balance`, `get_exercise_progression`, `generate_smart_workout`, `calculate_plates`, `get_personal_learning_status`, `run_sensor_only_inference`, `search_exercise_catalog`, `convert_motra_export`) and **4 `vbt://` resources**.
+* **Universal Motra (`.xlsx` / `.csv`), Hevy & Strong Importer / Exporter** (`vbt/portability.py`):
+  Pure Python stdlib `.xlsx` parser (zero `openpyxl` dependency). Import Motra's official multi-workout block `.xlsx` / `.csv` (including HR zones, effort, rest, notes) and export losslessly to `strong-csv` (Hevy "Import Strong CSV" compatible), `hevy-csv`, `json`, or `markdown`. You can also pass a Motra `.xlsx` directly as `--log` to `python -m vbt.pipeline new`.
+  ```bash
+  python -m vbt.portability convert Motra_Workouts_Export.xlsx --to strong-csv -o hevy_import.csv
+  python -m vbt.portability import Motra_Workouts_Export.xlsx
+  ```
+* **1-Set "Map Once" Custom Exercise Calibration** (`vbt/calibrate.py`):
+  Searches `pos`, `gx`, `gy`, `gz`, and `pca1` (1st principal component of 6-axis `[acc, gyro]`) to lock onto any custom exercise from a single counted set, saving DTW shape templates in `data/calibrated_exercises.json`.
+  ```bash
+  python -m vbt.calibrate add <session_id> <start_s> <end_s> "My Exercise" <reps> --muscles chest,triceps
+  python -m vbt.calibrate list
+  ```
+* **VBT Failure Score (0–100), Form-Slip Detection & Heart Rate Fusion** (`vbt/fatigue.py`):
+  Per-set velocity loss, concentric grind, ROM fatigue, and optional HR surge combined into a 0–100 failure score, estimated RIR/RPE, effective reps, and rep-indexed form-slip warnings. `HeartRate.csv` from Sensor Logger is preserved as `heart_rate.csv.gz` with 5-zone HR summaries in `meta.json`.
+* **231-Exercise Anatomy Catalog, VBT-Weighted Recovery & Smart Planner** (`vbt/catalog.py`, `vbt/recovery.py`, `vbt/planner.py`):
+  16 canonical muscle groups, muscle-size-specific recovery half-lives weighted by actual VBT proximity-to-failure (with manual overrides), 6-axis balance radar (`sets` / `volume` / `effective_reps`), Front + Back anatomical SVG body map, VBT-aware progressive overload, Speed PRs, smart workout generator, and kg/lb barbell plate calculator.
+* **Native SwiftUI iPhone & Apple Watch App Scaffold** (`apple/`, `vbt/watch_sync.py`):
+  Export your learned prototypes, profiles, catalog, and recovery snapshot directly to the Watch app:
+  ```bash
+  python -m vbt.watch_sync export -o profile_bundle.json
+  ```
+  See `apple/README.md` for Xcode 16 + XcodeGen setup (Watch Ultra Action Button, 100 Hz streaming VBT engine, live failure score ring, Digital Crown confirm, 1-set "Map Once", and direct `WristMotion.csv` / `HeartRate.csv` / `log.json` export back to `lift-telemetry`).
+

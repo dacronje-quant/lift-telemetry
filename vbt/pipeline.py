@@ -36,14 +36,16 @@ from .loadvelocity import estimate_1rm
 from . import library
 from . import personal
 from .infer import shadow_test
+from .fatigue import compute_failure_score, analyze_form, set_hr_stats
 
 ROOT = Path(__file__).resolve().parents[1]
 SESSIONS = ROOT / "data/sessions"
 REPORTS = ROOT / "reports"
 TEMPLATE = Path(__file__).resolve().parent / "templates/report.html"
 TRUSTED = ("manual", "reviewed")
-LOG_NAMES = {"hevy": "Hevy log", "hevy-api": "Hevy log", "strong": "Strong log", "csv": "workout log", "text": "workout notes",
-             "json": "workout log"}
+LOG_NAMES = {"hevy": "Hevy log", "hevy-api": "Hevy log", "strong": "Strong log",
+             "motra-xlsx": "Motra log", "motra-csv": "Motra log",
+             "csv": "workout log", "text": "workout notes", "json": "workout log"}
 
 
 def kg(x):
@@ -176,7 +178,22 @@ def _count_range(data, t0, t1, key, placement="wrist", profile=None):
     return [min(counts), max(counts)]
 
 
-def analyze_sets(data, logged, wins, groups, placement="wrist"):
+def load_session_hr(d):
+    """Return (t_array, bpm_array) from heart_rate.csv.gz if saved, else None."""
+    p = Path(d) / "heart_rate.csv.gz"
+    if not p.exists():
+        return None
+    try:
+        import pandas as pd
+        df = pd.read_csv(p)
+        if "seconds_elapsed" in df.columns and "bpm" in df.columns and len(df):
+            return df["seconds_elapsed"].to_numpy(float), df["bpm"].to_numpy(float)
+    except Exception:
+        pass
+    return None
+
+
+def analyze_sets(data, logged, wins, groups, placement="wrist", hr=None):
     sets, rep_rows = [], []
     for i, (h, w) in enumerate(zip(logged, wins["sets"])):
         g = groups[h["label"]]
@@ -204,6 +221,9 @@ def analyze_sets(data, logged, wins, groups, placement="wrist"):
             # the position filter band), so a velocity here would be a made-up number
             res = {**res, "mean_velocity": None, "best_mean_velocity": None, "velocity_loss_pct": None}
         feats = set_features(data, *span)
+        hr_stats = set_hr_stats(hr[0], hr[1], span[0], span[1]) if hr is not None else None
+        failure = compute_failure_score(reps, g["key"], res.get("velocity_loss_pct"), hr_stats) if reps else None
+        form = analyze_form(reps) if reps else None
         d = resample(data, t0 - 4, t1 + 4, 25.0, pad=0)
         gh = d["grav"] / np.linalg.norm(d["grav"], axis=1, keepdims=True)
         gy = d.get("gyro", np.zeros_like(gh))
@@ -219,6 +239,7 @@ def analyze_sets(data, logged, wins, groups, placement="wrist"):
              "bouts": bouts, "bouts_clean": bouts_clean, "flag": flag, "delta": delta,
              "mean_velocity": R(res.get("mean_velocity")), "best_velocity": R(res.get("best_mean_velocity")),
              "velocity_loss_pct": R(res.get("velocity_loss_pct"), 1),
+             "failure": failure, "form": form, "hr": hr_stats,
              "tut_s": R(res.get("tut_s"), 1),
              "con_s": R(sum(r["concentric_s"] for r in reps), 1),
              "ecc_s": R(sum(r["eccentric_s"] for r in reps), 1),
@@ -384,6 +405,9 @@ def summarize(sets, data):
     rests = [s["rest_after_s"] for s in seen[:-1] if s.get("rest_after_s") is not None]
     tut = sum(s["tut_s"] or 0 for s in seen)
     flags = [s["flag"] for s in sets]
+    fscores = [s["failure"]["score"] for s in seen if s.get("failure") and s["failure"].get("score") is not None]
+    eff_reps = sum((s.get("failure") or {}).get("effective_reps") or 0 for s in seen)
+    form_scores = [s["form"]["form_score"] for s in seen if s.get("form") and s["form"].get("form_score") is not None]
     return {"recording_s": R(data["t"][-1] - data["t"][0], 1), "n_sets": len(sets), "n_seen": len(seen),
             "n_exercises": len({s["ex"] for s in sets}),
             "first_rep_s": first, "last_rep_s": last, "work_span_min": R((last - first) / 60, 1),
@@ -393,6 +417,9 @@ def summarize(sets, data):
             "tut_s": R(tut, 0), "work_density_pct": R(100 * tut / max(last - first, 1), 1),
             "volume_kg": R(sum((s["kg"] or 0) * s["logged_reps"] * (2 if s["per_unit"] else 1) for s in sets), 0),
             "median_rest_s": R(np.median(rests), 0) if rests else None,
+            "avg_failure_score": R(np.mean(fscores), 0) if fscores else None,
+            "total_effective_reps": int(eff_reps),
+            "avg_form_score": R(np.mean(form_scores), 0) if form_scores else None,
             "n_match": flags.count("match"), "n_ambiguous": flags.count("ambiguous"),
             "n_fewer": flags.count("watch fewer"), "n_more": flags.count("watch more"),
             "n_not_seen": flags.count("not seen")}
@@ -527,7 +554,7 @@ def run(sid, root=SESSIONS, redetect=False, html=True, quiet=False, learning=Tru
             groups[h["label"]] = {"id": code, "name": re.sub(r"\s*\(.*?\)", "", h["label"]).strip() or h["label"],
                                   "label": h["label"], "key": h["exercise_key"], "slot": len(groups) + 1,
                                   "visible": PROFILES.get(h["exercise_key"], PROFILES["auto"]).get("visible", True)}
-    sets, rep_rows = analyze_sets(data, logged, wins, groups, placement)
+    sets, rep_rows = analyze_sets(data, logged, wins, groups, placement, hr=load_session_hr(d))
     exercises = {g["id"]: g for g in groups.values()}
     summary = summarize(sets, data)
     when = None
@@ -551,7 +578,7 @@ def run(sid, root=SESSIONS, redetect=False, html=True, quiet=False, learning=Tru
          "placement": (meta.get("sensor_info") or {}).get("placement", "wrist"),
          "gravity": (meta.get("sensor_info") or {}).get("gravity", "device"),
          "windows_source": wins.get("source"), "coverage": meta.get("coverage"),
-         "supersets": log.get("supersets")}
+         "supersets": log.get("supersets"), "hr": meta.get("hr")}
     out = {"meta": m, "summary": summary, "exercises": exercises, "sets": sets,
            "timeline": timeline(data), "signatures": signatures(sets, groups),
            "classifier": classifier_block(sets, rep_rows, sid, root)}

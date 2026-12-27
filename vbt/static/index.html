@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lift Telemetry Studio</title>
+<!--
+  API contract assumed by this page. vbt/app.py was not available when it was written, so
+  check these against the real routes; every path lives in the API map at the top of the script.
+  GET    /api/recovery                    {muscles:{name:{recovery_pct}}, body_map_svg?}
+  POST   /api/recovery/override           {muscle, recovery_pct}
+  GET    /api/dashboard                   {kpis?, prs}
+  GET    /api/balance?metric=M            {axes:{name:value}}   M = sets|effective_reps|volume
+  POST   /api/workout/generate            {focus, goal, minutes, equipment} -> {exercises:[]}
+  GET    /api/sessions                    {sessions:[{session_id,date,reviewed}]}
+  GET    /api/sessions/{sid}              {duration_s, sets:[], trace?:[[t,v]]}
+  POST   /api/sessions/{sid}/review       {reviewed:true, sets:[]}
+  POST   /api/sessions/{sid}/calibrate    {set_index, exercise}
+  POST   /api/sessions/ingest             multipart: sensor, log
+  POST   /api/convert                     multipart: file, source -> {rows:[], strong_csv?, hevy_csv?, markdown?}
+  POST   /api/history                     {rows:[]}
+  GET    /api/learning                    {trend, exercises, custom, recofit, scoreboard}
+  DELETE /api/custom-exercises/{name}
+  GET    /api/catalog                     {exercises:[{name,primary,equipment}]}
+  GET    /api/profile_bundle.json         file download
+  GET    /api/mcp-config                  JSON config
+-->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Source+Sans+3:wght@400;600&display=swap">
+<style>
+:root{--bg:#f7f5f0;--panel:#fffefb;--ink:#161616;--mute:#66625a;--line:#161616;--soft:#d8d3c8;--acc:#c8371b;--good:#2f7d4f;--warn:#c98a12;--bad:#c8371b;--info:#24598f}
+[data-theme=dark]{--bg:#121314;--panel:#1a1c1e;--ink:#f0ede6;--mute:#a29d93;--line:#77736b;--soft:#35373a;--acc:#ff6a48;--good:#55b67d;--warn:#e5ad3c;--bad:#ff6a48;--info:#76aee6;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Source Sans 3",system-ui,sans-serif}
+h1,h2,h3{font-family:"Barlow Condensed","Arial Narrow",sans-serif;text-transform:uppercase;line-height:1;margin:0}
+h1{font-size:34px}h2{font-size:23px;margin-bottom:12px}h3{font-size:18px;margin:14px 0 8px}
+header{display:flex;align-items:center;gap:16px;padding:16px 24px;border-bottom:3px solid var(--line)}
+header h1{flex:1}h1 b{color:var(--acc)}
+nav{display:flex;overflow-x:auto;border-bottom:1px solid var(--line);padding:0 24px}
+nav button{border:0;border-right:1px solid var(--soft);background:none;white-space:nowrap;padding:12px 16px}
+nav button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+main{max-width:1360px;margin:auto;padding:20px 24px 60px}
+button,.btn{font:600 16px "Barlow Condensed","Arial Narrow",sans-serif;text-transform:uppercase;letter-spacing:.03em;color:var(--ink);background:var(--panel);border:1px solid var(--line);padding:8px 13px;cursor:pointer;text-decoration:none;display:inline-block}
+button:hover:not(:disabled),.btn:hover,.pri{background:var(--ink);color:var(--bg)}
+.pri:hover:not(:disabled){background:var(--acc)}button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:2px solid var(--info);outline-offset:2px}
+input,select{font:14px "IBM Plex Mono",monospace;color:var(--ink);background:var(--bg);border:1px solid var(--line);padding:7px;max-width:100%}
+label{font-size:14px;color:var(--mute);display:inline-flex;flex-direction:column;gap:3px}
+.grid{display:grid;gap:18px;grid-template-columns:repeat(2,minmax(0,1fr))}.wide{grid-column:1/-1}
+.panel{background:var(--panel);border:1px solid var(--line);padding:18px;min-width:0}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin:10px 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));border:1px solid var(--line);background:var(--panel);margin-bottom:18px}
+.kpis div{padding:12px 16px;border-right:1px solid var(--soft)}.kpis b{display:block;font:700 34px/1 "Barlow Condensed",sans-serif}.kpis span,.mute{color:var(--mute);font-size:14px}
+.scroll{overflow:auto;max-height:480px}table{width:100%;border-collapse:collapse;font-size:14px}
+th{position:sticky;top:0;background:var(--panel);text-align:left;font:600 14px "Barlow Condensed",sans-serif;text-transform:uppercase;border-bottom:2px solid var(--line);padding:6px 8px}
+td{border-bottom:1px solid var(--soft);padding:6px 8px}.n{font-family:"IBM Plex Mono",monospace;white-space:nowrap}
+tr.sel td{background:color-mix(in srgb,var(--warn) 18%,transparent)}
+.badge{display:inline-block;border:1px solid currentColor;font:12px "IBM Plex Mono",monospace;padding:1px 5px;margin:1px}
+.good{color:var(--good)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+.sess{display:grid;grid-template-columns:230px minmax(0,1fr);gap:18px}.side{max-height:80vh;overflow:auto;padding:0}
+.side button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--soft)}.side small{display:block;font:12px "IBM Plex Mono",monospace}
+.side button[aria-current=true]{background:var(--ink);color:var(--bg)}
+svg{display:block;max-width:100%}svg text{fill:var(--ink);font:12px "IBM Plex Mono",monospace}
+[data-muscle]{cursor:pointer}[data-muscle]:hover{opacity:.7}#map svg{width:100%;max-height:430px;margin:auto}
+#timeline{touch-action:none;border:1px solid var(--soft);margin:12px 0}
+pre{font:13px/1.5 "IBM Plex Mono",monospace;background:var(--bg);border:1px solid var(--soft);padding:12px;overflow:auto}
+#toast{position:fixed;right:20px;bottom:20px;max-width:420px;background:var(--ink);color:var(--bg);padding:12px 16px;border-left:6px solid var(--good)}#toast.err{border-color:var(--bad)}
+[hidden]{display:none!important}
+@media(max-width:850px){.grid,.sess{grid-template-columns:minmax(0,1fr)}.side{max-height:220px}main,header{padding-left:14px;padding-right:14px}nav{padding:0}}
+</style>
+</head>
+<body>
+<header><h1>Lift <b>Telemetry</b></h1><button id="theme">Dark mode</button></header>
+<nav role="tablist" aria-label="Studio sections">
+<button role="tab" id="tab-dash" aria-controls="dash">Dashboard &amp; Recovery</button>
+<button role="tab" id="tab-sessions" aria-controls="sessions">Sessions &amp; Editor</button>
+<button role="tab" id="tab-ingest" aria-controls="ingest">Ingest &amp; Convert</button>
+<button role="tab" id="tab-learn" aria-controls="learn">AI Learning Lab</button>
+<button role="tab" id="tab-tools" aria-controls="tools">Catalog, Plates &amp; Sync</button>
+</nav>
+<main>
+<section id="dash" role="tabpanel" aria-labelledby="tab-dash" hidden>
+  <div class="kpis" id="kpis"></div>
+  <div class="grid">
+    <div class="panel"><h2>Recovery map</h2><div id="map"></div>
+      <form id="override" class="row"><label>Muscle<select name="muscle" required></select></label><label>Recovery %<input name="pct" type="number" min="0" max="100" required></label><button class="pri">Save override</button></form>
+      <p class="mute">Select a muscle on the map to correct its recovery.</p></div>
+    <div class="panel"><h2>Training balance</h2><div class="row"><label>Metric<select id="metric"><option value="sets">Sets</option><option value="effective_reps">Effective reps</option><option value="volume">Volume</option></select></label></div><div id="radar"></div></div>
+    <div class="panel"><h2>Personal records</h2><div id="prs" class="scroll"></div></div>
+    <div class="panel"><h2>Workout generator</h2>
+      <form id="gen" class="row"><label>Focus<select name="focus"><option value="auto">Most recovered</option><option value="push">Push</option><option value="pull">Pull</option><option value="legs">Legs</option><option value="upper">Upper</option><option value="full_body">Full body</option></select></label>
+      <label>Goal<select name="goal"><option value="hypertrophy">Hypertrophy</option><option value="strength">Strength</option><option value="endurance">Endurance</option></select></label>
+      <label>Minutes<input name="minutes" type="number" min="10" max="180" value="60" required></label>
+      <label>Equipment<select name="equipment"><option value="any">Any</option><option value="barbell">Barbell</option><option value="dumbbell">Dumbbell</option><option value="machine">Machine</option><option value="cable">Cable</option><option value="bodyweight">Bodyweight</option></select></label><button class="pri">Generate</button></form><div id="workout"></div></div>
+  </div>
+</section>
+
+<section id="sessions" role="tabpanel" aria-labelledby="tab-sessions" hidden>
+  <div class="sess"><aside class="panel side" id="slist"></aside>
+  <div class="panel"><div id="sempty" class="mute">Select a session to review its sets.</div>
+    <div id="sview" hidden><div class="row"><h2 id="stitle" style="flex:1;margin:0"></h2><a class="btn" id="report" target="_blank" rel="noopener">Open report</a><button class="pri" id="save">Save as Reviewed</button></div>
+      <div id="timeline"></div><p class="mute">Click a set to select it. Drag its edges to change the window, or edit the times below.</p>
+      <div id="sets" class="scroll"></div>
+      <h3>Map once calibration</h3><p class="mute">Name the selected set's movement once so future sessions can recognize it.</p>
+      <form id="calib" class="row"><label>Selected set<input name="set" size="6" readonly></label><label>Exercise<input name="exercise" list="names" required></label><button class="pri">Map once</button></form><datalist id="names"></datalist>
+    </div></div></div>
+</section>
+
+<section id="ingest" role="tabpanel" aria-labelledby="tab-ingest" hidden><div class="grid">
+  <div class="panel"><h2>Ingest a session</h2><form id="upload"><div class="row"><label>Sensor recording (.zip)<input type="file" name="sensor" accept=".zip" required></label><label>Workout log<input type="file" name="log" accept=".csv,.xlsx,.json,.txt,.md" required></label></div><button class="pri">Upload and analyze</button></form><div id="upres"></div></div>
+  <div class="panel"><h2>Convert a workout log</h2><form id="convert"><div class="row"><label>Log file<input type="file" name="file" accept=".xlsx,.csv" required></label><label>Source<select name="source"><option value="auto">Detect automatically</option><option value="motra">Motra</option><option value="strong">Strong</option><option value="hevy">Hevy</option></select></label></div><button class="pri">Preview conversion</button></form></div>
+  <div class="panel wide" id="cres" hidden><h2>Conversion preview</h2><div class="row"><button data-dl="strong">Strong CSV</button><button data-dl="hevy">Hevy CSV</button><button data-dl="json">JSON</button><button data-dl="md">Markdown</button><button class="pri" id="hist">Save to History</button></div><div id="preview" class="scroll"></div></div>
+</div></section>
+
+<section id="learn" role="tabpanel" aria-labelledby="tab-learn" hidden><div class="grid">
+  <div class="panel wide"><h2>Readiness trend</h2><p class="mute">Squares show the first look. Circles show the current model on the same session.</p><div id="trend"></div></div>
+  <div class="panel"><h2>Learned exercises</h2><div id="learned" class="scroll"></div></div>
+  <div class="panel"><h2>Custom exercises</h2><div id="custom" class="scroll"></div></div>
+  <div class="panel"><h2>RecoFit benchmark</h2><div id="recofit" class="scroll"></div></div>
+  <div class="panel"><h2>Scoreboard</h2><div id="score" class="scroll"></div></div>
+</div></section>
+
+<section id="tools" role="tabpanel" aria-labelledby="tab-tools" hidden><div class="grid">
+  <div class="panel wide"><h2>Exercise catalog</h2><div class="row"><label>Search<input id="q" type="search"></label><label>Muscle<select id="fm"></select></label><label>Equipment<select id="fe"></select></label><span id="count" class="mute"></span></div><div id="catalog" class="scroll"></div></div>
+  <div class="panel"><h2>Plate calculator</h2><div class="row"><label>Target<input id="target" type="number" min="0" step="any" value="100"></label><label>Bar<input id="bar" type="number" min="0" step="any" value="20"></label><label>Unit<select id="unit"><option>kg</option><option>lb</option></select></label></div><div id="plates"></div></div>
+  <div class="panel"><h2>Sync</h2><p>Copy the exercise profile bundle to your Watch app.</p><a class="btn pri" id="bundle" download="profile_bundle.json">Download profile bundle</a><h3>Claude / ChatGPT MCP config</h3><pre id="mcp"></pre><button id="copy">Copy config</button></div>
+</div></section>
+</main>
+<div id="toast" role="status" aria-live="polite" hidden></div>
+<script>
+"use strict";
+const enc=encodeURIComponent;
+const API={recovery:"/api/recovery",override:"/api/recovery/override",dashboard:"/api/dashboard",balance:m=>`/api/balance?metric=${enc(m)}`,generate:"/api/workout/generate",
+ sessions:"/api/sessions",session:s=>`/api/sessions/${enc(s)}`,review:s=>`/api/sessions/${enc(s)}/review`,calibrate:s=>`/api/sessions/${enc(s)}/calibrate`,ingest:"/api/sessions/ingest",
+ convert:"/api/convert",history:"/api/history",learning:"/api/learning",custom:n=>`/api/custom-exercises/${enc(n)}`,catalog:"/api/catalog",bundle:"/api/profile_bundle.json",mcp:"/api/mcp-config"};
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const pick=(o,...ks)=>{for(const k of ks)if(o&&o[k]!=null)return o[k];return null};
+const rows=(x,...ks)=>{
+  if(x&&!Array.isArray(x)){const v=pick(x,...ks);if(v!=null)x=v}
+  if(Array.isArray(x))return x.map(v=>v&&typeof v==="object"?v:{name:v});
+  if(x&&typeof x==="object")return Object.entries(x).map(([name,v])=>v&&typeof v==="object"&&!Array.isArray(v)?{name,...v}:{name,value:v});
+  return [];
+};
+const fmt=(v,d=1)=>v==null||v===""?"–":typeof v==="number"?String(+v.toFixed(d)):Array.isArray(v)?v.join(", "):typeof v==="object"?JSON.stringify(v):String(v);
+const cap=s=>String(s??"").replace(/_/g," ").replace(/^./,c=>c.toUpperCase());
+const nameOf=r=>pick(r,"exercise","exercise_name","name","canonical","title")??"";
+const wt=r=>r.weight_kg!=null?fmt(r.weight_kg)+" kg":r.weight_lb!=null?fmt(r.weight_lb)+" lb":r.weight!=null?fmt(r.weight)+" "+(pick(r,"unit","weight_unit")||""):"–";
+const table=(cols,rs,empty="Nothing here yet.",attr=()=>"")=>rs.length?`<table><thead><tr>${cols.map(c=>`<th>${esc(c[0])}</th>`).join("")}</tr></thead><tbody>${rs.map((r,i)=>`<tr ${attr(r,i)}>${cols.map(c=>`<td class="${c[2]||""}">${c[1](r,i)}</td>`).join("")}</tr>`).join("")}</tbody></table>`:`<p class="mute">${esc(empty)}</p>`;
+const autoTable=(rs,empty)=>{const ks=[...new Set(rs.flatMap(Object.keys))].slice(0,8);return table(ks.map(k=>[cap(k),r=>esc(fmt(r[k],3)),"n"]),rs,empty)};
+let toastTimer;
+function toast(m,err){const t=$("#toast");t.textContent=m;t.className=err?"err":"";t.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.hidden=true,err?8000:3500)}
+async function api(url,opt={}){
+  if(opt.json!==undefined)opt={method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(opt.json)};
+  const r=await fetch(url,opt),text=await r.text();let d=null;
+  try{d=text?JSON.parse(text):{}}catch{if(r.ok)throw Error(`${url} did not return JSON`)}
+  if(!r.ok||d?.error){const e=pick(d,"detail","error","message");throw Error(`${url} (${r.status}): ${e?fmt(e):r.statusText}`)}
+  return d;
+}
+const fail=(el,e)=>{$(el).innerHTML=`<p class="bad">${esc(e.message)}</p>`};
+async function busy(btn,fn){btn.disabled=true;try{return await fn()}catch(e){toast(e.message,true)}finally{btn.disabled=false}}
+const submit=(sel,fn)=>$(sel).addEventListener("submit",e=>{e.preventDefault();busy(e.target.querySelector("button"),()=>fn(new FormData(e.target),e.target))});
+
+/* Theme and tabs */
+function theme(t){document.documentElement.dataset.theme=t;$("#theme").textContent=t==="dark"?"Light mode":"Dark mode";try{localStorage.setItem("lt-theme",t)}catch{}}
+let stored;try{stored=localStorage.getItem("lt-theme")}catch{}
+theme(stored||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light"));
+$("#theme").onclick=()=>theme(document.documentElement.dataset.theme==="dark"?"light":"dark");
+const tabs=$$("nav button"),loaded=new Set();
+function show(id){
+  if(!tabs.some(t=>t.getAttribute("aria-controls")===id))id="dash";
+  tabs.forEach(t=>{const on=t.getAttribute("aria-controls")===id;t.setAttribute("aria-selected",on);t.tabIndex=on?0:-1;$("#"+t.getAttribute("aria-controls")).hidden=!on});
+  history.replaceState(null,"","#"+id);
+  if(!loaded.has(id)){loaded.add(id);({dash:loadDash,sessions:loadSessions,ingest(){},learn:loadLearn,tools:loadTools})[id]()}
+  if(id==="sessions"&&S.sid)drawTimeline();
+}
+tabs.forEach((t,i)=>{t.onclick=()=>show(t.getAttribute("aria-controls"));t.onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){const n=tabs[(i+d+tabs.length)%tabs.length];n.focus();n.click()}}});
+
+/* Dashboard */
+const ALIAS={chest:["pecs","pectorals"],shoulders:["delts","deltoids","front delts","side delts"],abs:["core","abdominals"],obliques:["core"],quads:["quadriceps"],lats:["back"],"upper back":["back","rhomboids"],"lower back":["erectors","spinal erectors","back"],traps:["trapezius","upper back"],hamstrings:["hams"],glutes:["gluteals"],adductors:["inner thighs"],forearms:["forearm"]};
+const norm=s=>String(s).toLowerCase().replace(/[_-]/g," ").trim();
+const recPct=r=>{let v=pick(r,"recovery_pct","pct","percent");if(v!=null)return +v;v=pick(r,"recovery","freshness","score","value");return v==null?null:+v<=1?+v*100:+v};
+const tone=p=>p==null?"var(--soft)":p<40?"var(--bad)":p<75?"var(--warn)":"var(--good)";
+let muscles=[];
+const el=(x,y,a,b)=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}"/>`,pa=d=>`<path d="${d}"/>`;
+const FRONT=[["traps",pa("M74 44L80 44 80 55 60 55Z")],["shoulders",el(50,67,11,12)],["chest",pa("M79 62L62 60Q53 74 61 86 72 92 79 86Z")],["biceps",el(43,96,7,16)],["forearms",el(36,133,6,19)],["abs",pa("M68 93H79V145L69 139Z")],["obliques",pa("M66 92L58 89 61 136 67 140Z")],["quads",el(64,190,10,36)],["adductors",pa("M79 156L75 160 76 196 79 184Z")],["calves",el(63,264,7,26)]];
+const BACK=[["traps",pa("M80 42L72 46 60 56 80 84Z")],["shoulders",el(50,67,11,12)],["upper back",pa("M79 87L63 62 59 78 70 97 79 99Z")],["lats",pa("M58 82L69 100 78 102 74 126 62 116Z")],["triceps",el(43,96,7,16)],["forearms",el(36,133,6,19)],["lower back",pa("M79 106L76 128 65 130 65 142 79 143Z")],["glutes",el(67,157,12,13)],["hamstrings",el(64,203,10,29)],["calves",el(63,264,8,26)]];
+function findMuscle(m){for(const k of [m,...(ALIAS[m]||[])]){const r=muscles.find(x=>norm(x.name)===k);if(r)return r}return null}
+function bodyMap(){
+  const sil=pa("M80 40L70 44 46 53Q34 62 34 90L27 150 34 158 47 118 54 92 58 140 50 172 54 230 54 296 70 300 74 240 80 165Z"),flip='transform="translate(160) scale(-1 1)"';
+  const fig=(shapes,dx,label)=>`<g transform="translate(${dx})"><g fill="var(--soft)" opacity=".6">${el(80,22,13,16)}${sil}<g ${flip}>${sil}</g></g>${shapes.map(([m,s])=>{const r=findMuscle(m),p=r&&recPct(r),n=r?r.name:m;return `<g data-muscle="${esc(n)}" tabindex="0" role="button" aria-label="${esc(cap(n))}, ${p==null?"no data":Math.round(p)+" percent recovered"}" fill="${tone(p)}" stroke="var(--panel)"><title>${esc(cap(n))}: ${p==null?"no data":Math.round(p)+"%"}</title>${s}<g ${flip}>${s}</g></g>`}).join("")}<text x="80" y="320" text-anchor="middle">${label}</text></g>`;
+  return `<svg viewBox="0 0 330 330" role="group" aria-label="Muscle recovery map">${fig(FRONT,0,"Front")}${fig(BACK,170,"Back")}</svg>`;
+}
+function chooseMuscle(n){const r=muscles.find(m=>norm(m.name)===norm(n)),s=$("#override").elements.muscle;if(!r){s.add(new Option(cap(n),n));muscles.push({name:n})}s.value=r?r.name:n;const p=r&&recPct(r);$("#override").elements.pct.value=p==null?"":Math.round(p);$("#override").elements.pct.focus()}
+$("#map").onclick=e=>{const m=e.target.closest("[data-muscle]");if(m)chooseMuscle(m.dataset.muscle)};
+$("#map").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){const m=e.target.closest("[data-muscle]");if(m){e.preventDefault();chooseMuscle(m.dataset.muscle)}}};
+$("#override").elements.muscle.onchange=e=>chooseMuscle(e.target.value);
+async function loadRecovery(){
+  const d=await api(API.recovery);muscles=rows(d,"muscles","recovery").map(m=>({...m,name:pick(m,"name","muscle")})).filter(m=>m.name&&m.name!=="body_map_svg");
+  const svg=pick(d,"body_map_svg","svg");$("#map").innerHTML=svg&&svg.includes("data-muscle")?svg:bodyMap();
+  $("#override").elements.muscle.innerHTML=muscles.map(m=>`<option value="${esc(m.name)}">${esc(cap(m.name))}</option>`).join("");
+  if(muscles[0]){const p=recPct(muscles[0]);$("#override").elements.pct.value=p==null?"":Math.round(p)}
+}
+submit("#override",async f=>{await api(API.override,{json:{muscle:f.get("muscle"),recovery_pct:+f.get("pct")}});await loadRecovery();drawKpis();toast("Recovery updated")});
+function radar(items){
+  if(!items.length)return '<p class="mute">No balance data yet.</p>';
+  const mx=Math.max(...items.map(i=>i.value),1),n=items.length,pt=(i,r)=>{const a=-Math.PI/2+i*2*Math.PI/n;return [200+Math.cos(a)*r,165+Math.sin(a)*r]},poly=f=>items.map((x,i)=>pt(i,f(x)).map(v=>v.toFixed(1)).join()).join(" ");
+  return `<svg viewBox="0 0 400 330" role="img" aria-label="${esc(items.map(i=>`${i.name} ${fmt(i.value)}`).join(", "))}">${[.25,.5,.75,1].map(k=>`<polygon points="${poly(()=>115*k)}" fill="none" stroke="var(--soft)"/>`).join("")}${items.map((x,i)=>{const [a,b]=pt(i,115),[c,d]=pt(i,136);return `<line x1="200" y1="165" x2="${a}" y2="${b}" stroke="var(--soft)"/><text x="${c}" y="${d}" text-anchor="${Math.abs(c-200)<5?"middle":c>200?"start":"end"}">${esc(cap(x.name))}<tspan x="${c}" dy="13" fill="var(--mute)">${esc(fmt(x.value))}</tspan></text>`}).join("")}<polygon points="${poly(x=>115*x.value/mx)}" fill="var(--acc)" fill-opacity=".25" stroke="var(--acc)" stroke-width="2"/>${items.map((x,i)=>{const [a,b]=pt(i,115*x.value/mx);return `<circle cx="${a}" cy="${b}" r="4" fill="var(--acc)"><title>${esc(x.name)}: ${esc(fmt(x.value))}</title></circle>`}).join("")}</svg>`;
+}
+let radarReq=0;
+async function loadRadar(){const m=$("#metric").value,id=++radarReq;try{const d=await api(API.balance(m));if(id!==radarReq)return;const src=pick(d,"axes","balance","values",m)??d;$("#radar").innerHTML=radar(rows(src,m).map(r=>({name:pick(r,"axis","name","muscle"),value:Number(pick(r,"value",m,"score"))})).filter(r=>r.name&&Number.isFinite(r.value)).slice(0,6))}catch(e){if(id===radarReq)fail("#radar",e)}}
+$("#metric").onchange=loadRadar;
+let dash={};
+function drawKpis(){
+  const ps=muscles.map(recPct).filter(v=>v!=null),k=rows(dash.kpis).filter(x=>typeof pick(x,"value")!=="object").map(x=>[pick(x,"label","name"),x.value]);
+  const base=[["Average recovery",ps.length?Math.round(ps.reduce((a,b)=>a+b,0)/ps.length)+"%":"–"],["Muscles ready",ps.length?`${ps.filter(p=>p>=75).length}/${ps.length}`:"–"],["Exercises with PRs",rows(dash.prs).length]];
+  $("#kpis").innerHTML=[...base,...k].slice(0,8).map(([l,v])=>`<div><b>${esc(fmt(v))}</b><span>${esc(cap(l))}</span></div>`).join("");
+}
+async function loadDash(){
+  loadRadar();
+  await Promise.all([loadRecovery().catch(e=>fail("#map",e)),api(API.dashboard).then(d=>{dash=d;$("#prs").innerHTML=table([["Exercise",r=>esc(nameOf(r))],["Best set",r=>esc(wt(r)+(r.reps!=null?" × "+r.reps:"")),"n"],["Est. 1RM",r=>esc(fmt(pick(r,"e1rm","e1rm_kg","est_1rm","value"))),"n"],["Date",r=>esc(fmt(r.date)),"n"]],rows(d.prs),"Log a session to set your first record.")}).catch(e=>fail("#prs",e))]);
+  drawKpis();
+}
+submit("#gen",async f=>{const d=await api(API.generate,{json:{...Object.fromEntries(f),minutes:+f.get("minutes")}});$("#workout").innerHTML=table([["Exercise",r=>esc(nameOf(r))],["Sets",r=>esc(fmt(r.sets)),"n"],["Reps",r=>esc(fmt(pick(r,"reps","rep_range"))),"n"],["Load",r=>esc(wt(r)),"n"],["Why",r=>esc(pick(r,"reason","note")||"")]],rows(d.workout??d,"exercises","items"),"No exercises matched. Try different equipment or focus.")});
+
+/* Sessions */
+const S={sid:null,sets:[],dur:1,trace:[],sel:0,dirty:false};
+const sidOf=s=>pick(s,"session_id","sid","id","name");
+async function loadSessions(){
+  try{const list=rows(await api(API.sessions),"sessions","items");$("#slist").innerHTML=list.map(s=>`<button data-sid="${esc(sidOf(s))}" aria-current="${String(sidOf(s))===S.sid}">${esc(pick(s,"title","date")||sidOf(s))}<small>${esc(sidOf(s))}${s.reviewed?" · reviewed":""}</small></button>`).join("")||'<p class="mute" style="padding:12px">No sessions yet. Upload one in Ingest &amp; Convert.</p>'}catch(e){fail("#slist",e)}
+  loadCatalog().catch(()=>{});
+}
+$("#slist").onclick=e=>{const b=e.target.closest("[data-sid]");if(b&&(!S.dirty||confirm("Discard unsaved set edits?")))openSession(b.dataset.sid).catch(x=>toast(x.message,true))};
+async function openSession(sid){
+  const raw=await api(API.session(sid)),d=raw.session&&typeof raw.session==="object"?{...raw,...raw.session}:raw;
+  const sets=rows(d,"sets").filter(s=>s.t_start!=null||nameOf(s)).map(s=>({...s,t_start:+(pick(s,"t_start","start_s")??0),t_end:+(pick(s,"t_end","end_s")??0),skip:!!s.skip,reps_unsure:!!s.reps_unsure}));
+  const trace=(pick(d,"trace","timeline","signal")||[]);
+  const pts=Array.isArray(trace)?trace.map(p=>Array.isArray(p)?p:[p?.t,pick(p,"v","value","y")]).filter(p=>Number.isFinite(p[0])&&Number.isFinite(p[1])):[];
+  Object.assign(S,{sid:String(sid),sets,sel:0,dirty:false,trace:pts,dur:Math.max(+(pick(d,"duration_s","duration")||0)||0,...sets.map(s=>s.t_end*1.02),pts.length?pts[pts.length-1][0]:0,1)});
+  $$("#slist button").forEach(b=>b.setAttribute("aria-current",b.dataset.sid===S.sid));
+  $("#sempty").hidden=true;$("#sview").hidden=false;$("#stitle").textContent=pick(d,"title","date")||sid;$("#report").href=`/reports/${enc(sid)}.html`;
+  drawSets();select(0);
+}
+function badges(s){const b=pick(s,"form_badges","badges","form");return (Array.isArray(b)?b:b?[b]:[]).map(x=>`<span class="badge">${esc(typeof x==="object"?pick(x,"label","name"):x)}</span>`).join("")||"–"}
+function drawSets(){
+  const num=(k,s,i)=>`<input type="number" min="0" step="0.1" style="width:90px" data-k="${k}" data-i="${i}" value="${+s[k].toFixed(2)}" aria-label="${k} for set ${i+1}">`,chk=(k,s,i)=>`<input type="checkbox" data-k="${k}" data-i="${i}" ${s[k]?"checked":""} aria-label="${k} for set ${i+1}">`;
+  $("#sets").innerHTML=table([["#",(s,i)=>i+1,"n"],["Exercise",s=>esc(nameOf(s))],["Load",s=>esc(wt(s)),"n"],["Reps",s=>esc(fmt(s.reps)),"n"],["Failure",s=>esc(fmt(s.failure_score,2)),"n"],["RIR",s=>esc(fmt(pick(s,"rir","rir_est"))),"n"],["Eff. reps",s=>esc(fmt(s.effective_reps)),"n"],["Form",badges],["t_start",(s,i)=>num("t_start",s,i)],["t_end",(s,i)=>num("t_end",s,i)],["Skip",(s,i)=>chk("skip",s,i)],["Reps unsure",(s,i)=>chk("reps_unsure",s,i)]],S.sets,"No sets were found in this session.",(s,i)=>`data-row="${i}"`);
+}
+function select(i){S.sel=i;$$("#sets [data-row]").forEach(r=>r.classList.toggle("sel",+r.dataset.row===i));$("#calib").elements.set.value=S.sets.length?i+1:"";$("#calib").elements.exercise.value=S.sets[i]?nameOf(S.sets[i]):"";drawTimeline()}
+function drawTimeline(){
+  const box=$("#timeline"),w=Math.max(box.clientWidth||900,280),x=t=>t/S.dur*w;let line="";
+  if(S.trace.length>1){let lo=Infinity,hi=-Infinity;for(const p of S.trace){lo=Math.min(lo,p[1]);hi=Math.max(hi,p[1])}const step=Math.ceil(S.trace.length/(w*2));line=`<polyline fill="none" stroke="var(--mute)" points="${S.trace.filter((_,i)=>i%step===0).map(p=>`${x(p[0]).toFixed(1)},${(100-(p[1]-lo)/(hi-lo||1)*80).toFixed(1)}`).join(" ")}"/>`}
+  const clock=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,"0")}`;
+  box.innerHTML=`<svg width="${w}" height="132" viewBox="0 0 ${w} 132" role="img" aria-label="Session timeline with ${S.sets.length} sets">${line}${S.sets.map((s,i)=>`<rect data-set="${i}" x="${x(s.t_start)}" y="14" width="${Math.max(x(s.t_end-s.t_start),2)}" height="92" fill="${s.skip?"var(--mute)":i===S.sel?"var(--acc)":"var(--info)"}" fill-opacity="${s.skip?.15:.35}" stroke="${i===S.sel?"var(--acc)":"none"}" style="cursor:pointer"><title>${esc(`${i+1}. ${nameOf(s)}`)}</title></rect><text x="${x(s.t_start)+3}" y="26" pointer-events="none">${i+1}</text>`).join("")}${S.sets[S.sel]?["t_start","t_end"].map(k=>`<rect data-edge="${k}" x="${x(S.sets[S.sel][k])-5}" y="10" width="10" height="100" fill="var(--acc)" style="cursor:ew-resize"/>`).join(""):""}${[0,.25,.5,.75,1].map(k=>`<text x="${k*w}" y="126" text-anchor="${k===0?"start":k===1?"end":"middle"}">${clock(S.dur*k)}</text>`).join("")}</svg>`;
+}
+let edge=null;
+$("#timeline").onpointerdown=e=>{const t=e.target;if(t.dataset.edge){edge=t.dataset.edge;e.preventDefault()}else if(t.dataset.set)select(+t.dataset.set)};
+addEventListener("pointermove",e=>{if(!edge)return;const s=S.sets[S.sel],b=$("#timeline svg").getBoundingClientRect(),t=Math.min(S.dur,Math.max(0,(e.clientX-b.left)/b.width*S.dur));s[edge]=edge==="t_start"?Math.min(t,s.t_end-.1):Math.max(t,s.t_start+.1);s[edge]=Math.max(0,+s[edge].toFixed(2));S.dirty=true;$(`#sets [data-i="${S.sel}"][data-k="${edge}"]`).value=s[edge];drawTimeline()});
+for(const n of ["pointerup","pointercancel"])addEventListener(n,()=>edge=null);
+$("#sets").onclick=e=>{const r=e.target.closest("[data-row]");if(r&&+r.dataset.row!==S.sel)select(+r.dataset.row)};
+$("#sets").onchange=e=>{const {k,i}=e.target.dataset;if(!k)return;S.sets[i][k]=e.target.type==="checkbox"?e.target.checked:e.target.value===""?NaN:+e.target.value;S.dirty=true;drawTimeline()};
+addEventListener("resize",()=>{if(S.sid&&!$("#sessions").hidden)drawTimeline()});
+addEventListener("beforeunload",e=>{if(S.dirty)e.preventDefault()});
+$("#save").onclick=e=>busy(e.target,async()=>{
+  const bad=S.sets.findIndex(s=>!s.skip&&!(s.t_start>=0&&s.t_end>s.t_start));if(bad>=0){select(bad);throw Error(`Set ${bad+1} must end after it starts`)}
+  await api(API.review(S.sid),{json:{reviewed:true,sets:S.sets.map((s,i)=>({...s,set_index:s.set_index??i}))}});S.dirty=false;toast("Session saved as reviewed");await loadSessions();
+});
+submit("#calib",async f=>{if(!S.sets.length)throw Error("Select a set first");if(S.dirty)throw Error("Save your set edits before mapping");const s=S.sets[S.sel],exercise=f.get("exercise").trim();await api(API.calibrate(S.sid),{json:{set_index:s.set_index??S.sel,exercise}});loaded.delete("learn");const i=S.sel;await openSession(S.sid);select(Math.min(i,Math.max(S.sets.length-1,0)));toast(`Mapped to ${exercise}`)});
+
+/* Ingest and conversion */
+submit("#upload",async(f,form)=>{const d=await api(API.ingest,{method:"POST",body:f}),sid=sidOf(d.session&&typeof d.session==="object"?d.session:d)??d.session;form.reset();$("#upres").innerHTML=`<p class="good">Session ingested${sid?`: ${esc(sid)}`:""}.</p>${sid?'<button id="opennew">Review sets</button>':""}`;loaded.delete("dash");loaded.delete("sessions");loaded.delete("learn");if(sid)$("#opennew").onclick=()=>{if(S.dirty&&!confirm("Discard unsaved set edits?"))return;show("sessions");openSession(sid).catch(e=>toast(e.message,true))}});
+let conv=null;
+submit("#convert",async f=>{const d=await api(API.convert,{method:"POST",body:f});conv={d,rows:rows(d,"rows","sets","preview"),stem:f.get("file").name.replace(/\.[^.]+$/,"")};$("#cres").hidden=false;$("#preview").innerHTML=autoTable(conv.rows,"No sets were found in that file.");$$("#cres button").forEach(b=>b.disabled=!conv.rows.length)});
+const csv=a=>a.map(r=>r.map(v=>{v=String(v??"");return /[",\r\n]/.test(v)?`"${v.replace(/"/g,'""')}"`:v}).join(",")).join("\r\n")+"\r\n";
+const kg=r=>{if(r.weight_kg!=null)return r.weight_kg;const lb=r.weight_lb??(/^lb/i.test(pick(r,"unit","weight_unit")||"")?r.weight:null);return lb!=null?+(lb*.45359237).toFixed(3):r.weight??""};
+function exported(kind){
+  const {d,rows:rs}=conv,g=(r,...k)=>pick(r,...k)??"",date=r=>g(r,"date","start_time","timestamp"),title=r=>g(r,"workout_name","workout","title")||"Workout",ex=r=>g(r,"exercise","exercise_name","exercise_title","name"),counts={},idx=r=>{const k=date(r)+"|"+ex(r);return counts[k]=(counts[k]||0)+1};
+  if(kind==="strong")return d.strong_csv??csv([["Date","Workout Name","Duration","Exercise Name","Set Order","Weight","Weight Unit","Reps","Distance","Seconds","Notes","Workout Notes","RPE"],...rs.map(r=>[date(r),title(r),g(r,"duration"),ex(r),idx(r),kg(r),"kg",g(r,"reps"),g(r,"distance"),g(r,"seconds","duration_seconds"),g(r,"notes"),g(r,"workout_notes"),g(r,"rpe")])]);
+  if(kind==="hevy")return d.hevy_csv??csv([["title","start_time","end_time","description","exercise_title","superset_id","exercise_notes","set_index","set_type","weight_kg","reps","distance_km","duration_seconds","rpe"],...rs.map(r=>[title(r),date(r),g(r,"end_time"),g(r,"workout_notes"),ex(r),g(r,"superset_id"),g(r,"notes"),idx(r)-1,g(r,"set_type")||"normal",kg(r),g(r,"reps"),g(r,"distance_km"),g(r,"seconds","duration_seconds"),g(r,"rpe")])]);
+  if(kind==="json")return JSON.stringify(rs,null,2);
+  const c=v=>String(v).replace(/\|/g,"\\|").replace(/\r?\n/g," ");
+  return d.markdown??["| Date | Exercise | Weight (kg) | Reps | RPE |","|---|---|---:|---:|---:|",...rs.map(r=>`| ${[date(r),ex(r),kg(r),g(r,"reps"),g(r,"rpe")].map(c).join(" | ")} |`)].join("\n")+"\n";
+}
+$$("[data-dl]").forEach(b=>b.onclick=()=>{const k=b.dataset.dl,[ext,type]={strong:["strong.csv","text/csv"],hevy:["hevy.csv","text/csv"],json:["json","application/json"],md:["md","text/markdown"]}[k],a=document.createElement("a"),u=URL.createObjectURL(new Blob([exported(k)],{type}));a.href=u;a.download=`${conv.stem}.${ext}`;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)});
+$("#hist").onclick=e=>busy(e.target,async()=>{await api(API.history,{json:{rows:conv.rows}});loaded.delete("dash");toast("Saved to history")});
+
+/* Learning */
+function trendSvg(ts){
+  if(!ts.length)return '<p class="mute">Review sessions to build a readiness trend.</p>';
+  const val=v=>v==null?null:+v<=1?+v*100:+v,x=i=>ts.length===1?450:50+i*820/(ts.length-1),y=v=>190-v*1.6;
+  const a=ts.map((t,i)=>({i,l:pick(t,"date","session_id","session","name")??i+1,f:val(pick(t,"first_look","first_look_score")),c:val(pick(t,"current","current_score","readiness"))}));
+  const ln=(k,c,dash)=>`<polyline fill="none" stroke="${c}" stroke-width="2" ${dash} points="${a.filter(p=>p[k]!=null).map(p=>`${x(p.i)},${y(p[k])}`).join(" ")}"/>`,step=Math.ceil(a.length/7);
+  return `<svg viewBox="0 0 900 225" role="img" aria-label="First-look and current readiness by session">${[0,50,100].map(v=>`<line x1="40" x2="880" y1="${y(v)}" y2="${y(v)}" stroke="var(--soft)"/><text x="4" y="${y(v)+4}">${v}</text>`).join("")}${ln("f","var(--info)",'stroke-dasharray="4 4"')}${ln("c","var(--acc)","")}${a.map(p=>`${p.f!=null?`<rect x="${x(p.i)-5}" y="${y(p.f)-5}" width="10" height="10" fill="var(--info)"><title>${esc(p.l)}: first look ${fmt(p.f)}%</title></rect>`:""}${p.c!=null?`<circle cx="${x(p.i)}" cy="${y(p.c)}" r="5" fill="var(--acc)"><title>${esc(p.l)}: current ${fmt(p.c)}%</title></circle>`:""}${p.i%step===0?`<text x="${x(p.i)}" y="216" text-anchor="middle">${esc(String(p.l).slice(0,10))}</text>`:""}`).join("")}</svg>`;
+}
+async function loadLearn(){
+  try{const d=await api(API.learning);$("#trend").innerHTML=trendSvg(rows(pick(d,"trend","readiness_trend","readiness")));$("#learned").innerHTML=autoTable(rows(pick(d,"exercises","learned_exercises","learned")),"No learned exercises yet.");
+  $("#custom").innerHTML=table([["Exercise",r=>esc(nameOf(r))],["Examples",r=>esc(fmt(pick(r,"n","examples","count"))),"n"],["",r=>`<button data-del="${esc(nameOf(r))}" aria-label="Delete ${esc(nameOf(r))}">Delete</button>`]],rows(pick(d,"custom","custom_exercises")),"Map a set in the session editor to add a custom exercise.");
+  $("#recofit").innerHTML=autoTable(rows(pick(d,"recofit","benchmark")),"No benchmark results available.");$("#score").innerHTML=autoTable(rows(d.scoreboard),"No scores recorded yet.")}catch(e){fail("#trend",e)}
+}
+$("#custom").onclick=e=>{const b=e.target.closest("[data-del]");if(b&&confirm(`Delete the calibration for ${b.dataset.del}?`))busy(b,async()=>{await api(API.custom(b.dataset.del),{method:"DELETE"});await loadLearn();toast("Custom exercise deleted")})};
+
+/* Catalog, plates, sync */
+let catalog=null,mcpText="";
+const mus=r=>[pick(r,"primary","primary_muscle","muscle","muscles","primary_muscles")??[]].flat().map(String),equip=r=>[r.equipment??[]].flat().map(String);
+async function loadCatalog(){if(!catalog){catalog=rows(await api(API.catalog),"exercises","catalog","items");$("#names").innerHTML=catalog.map(r=>`<option value="${esc(nameOf(r))}">`).join("")}return catalog}
+function drawCatalog(){if(!catalog)return;const q=norm($("#q").value).split(/\s+/),m=$("#fm").value,e=$("#fe").value,rs=catalog.filter(r=>{const h=norm([nameOf(r),...mus(r),...equip(r),...[r.aliases??[]].flat()].join(" "));return q.every(w=>h.includes(w))&&(!m||mus(r).includes(m))&&(!e||equip(r).includes(e))});$("#count").textContent=`${rs.length} of ${catalog.length} exercises`;$("#catalog").innerHTML=table([["Exercise",r=>esc(nameOf(r))],["Muscle",r=>esc(mus(r).map(cap).join(", "))],["Secondary",r=>esc([pick(r,"secondary","secondary_muscles")??[]].flat().map(cap).join(", "))],["Equipment",r=>esc(equip(r).map(cap).join(", "))]],rs,"No exercises match these filters.")}
+for(const id of ["#q","#fm","#fe"])$(id).oninput=drawCatalog;
+const PLATES={kg:[[25,"#c8371b",100],[20,"#24598f",100],[15,"#d5a021",88],[10,"#2f7d4f",74],[5,"#ddd",56],[2.5,"#444",44],[1.25,"#999",34]],lb:[[45,"#24598f",100],[35,"#d5a021",88],[25,"#2f7d4f",74],[10,"#ddd",56],[5,"#444",44],[2.5,"#999",34]]};
+function drawPlates(){
+  const u=$("#unit").value,t=+$("#target").value,b=+$("#bar").value;if(!(t>=b)){$("#plates").innerHTML='<p class="bad">The target must be at least the bar weight.</p>';return}
+  let left=(t-b)/2;const ps=[];for(const p of PLATES[u])while(left>=p[0]-1e-6&&ps.length<24){ps.push(p);left-=p[0]}
+  const loaded=b+2*ps.reduce((s,p)=>s+p[0],0),w=Math.min(18,150/Math.max(ps.length,1)),half=ps.map((p,i)=>`<rect x="${278+i*w}" y="${60-p[2]/2}" width="${w-1}" height="${p[2]}" fill="${p[1]}" stroke="var(--line)"/>`).join("");
+  $("#plates").innerHTML=`<svg viewBox="0 0 460 120" role="img" aria-label="Barbell loaded to ${fmt(loaded,2)} ${u}"><rect x="10" y="57" width="440" height="6" fill="var(--mute)"/><rect x="180" y="55" width="100" height="10" fill="var(--mute)"/>${half}<g transform="translate(460) scale(-1 1)">${half}</g></svg><p>Each side: <b class="n">${ps.map(p=>p[0]).join(" + ")||"empty"}</b></p><p class="${Math.abs(loaded-t)>.001?"warn":"mute"}">Loaded weight: ${fmt(loaded,2)} ${u}${Math.abs(loaded-t)>.001?`, ${fmt(t-loaded,2)} ${u} under target`:""}</p>`;
+}
+$("#target").oninput=$("#bar").oninput=drawPlates;$("#unit").onchange=()=>{const lb=$("#unit").value==="lb";$("#bar").value=lb?45:20;$("#target").value=lb?225:100;drawPlates()};
+async function loadTools(){
+  $("#bundle").href=API.bundle;drawPlates();
+  loadCatalog().then(()=>{const opts=(f,l)=>`<option value="">${l}</option>`+[...new Set(catalog.flatMap(f))].sort().map(v=>`<option value="${esc(v)}">${esc(cap(v))}</option>`).join("");$("#fm").innerHTML=opts(mus,"All muscles");$("#fe").innerHTML=opts(equip,"All equipment");drawCatalog()}).catch(e=>fail("#catalog",e));
+  try{const d=await api(API.mcp);mcpText=JSON.stringify(d.config??d,null,2);$("#mcp").textContent=mcpText}catch(e){$("#mcp").textContent=e.message;$("#copy").disabled=true}
+}
+$("#copy").onclick=async()=>{try{await navigator.clipboard.writeText(mcpText);toast("Config copied")}catch{getSelection().selectAllChildren($("#mcp"));toast("Config selected. Press Ctrl+C or ⌘C to copy.")}};
+show(location.hash.slice(1)||"dash");
+</script>
+</body>
+</html>

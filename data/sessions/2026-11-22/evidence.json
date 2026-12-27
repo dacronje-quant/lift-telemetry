@@ -2,7 +2,7 @@
 "session": "2026-11-22",
 "placement": "wrist",
 "sets_hash": "7c98a6465998",
-"code_hash": "177ef27b0b68",
+"code_hash": "004380916d32",
 "features": [
 "g_x",
 "g_y",
@@ -3186,7 +3186,7 @@
 "n_clean": 6,
 "rep_s": 1.89,
 "rom_m": 0.8197632425047623,
-"rotation_deg": 63.92111890906835,
+"rotation_deg": 63.92111890906822,
 "mean_velocity": 0.8817959827271252,
 "velocity_loss_pct": 4.538257798498281
 },

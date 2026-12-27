@@ -5,10 +5,10 @@
 "found": 20,
 "false_sets": 4,
 "unmatched_found": 4,
-"named": 9,
+"named": 10,
 "n_reps_checked": 14,
-"reps_exact": 6,
-"reps_within1": 10,
+"reps_exact": 8,
+"reps_within1": 13,
 "fully_right": 5,
 "rows": [
 {
@@ -17,12 +17,11 @@
 "logged": 5,
 "found": true,
 "reps_checked": true,
-"guess": "Bulgarian Split Squat (Dumbbell)",
+"guess": "Squat (Barbell)",
 "known": true,
-"named": false,
+"named": true,
 "sensed": [
-9,
-1
+9
 ],
 "rep_err": 4,
 "t_start": 227.91,
@@ -130,15 +129,15 @@
 "logged": 4,
 "found": true,
 "reps_checked": true,
-"guess": "Bulgarian Split Squat (Dumbbell)",
+"guess": "Pulldown (Wide Parellel Grip)",
 "known": true,
 "named": false,
 "sensed": [
-8
+4
 ],
-"rep_err": 4,
-"t_start": 1853.09,
-"t_end": 1885.21
+"rep_err": 0,
+"t_start": 1865.61,
+"t_end": 1882.19
 },
 {
 "set": 9,
@@ -146,14 +145,14 @@
 "logged": 5,
 "found": true,
 "reps_checked": true,
-"guess": "Bulgarian Split Squat (Dumbbell)",
+"guess": "Pulldown (Wide Parellel Grip)",
 "known": true,
 "named": false,
 "sensed": [
-10
+6
 ],
-"rep_err": 5,
-"t_start": 2030.11,
+"rep_err": 1,
+"t_start": 2043.11,
 "t_end": 2064.13
 },
 {
@@ -194,7 +193,7 @@
 "logged": 10,
 "found": true,
 "reps_checked": true,
-"guess": "Bulgarian Split Squat (Dumbbell)",
+"guess": "Lat Pulldown (Cable)",
 "known": true,
 "named": false,
 "sensed": [
@@ -210,14 +209,13 @@
 "logged": 8,
 "found": true,
 "reps_checked": true,
-"guess": "Bulgarian Split Squat (Dumbbell)",
+"guess": "Squat (Barbell)",
 "known": true,
 "named": false,
 "sensed": [
-7,
-1
+8
 ],
-"rep_err": 7,
+"rep_err": 0,
 "t_start": 2863.81,
 "t_end": 2887.49
 },

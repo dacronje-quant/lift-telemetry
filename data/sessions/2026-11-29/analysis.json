@@ -17,6 +17,9 @@
 "work_density_pct": 13.0,
 "volume_kg": 9727.0,
 "median_rest_s": 105.0,
+"avg_failure_score": 27.0,
+"total_effective_reps": 21,
+"avg_form_score": 72.0,
 "n_match": 12,
 "n_ambiguous": 8,
 "n_fewer": 3,
@@ -84,6 +87,61 @@
 "mean_velocity": 0.334,
 "best_velocity": 0.544,
 "velocity_loss_pct": 28.0,
+"failure": {
+"score": 39,
+"estimated_rir": 3.7,
+"estimated_rpe": 6.3,
+"zone": "speed",
+"effective_reps": 1,
+"confidence": "high",
+"vl_pct": 28.0,
+"components": {
+"vl_pct": 28.0,
+"vl_ref_pct": 55.0,
+"vl_score": 51.0,
+"grind_ratio": 1.3,
+"grind_score": 25.2,
+"rom_drop_pct": -12.1,
+"rom_fatigue_score": 0.0,
+"hr_score": null,
+"weights": {
+"vl": 0.65,
+"grind": 0.25,
+"rom": 0.1
+},
+"n_reps": 8,
+"n_used": 7
+},
+"explanation": "Failure score 39/100: fast and fresh, far from failure, about 3.7 reps in reserve (rep speed fell 28% from the fastest rep to the last two; the last lifts took 1.3x as long as the quickest one)."
+},
+"form": {
+"form_score": 71,
+"rom_cv": 0.153,
+"rom_drift_pct": 12.1,
+"tempo_cv": 0.193,
+"rot_drift_deg": 1.3,
+"slips": [
+{
+"rep": 3,
+"type": "rom_shortening",
+"severity": "minor",
+"detail": "range of motion 20% shorter than the first reps"
+},
+{
+"rep": 5,
+"type": "rom_shortening",
+"severity": "minor",
+"detail": "range of motion 17% shorter than the first reps"
+},
+{
+"rep": 5,
+"type": "sticking_point_grind",
+"severity": "minor",
+"detail": "lifting phase 1.6 s vs 1.0 s at the start"
+}
+]
+},
+"hr": null,
 "tut_s": 16.8,
 "con_s": 8.3,
 "ecc_s": 5.4,
@@ -151,6 +209,55 @@
 "mean_velocity": 0.276,
 "best_velocity": 0.364,
 "velocity_loss_pct": 27.2,
+"failure": {
+"score": 43,
+"estimated_rir": 3.4,
+"estimated_rpe": 6.6,
+"zone": "hypertrophy",
+"effective_reps": 2,
+"confidence": "high",
+"vl_pct": 27.2,
+"components": {
+"vl_pct": 27.2,
+"vl_ref_pct": 55.0,
+"vl_score": 49.4,
+"grind_ratio": 1.44,
+"grind_score": 42.3,
+"rom_drop_pct": -19.3,
+"rom_fatigue_score": 0.0,
+"hr_score": null,
+"weights": {
+"vl": 0.65,
+"grind": 0.25,
+"rom": 0.1
+},
+"n_reps": 6,
+"n_used": 5
+},
+"explanation": "Failure score 43/100: solid working effort with reps left, about 3.4 reps in reserve (rep speed fell 27% from the fastest rep to the last two; the last lifts took 1.4x as long as the quickest one)."
+},
+"form": {
+"form_score": 72,
+"rom_cv": 0.12,
+"rom_drift_pct": 4.4,
+"tempo_cv": 0.149,
+"rot_drift_deg": -1.6,
+"slips": [
+{
+"rep": 1,
+"type": "rom_shortening",
+"severity": "moderate",
+"detail": "range of motion 25% shorter than the first reps"
+},
+{
+"rep": 1,
+"type": "rushed_eccentric",
+"severity": "severe",
+"detail": "lowering phase 0.0 s vs 0.7 s at the start"
+}
+]
+},
+"hr": null,
 "tut_s": 14.7,
 "con_s": 6.5,
 "ecc_s": 3.8,
@@ -218,6 +325,60 @@
 "mean_velocity": 0.226,
 "best_velocity": 0.252,
 "velocity_loss_pct": 1.2,
+"failure": {
+"score": 2,
+"estimated_rir": 5.9,
+"estimated_rpe": 5.0,
+"zone": "warmup",
+"effective_reps": 0,
+"confidence": "medium",
+"vl_pct": 1.2,
+"components": {
+"vl_pct": 1.2,
+"vl_ref_pct": 55.0,
+"vl_score": 2.2,
+"grind_ratio": 1.09,
+"grind_score": 0.0,
+"rom_drop_pct": null,
+"rom_fatigue_score": null,
+"hr_score": null,
+"weights": {
+"vl": 0.722,
+"grind": 0.278
+},
+"n_reps": 4,
+"n_used": 3
+},
+"explanation": "Failure score 2/100: very easy, warm-up territory, about 5.9 reps in reserve (rep speed fell 1% from the fastest rep to the last two)."
+},
+"form": {
+"form_score": 75,
+"rom_cv": 0.149,
+"rom_drift_pct": -9.0,
+"tempo_cv": 0.104,
+"rot_drift_deg": 0.1,
+"slips": [
+{
+"rep": 1,
+"type": "sticking_point_grind",
+"severity": "minor",
+"detail": "lifting phase 3.0 s vs 1.8 s at the start"
+},
+{
+"rep": 1,
+"type": "rushed_eccentric",
+"severity": "minor",
+"detail": "lowering phase 0.4 s vs 0.9 s at the start"
+},
+{
+"rep": 3,
+"type": "rom_shortening",
+"severity": "minor",
+"detail": "range of motion 18% shorter than the first reps"
+}
+]
+},
+"hr": null,
 "tut_s": 13.0,
 "con_s": 6.7,
 "ecc_s": 4.4,
@@ -285,6 +446,55 @@
 "mean_velocity": 0.216,
 "best_velocity": 0.247,
 "velocity_loss_pct": 2.9,
+"failure": {
+"score": 6,
+"estimated_rir": 5.6,
+"estimated_rpe": 5.0,
+"zone": "warmup",
+"effective_reps": 0,
+"confidence": "high",
+"vl_pct": 2.9,
+"components": {
+"vl_pct": 2.9,
+"vl_ref_pct": 55.0,
+"vl_score": 5.3,
+"grind_ratio": 1.01,
+"grind_score": 0.0,
+"rom_drop_pct": 10.6,
+"rom_fatigue_score": 22.3,
+"hr_score": null,
+"weights": {
+"vl": 0.65,
+"grind": 0.25,
+"rom": 0.1
+},
+"n_reps": 7,
+"n_used": 6
+},
+"explanation": "Failure score 6/100: very easy, warm-up territory, about 5.6 reps in reserve (rep speed fell 3% from the fastest rep to the last two; range of motion shrank 11%)."
+},
+"form": {
+"form_score": 77,
+"rom_cv": 0.119,
+"rom_drift_pct": -10.6,
+"tempo_cv": 0.141,
+"rot_drift_deg": 2.5,
+"slips": [
+{
+"rep": 1,
+"type": "sticking_point_grind",
+"severity": "minor",
+"detail": "lifting phase 3.2 s vs 1.9 s at the start"
+},
+{
+"rep": 1,
+"type": "rushed_eccentric",
+"severity": "minor",
+"detail": "lowering phase 0.5 s vs 0.9 s at the start"
+}
+]
+},
+"hr": null,
 "tut_s": 22.7,
 "con_s": 11.7,
 "ecc_s": 8.1,
@@ -352,6 +562,55 @@
 "mean_velocity": 0.216,
 "best_velocity": 0.243,
 "velocity_loss_pct": 6.2,
+"failure": {
+"score": 12,
+"estimated_rir": 5.3,
+"estimated_rpe": 5.0,
+"zone": "warmup",
+"effective_reps": 0,
+"confidence": "high",
+"vl_pct": 6.2,
+"components": {
+"vl_pct": 6.2,
+"vl_ref_pct": 55.0,
+"vl_score": 11.3,
+"grind_ratio": 1.03,
+"grind_score": 0.0,
+"rom_drop_pct": 17.3,
+"rom_fatigue_score": 49.1,
+"hr_score": null,
+"weights": {
+"vl": 0.65,
+"grind": 0.25,
+"rom": 0.1
+},
+"n_reps": 6,
+"n_used": 5
+},
+"explanation": "Failure score 12/100: very easy, warm-up territory, about 5.3 reps in reserve (rep speed fell 6% from the fastest rep to the last two; range of motion shrank 17%)."
+},
+"form": {
+"form_score": 76,
+"rom_cv": 0.152,
+"rom_drift_pct": -3.1,
+"tempo_cv": 0.125,
+"rot_drift_deg": 2.3,
+"slips": [
+{
+"rep": 1,
+"type": "sticking_point_grind",
+"severity": "minor",
+"detail": "lifting phase 3.1 s vs 1.7 s at the start"
+},
+{
+"rep": 1,
+"type": "rushed_eccentric",
+"severity": "moderate",
+"detail": "lowering phase 0.4 s vs 1.0 s at the start"
+}
+]
+},
+"hr": null,
 "tut_s": 20.1,
 "con_s": 9.8,
 "ecc_s": 8.7,
@@ -419,6 +678,73 @@
 "mean_velocity": 0.256,
 "best_velocity": 0.513,
 "velocity_loss_pct": 28.8,
+"failure": {
+"score": 56,
+"estimated_rir": 2.5,
+"estimated_rpe": 7.5,
+"zone": "hypertrophy",
+"effective_reps": 2,
+"confidence": "high",
+"vl_pct": 28.8,
+"components": {
+"vl_pct": 28.8,
+"vl_ref_pct": 55.0,
+"vl_score": 52.4,
+"grind_ratio": 1.57,
+"grind_score": 58.8,
+"rom_drop_pct": 23.9,
+"rom_fatigue_score": 75.6,
+"hr_score": null,
+"weights": {
+"vl": 0.65,
+"grind": 0.25,
+"rom": 0.1
+},
+"n_reps": 7,
+"n_used": 7
+},
+"explanation": "Failure score 56/100: solid working effort with reps left, about 2.5 reps in reserve (rep speed fell 29% from the fastest rep to the last two; the last lifts took 1.6x as long as the quickest one; range of motion shrank 24%)."
+},
+"form": {
+"form_score": 22,
+"rom_cv": 0.258,
+"rom_drift_pct": -23.9,
+"tempo_cv": 0.142,
+"rot_drift_deg": 54.5,
+"slips": [
+{
+"rep": 1,
+"type": "sticking_point_grind",
+"severity": "moderate",
+"detail": "lifting phase 3.5 s vs 1.6 s at the start"
+},
+{
+"rep": 1,
+"type": "rushed_eccentric",
+"severity": "moderate",
+"detail": "lowering phase 0.5 s vs 1.1 s at the start"
+},
+{
+"rep": 6,
+"type": "rom_shortening",
+"severity": "moderate",
+"detail": "range of motion 28% shorter than the first reps"
+},
+{
+"rep": 7,
+"type": "rom_shortening",
+"severity": "minor",
+"detail": "range of motion 20% shorter than the first reps"
+},
+{
+"rep": 7,
+"type": "rotation_instability",
+"severity": "severe",
+"detail": "wrist rotation 117 deg vs 11 deg at the start"
+}
+]
+},
+"hr": null,
 "tut_s": 23.1,
 "con_s": 11.6,
 "ecc_s": 9.9,
@@ -486,6 +812,55 @@
 "mean_velocity": 0.303,
 "best_velocity": 0.365,
 "velocity_loss_pct": 34.6,
+"failure": {
+"score": 63,
+"estimated_rir": 2.0,
+"estimated_rpe": 8.0,
+"zone": "hypertrophy",
+"effective_reps": 3,
+"confidence": "high",
+"vl_pct": 34.6,
+"components": {
+"vl_pct": 34.6,
+"vl_ref_pct": 55.0,
+"vl_score": 63.0,
+"grind_ratio": 1.8,
+"grind_score": 87.8,
+"rom_drop_pct": -11.6,
+"rom_fatigue_score": 0.0,
+"hr_score": null,
+"weights": {
+"vl": 0.65,
+"grind": 0.25,
+"rom": 0.1
+},
+"n_reps": 8,
+"n_used": 7
+},
+"explanation": "Failure score 63/100: solid working effort with reps left, about 2 reps in reserve (rep speed fell 35% from the fastest rep to the last two; the last lifts took 1.8x as long as the quickest one)."
+},
+"form": {
+"form_score": 76,
+"rom_cv": 0.101,
+"rom_drift_pct": 11.6,
+"tempo_cv": 0.18,
+"rot_drift_deg": 0.0,
+"slips": [
+{
+"rep": 7,
+"type": "sticking_point_grind",
+"severity": "moderate",
+"detail": "lifting phase 2.4 s vs 1.0 s at the start"
+},
+{
+"rep": 7,
+"type": "rushed_eccentric",
+"severity": "moderate",
+"detail": "lowering phase 0.4 s vs 0.9 s at the start"
+}
+]
+},
+"hr": null,
 "tut_s": 19.0,
 "con_s": 9.3,
 "ecc_s": 8.5,
@@ -553,6 +928,61 @@
 "mean_velocity": 0.671,
 "best_velocity": 0.787,
 "velocity_loss_pct": 6.4,
+"failure": {
+"score": 2,
+"estimated_rir": 5.9,
+"estimated_rpe": 5.0,
+"zone": "warmup",
+"effective_reps": 0,
+"confidence": "high",
+"vl_pct": 1.1,
+"components": {
+"vl_pct": 1.1,
+"vl_ref_pct": 42.0,
+"vl_score": 2.6,
+"grind_ratio": 1.0,
+"grind_score": 0.0,
+"rom_drop_pct": 3.9,
+"rom_fatigue_score": 0.0,
+"hr_score": null,
+"weights": {
+"vl": 0.65,
+"grind": 0.25,
+"rom": 0.1
+},
+"n_reps": 6,
+"n_used": 5
+},
+"explanation": "Failure score 2/100: very easy, warm-up territory, about 5.9 reps in reserve (rep speed fell 1% from the fastest rep to the last two)."
+},
+"form": {
+"form_score": 37,
+"rom_cv": 0.174,
+"rom_drift_pct": -20.4,
+"tempo_cv": 0.123,
+"rot_drift_deg": 60.0,
+"slips": [
+{
+"rep": 1,
+"type": "rushed_eccentric",
+"severity": "severe",
+"detail": "lowering phase 0.0 s vs 0.9 s at the start"
+},
+{
+"rep": 6,
+"type": "rom_shortening",
+"severity": "severe",
+"detail": "range of motion 42% shorter than the first reps"
+},
+{
+"rep": 6,
+"type": "rotation_instability",
+"severity": "severe",
+"detail": "wrist rotation 131 deg vs 7 deg at the start"
+}
+]
+},
+"hr": null,
 "tut_s": 18.1,
 "con_s": 5.9,
 "ecc_s": 6.9,
@@ -620,6 +1050,49 @@
 "mean_velocity": 0.591,
 "best_velocity": 0.616,
 "velocity_loss_pct": 6.7,
+"failure": {
+"score": 13,
+"estimated_rir": 5.2,
+"estimated_rpe": 5.0,
+"zone": "warmup",
+"effective_reps": 0,
+"confidence": "high",
+"vl_pct": 6.7,
+"components": {
+"vl_pct": 6.7,
+"vl_ref_pct": 42.0,
+"vl_score": 15.9,
+"grind_ratio": 1.04,
+"grind_score": 0.0,
+"rom_drop_pct": 10.8,
+"rom_fatigue_score": 23.2,
+"hr_score": null,
+"weights": {
+"vl": 0.65,
+"grind": 0.25,
+"rom": 0.1
+},
+"n_reps": 5,
+"n_used": 5
+},
+"explanation": "Failure score 13/100: very easy, warm-up territory, about 5.2 reps in reserve (rep speed fell 7% from the fastest rep to the last two; range of motion shrank 11%)."
+},
+"form": {
+"form_score": 84,
+"rom_cv": 0.067,
+"rom_drift_pct": -9.3,
+"tempo_cv": 0.081,
+"rot_drift_deg": 0.6,
+"slips": [
+{
+"rep": 1,
+"type": "rushed_eccentric",
+"severity": "severe",
+"detail": "lowering phase 0.0 s vs 1.1 s at the start"
+}
+]
+},
+"hr": null,
 "tut_s": 16.5,
 "con_s": 5.8,
 "ecc_s": 5.8,
@@ -687,6 +1160,42 @@
 "mean_velocity": 0.531,
 "best_velocity": 0.566,
 "velocity_loss_pct": 9.8,
+"failure": {
+"score": 15,
+"estimated_rir": 5.1,
+"estimated_rpe": 5.0,
+"zone": "warmup",
+"effective_reps": 0,
+"confidence": "high",
+"vl_pct": 9.8,
+"components": {
+"vl_pct": 9.8,
+"vl_ref_pct": 42.0,
+"vl_score": 23.2,
+"grind_ratio": 1.07,
+"grind_score": 0.0,
+"rom_drop_pct": 5.7,
+"rom_fatigue_score": 2.8,
+"hr_score": null,
+"weights": {
+"vl": 0.65,
+"grind": 0.25,
+"rom": 0.1
+},
+"n_reps": 6,
+"n_used": 6
+},
+"explanation": "Failure score 15/100: very easy, warm-up territory, about 5.1 reps in reserve (rep speed fell 10% from the fastest rep to the last two; range of motion shrank 6%)."
+},
+"form": {
+"form_score": 99,
+"rom_cv": 0.035,
+"rom_drift_pct": -5.7,
+"tempo_cv": 0.065,
+"rot_drift_deg": -1.2,
+"slips": []
+},
+"hr": null,
 "tut_s": 16.3,
 "con_s": 7.3,
 "ecc_s": 2.1,
@@ -754,6 +1263,42 @@
 "mean_velocity": 0.518,
 "best_velocity": 0.534,
 "velocity_loss_pct": 4.4,
+"failure": {
+"score": 9,
+"estimated_rir": 5.5,
+"estimated_rpe": 5.0,
+"zone": "warmup",
+"effective_reps": 0,
+"confidence": "high",
+"vl_pct": 4.4,
+"components": {
+"vl_pct": 4.4,
+"vl_ref_pct": 42.0,
+"vl_score": 10.4,
+"grind_ratio": 1.0,
+"grind_score": 0.0,
+"rom_drop_pct": 9.4,
+"rom_fatigue_score": 17.6,
+"hr_score": null,
+"weights": {
+"vl": 0.65,
+"grind": 0.25,
+"rom": 0.1
+},
+"n_reps": 5,
+"n_used": 5
+},
+"explanation": "Failure score 9/100: very easy, warm-up territory, about 5.5 reps in reserve (rep speed fell 4% from the fastest rep to the last two; range of motion shrank 9%)."
+},
+"form": {
+"form_score": 96,
+"rom_cv": 0.054,
+"rom_drift_pct": -8.4,
+"tempo_cv": 0.042,
+"rot_drift_deg": 1.1,
+"slips": []
+},
+"hr": null,
 "tut_s": 13.9,
 "con_s": 6.3,
 "ecc_s": 1.1,
@@ -821,6 +1366,42 @@
 "mean_velocity": 0.495,
 "best_velocity": 0.525,
 "velocity_loss_pct": 9.7,
+"failure": {
+"score": 17,
+"estimated_rir": 5.0,
+"estimated_rpe": 5.0,
+"zone": "warmup",
+"effective_reps": 0,
+"confidence": "high",
+"vl_pct": 9.7,
+"components": {
+"vl_pct": 9.7,
+"vl_ref_pct": 42.0,
+"vl_score": 23.0,
+"grind_ratio": 1.02,
+"grind_score": 0.0,
+"rom_drop_pct": 9.6,
+"rom_fatigue_score": 18.3,
+"hr_score": null,
+"weights": {
+"vl": 0.65,
+"grind": 0.25,
+"rom": 0.1
+},
+"n_reps": 5,
+"n_used": 5
+},
+"explanation": "Failure score 17/100: very easy, warm-up territory, about 5 reps in reserve (rep speed fell 10% from the fastest rep to the last two; range of motion shrank 10%)."
+},
+"form": {
+"form_score": 97,
+"rom_cv": 0.051,
+"rom_drift_pct": -8.1,
+"tempo_cv": 0.053,
+"rot_drift_deg": 0.5,
+"slips": []
+},
+"hr": null,
 "tut_s": 14.3,
 "con_s": 6.3,
 "ecc_s": 1.7,
@@ -888,6 +1469,48 @@
 "mean_velocity": 0.454,
 "best_velocity": 0.537,
 "velocity_loss_pct": 17.9,
+"failure": {
+"score": 35,
+"estimated_rir": 3.9,
+"estimated_rpe": 6.1,
+"zone": "speed",
+"effective_reps": 1,
+"confidence": "low",
+"vl_pct": 17.9,
+"components": {
+"vl_pct": 17.9,
+"vl_ref_pct": 40.0,
+"vl_score": 44.8,
+"grind_ratio": 1.18,
+"grind_score": 10.6,
+"rom_drop_pct": null,
+"rom_fatigue_score": null,
+"hr_score": null,
+"weights": {
+"vl": 0.722,
+"grind": 0.278
+},
+"n_reps": 7,
+"n_used": 3
+},
+"explanation": "Failure score 35/100: fast and fresh, far from failure, about 3.9 reps in reserve (rep speed fell 18% from the fastest rep to the last two; the last lifts took 1.2x as long as the quickest one). Low confidence: too few clean reps to be sure."
+},
+"form": {
+"form_score": 61,
+"rom_cv": 0.257,
+"rom_drift_pct": 6.9,
+"tempo_cv": 0.081,
+"rot_drift_deg": 0.5,
+"slips": [
+{
+"rep": 1,
+"type": "rom_shortening",
+"severity": "severe",
+"detail": "range of motion 47% shorter than the first reps"
+}
+]
+},
+"hr": null,
 "tut_s": 23.0,
 "con_s": 12.2,
 "ecc_s": 7.1,
@@ -955,6 +1578,38 @@
 "mean_velocity": null,
 "best_velocity": null,
 "velocity_loss_pct": null,
+"failure": {
+"score": null,
+"estimated_rir": null,
+"estimated_rpe": null,
+"zone": null,
+"effective_reps": 0,
+"confidence": "low",
+"vl_pct": null,
+"components": {
+"vl_pct": null,
+"vl_ref_pct": 40.0,
+"vl_score": null,
+"grind_ratio": null,
+"grind_score": null,
+"rom_drop_pct": null,
+"rom_fatigue_score": null,
+"hr_score": null,
+"weights": {},
+"n_reps": 5,
+"n_used": 1
+},
+"explanation": "Not enough clean reps to estimate how close this set was to failure."
+},
+"form": {
+"form_score": null,
+"rom_cv": null,
+"rom_drift_pct": null,
+"tempo_cv": null,
+"rot_drift_deg": null,
+"slips": []
+},
+"hr": null,
 "tut_s": 20.7,
 "con_s": 11.6,
 "ecc_s": 6.2,
@@ -1022,6 +1677,38 @@
 "mean_velocity": null,
 "best_velocity": null,
 "velocity_loss_pct": null,
+"failure": {
+"score": null,
+"estimated_rir": null,
+"estimated_rpe": null,
+"zone": null,
+"effective_reps": 0,
+"confidence": "low",
+"vl_pct": null,
+"components": {
+"vl_pct": null,
+"vl_ref_pct": 40.0,
+"vl_score": null,
+"grind_ratio": null,
+"grind_score": null,
+"rom_drop_pct": null,
+"rom_fatigue_score": null,
+"hr_score": null,
+"weights": {},
+"n_reps": 6,
+"n_used": 1
+},
+"explanation": "Not enough clean reps to estimate how close this set was to failure."
+},
+"form": {
+"form_score": null,
+"rom_cv": null,
+"rom_drift_pct": null,
+"tempo_cv": null,
+"rot_drift_deg": null,
+"slips": []
+},
+"hr": null,
 "tut_s": 18.3,
 "con_s": 11.0,
 "ecc_s": 5.0,
@@ -1089,6 +1776,40 @@
 "mean_velocity": 0.3,
 "best_velocity": 0.305,
 "velocity_loss_pct": 1.5,
+"failure": {
+"score": 4,
+"estimated_rir": 5.8,
+"estimated_rpe": 5.0,
+"zone": "warmup",
+"effective_reps": 0,
+"confidence": "low",
+"vl_pct": 1.5,
+"components": {
+"vl_pct": 1.5,
+"vl_ref_pct": 40.0,
+"vl_score": 3.8,
+"grind_ratio": null,
+"grind_score": null,
+"rom_drop_pct": null,
+"rom_fatigue_score": null,
+"hr_score": null,
+"weights": {
+"vl": 1.0
+},
+"n_reps": 4,
+"n_used": 2
+},
+"explanation": "Failure score 4/100: very easy, warm-up territory, about 5.8 reps in reserve (rep speed fell 2% from the fastest rep to the last two). Low confidence: too few clean reps to be sure."
+},
+"form": {
+"form_score": null,
+"rom_cv": null,
+"rom_drift_pct": null,
+"tempo_cv": null,
+"rot_drift_deg": null,
+"slips": []
+},
+"hr": null,
 "tut_s": 12.1,
 "con_s": 6.1,
 "ecc_s": 4.8,
@@ -1156,6 +1877,85 @@
 "mean_velocity": 0.416,
 "best_velocity": 0.776,
 "velocity_loss_pct": 36.2,
+"failure": {
+"score": 58,
+"estimated_rir": 2.4,
+"estimated_rpe": 7.6,
+"zone": "hypertrophy",
+"effective_reps": 3,
+"confidence": "high",
+"vl_pct": 36.2,
+"components": {
+"vl_pct": 36.2,
+"vl_ref_pct": 48.0,
+"vl_score": 75.3,
+"grind_ratio": 1.33,
+"grind_score": 28.5,
+"rom_drop_pct": 9.1,
+"rom_fatigue_score": 16.4,
+"hr_score": null,
+"weights": {
+"vl": 0.65,
+"grind": 0.25,
+"rom": 0.1
+},
+"n_reps": 11,
+"n_used": 10
+},
+"explanation": "Failure score 58/100: solid working effort with reps left, about 2.4 reps in reserve (rep speed fell 36% from the fastest rep to the last two; the last lifts took 1.3x as long as the quickest one; range of motion shrank 9%)."
+},
+"form": {
+"form_score": 34,
+"rom_cv": 0.194,
+"rom_drift_pct": -9.1,
+"tempo_cv": 0.085,
+"rot_drift_deg": -2.7,
+"slips": [
+{
+"rep": 1,
+"type": "rotation_instability",
+"severity": "severe",
+"detail": "wrist rotation 100 deg vs 11 deg at the start"
+},
+{
+"rep": 2,
+"type": "rom_shortening",
+"severity": "severe",
+"detail": "range of motion 50% shorter than the first reps"
+},
+{
+"rep": 5,
+"type": "rom_shortening",
+"severity": "minor",
+"detail": "range of motion 19% shorter than the first reps"
+},
+{
+"rep": 6,
+"type": "rom_shortening",
+"severity": "moderate",
+"detail": "range of motion 26% shorter than the first reps"
+},
+{
+"rep": 7,
+"type": "rom_shortening",
+"severity": "moderate",
+"detail": "range of motion 27% shorter than the first reps"
+},
+{
+"rep": 8,
+"type": "rom_shortening",
+"severity": "moderate",
+"detail": "range of motion 27% shorter than the first reps"
+},
+{
+"rep": 9,
+"type": "rom_shortening",
+"severity": "moderate",
+"detail": "range of motion 29% shorter than the first reps"
+}
+]
+},
+"hr": null,
 "tut_s": 25.4,
 "con_s": 14.8,
 "ecc_s": 9.0,
@@ -1223,6 +2023,55 @@
 "mean_velocity": 0.446,
 "best_velocity": 0.668,
 "velocity_loss_pct": 20.0,
+"failure": {
+"score": 44,
+"estimated_rir": 3.4,
+"estimated_rpe": 6.6,
+"zone": "hypertrophy",
+"effective_reps": 2,
+"confidence": "high",
+"vl_pct": 20.0,
+"components": {
+"vl_pct": 20.0,
+"vl_ref_pct": 48.0,
+"vl_score": 41.7,
+"grind_ratio": 1.63,
+"grind_score": 66.6,
+"rom_drop_pct": -10.0,
+"rom_fatigue_score": 0.0,
+"hr_score": null,
+"weights": {
+"vl": 0.65,
+"grind": 0.25,
+"rom": 0.1
+},
+"n_reps": 11,
+"n_used": 10
+},
+"explanation": "Failure score 44/100: solid working effort with reps left, about 3.4 reps in reserve (rep speed fell 20% from the fastest rep to the last two; the last lifts took 1.6x as long as the quickest one)."
+},
+"form": {
+"form_score": 69,
+"rom_cv": 0.097,
+"rom_drift_pct": 10.0,
+"tempo_cv": 0.172,
+"rot_drift_deg": 88.1,
+"slips": [
+{
+"rep": 10,
+"type": "rotation_instability",
+"severity": "severe",
+"detail": "wrist rotation 136 deg vs 11 deg at the start"
+},
+{
+"rep": 11,
+"type": "rotation_instability",
+"severity": "severe",
+"detail": "wrist rotation 63 deg vs 11 deg at the start"
+}
+]
+},
+"hr": null,
 "tut_s": 26.6,
 "con_s": 14.2,
 "ecc_s": 9.4,
@@ -1290,6 +2139,55 @@
 "mean_velocity": 0.409,
 "best_velocity": 0.64,
 "velocity_loss_pct": 13.9,
+"failure": {
+"score": 20,
+"estimated_rir": 4.8,
+"estimated_rpe": 5.2,
+"zone": "speed",
+"effective_reps": 0,
+"confidence": "high",
+"vl_pct": 13.9,
+"components": {
+"vl_pct": 13.9,
+"vl_ref_pct": 48.0,
+"vl_score": 29.0,
+"grind_ratio": 1.04,
+"grind_score": 0.0,
+"rom_drop_pct": 6.8,
+"rom_fatigue_score": 7.2,
+"hr_score": null,
+"weights": {
+"vl": 0.65,
+"grind": 0.25,
+"rom": 0.1
+},
+"n_reps": 11,
+"n_used": 9
+},
+"explanation": "Failure score 20/100: fast and fresh, far from failure, about 4.8 reps in reserve (rep speed fell 14% from the fastest rep to the last two; range of motion shrank 7%)."
+},
+"form": {
+"form_score": 80,
+"rom_cv": 0.078,
+"rom_drift_pct": -6.8,
+"tempo_cv": 0.14,
+"rot_drift_deg": 59.1,
+"slips": [
+{
+"rep": 10,
+"type": "rom_shortening",
+"severity": "minor",
+"detail": "range of motion 18% shorter than the first reps"
+},
+{
+"rep": 11,
+"type": "rotation_instability",
+"severity": "severe",
+"detail": "wrist rotation 125 deg vs 10 deg at the start"
+}
+]
+},
+"hr": null,
 "tut_s": 28.9,
 "con_s": 14.6,
 "ecc_s": 11.4,
@@ -1357,6 +2255,55 @@
 "mean_velocity": 0.281,
 "best_velocity": 0.574,
 "velocity_loss_pct": 26.8,
+"failure": {
+"score": 46,
+"estimated_rir": 3.2,
+"estimated_rpe": 6.8,
+"zone": "hypertrophy",
+"effective_reps": 2,
+"confidence": "high",
+"vl_pct": 26.8,
+"components": {
+"vl_pct": 26.8,
+"vl_ref_pct": 50.0,
+"vl_score": 53.6,
+"grind_ratio": 1.44,
+"grind_score": 43.0,
+"rom_drop_pct": -43.2,
+"rom_fatigue_score": 0.0,
+"hr_score": null,
+"weights": {
+"vl": 0.65,
+"grind": 0.25,
+"rom": 0.1
+},
+"n_reps": 11,
+"n_used": 10
+},
+"explanation": "Failure score 46/100: solid working effort with reps left, about 3.2 reps in reserve (rep speed fell 27% from the fastest rep to the last two; the last lifts took 1.4x as long as the quickest one)."
+},
+"form": {
+"form_score": 73,
+"rom_cv": 0.196,
+"rom_drift_pct": 43.2,
+"tempo_cv": 0.116,
+"rot_drift_deg": -2.6,
+"slips": [
+{
+"rep": 1,
+"type": "sticking_point_grind",
+"severity": "minor",
+"detail": "lifting phase 1.6 s vs 1.0 s at the start"
+},
+{
+"rep": 7,
+"type": "rom_shortening",
+"severity": "minor",
+"detail": "range of motion 16% shorter than the first reps"
+}
+]
+},
+"hr": null,
 "tut_s": 21.8,
 "con_s": 11.5,
 "ecc_s": 9.8,
@@ -1424,6 +2371,49 @@
 "mean_velocity": 0.288,
 "best_velocity": 0.6,
 "velocity_loss_pct": 19.0,
+"failure": {
+"score": 38,
+"estimated_rir": 3.7,
+"estimated_rpe": 6.3,
+"zone": "speed",
+"effective_reps": 1,
+"confidence": "high",
+"vl_pct": 19.0,
+"components": {
+"vl_pct": 19.0,
+"vl_ref_pct": 50.0,
+"vl_score": 38.1,
+"grind_ratio": 1.53,
+"grind_score": 54.2,
+"rom_drop_pct": -109.1,
+"rom_fatigue_score": 0.0,
+"hr_score": null,
+"weights": {
+"vl": 0.65,
+"grind": 0.25,
+"rom": 0.1
+},
+"n_reps": 10,
+"n_used": 10
+},
+"explanation": "Failure score 38/100: fast and fresh, far from failure, about 3.7 reps in reserve (rep speed fell 19% from the fastest rep to the last two; the last lifts took 1.5x as long as the quickest one)."
+},
+"form": {
+"form_score": 56,
+"rom_cv": 0.302,
+"rom_drift_pct": 109.1,
+"tempo_cv": 0.163,
+"rot_drift_deg": 19.5,
+"slips": [
+{
+"rep": 10,
+"type": "rotation_instability",
+"severity": "severe",
+"detail": "wrist rotation 94 deg vs 50 deg at the start"
+}
+]
+},
+"hr": null,
 "tut_s": 22.7,
 "con_s": 12.3,
 "ecc_s": 8.1,
@@ -1491,6 +2481,42 @@
 "mean_velocity": 0.248,
 "best_velocity": 0.584,
 "velocity_loss_pct": 32.5,
+"failure": {
+"score": 63,
+"estimated_rir": 2.0,
+"estimated_rpe": 8.0,
+"zone": "hypertrophy",
+"effective_reps": 3,
+"confidence": "high",
+"vl_pct": 32.5,
+"components": {
+"vl_pct": 32.5,
+"vl_ref_pct": 50.0,
+"vl_score": 65.0,
+"grind_ratio": 1.78,
+"grind_score": 84.6,
+"rom_drop_pct": -49.9,
+"rom_fatigue_score": 0.0,
+"hr_score": null,
+"weights": {
+"vl": 0.65,
+"grind": 0.25,
+"rom": 0.1
+},
+"n_reps": 9,
+"n_used": 8
+},
+"explanation": "Failure score 63/100: solid working effort with reps left, about 2 reps in reserve (rep speed fell 32% from the fastest rep to the last two; the last lifts took 1.8x as long as the quickest one)."
+},
+"form": {
+"form_score": 69,
+"rom_cv": 0.243,
+"rom_drift_pct": 49.9,
+"tempo_cv": 0.13,
+"rot_drift_deg": 6.0,
+"slips": []
+},
+"hr": null,
 "tut_s": 19.9,
 "con_s": 10.1,
 "ecc_s": 7.8,
@@ -1558,6 +2584,42 @@
 "mean_velocity": 0.449,
 "best_velocity": 0.516,
 "velocity_loss_pct": 0.7,
+"failure": {
+"score": 1,
+"estimated_rir": 5.9,
+"estimated_rpe": 5.0,
+"zone": "warmup",
+"effective_reps": 0,
+"confidence": "high",
+"vl_pct": 0.7,
+"components": {
+"vl_pct": 0.7,
+"vl_ref_pct": 50.0,
+"vl_score": 1.5,
+"grind_ratio": 1.1,
+"grind_score": 0.4,
+"rom_drop_pct": -13.4,
+"rom_fatigue_score": 0.0,
+"hr_score": null,
+"weights": {
+"vl": 0.65,
+"grind": 0.25,
+"rom": 0.1
+},
+"n_reps": 10,
+"n_used": 10
+},
+"explanation": "Failure score 1/100: very easy, warm-up territory, about 5.9 reps in reserve (rep speed fell 1% from the fastest rep to the last two; the last lifts took 1.1x as long as the quickest one)."
+},
+"form": {
+"form_score": 81,
+"rom_cv": 0.095,
+"rom_drift_pct": 13.4,
+"tempo_cv": 0.252,
+"rot_drift_deg": 5.0,
+"slips": []
+},
+"hr": null,
 "tut_s": 37.9,
 "con_s": 10.1,
 "ecc_s": 13.6,
@@ -1625,6 +2687,42 @@
 "mean_velocity": 0.469,
 "best_velocity": 0.529,
 "velocity_loss_pct": 5.4,
+"failure": {
+"score": 9,
+"estimated_rir": 5.5,
+"estimated_rpe": 5.0,
+"zone": "warmup",
+"effective_reps": 0,
+"confidence": "high",
+"vl_pct": 5.4,
+"components": {
+"vl_pct": 5.4,
+"vl_ref_pct": 50.0,
+"vl_score": 10.9,
+"grind_ratio": 1.15,
+"grind_score": 6.8,
+"rom_drop_pct": -14.5,
+"rom_fatigue_score": 0.0,
+"hr_score": null,
+"weights": {
+"vl": 0.65,
+"grind": 0.25,
+"rom": 0.1
+},
+"n_reps": 10,
+"n_used": 10
+},
+"explanation": "Failure score 9/100: very easy, warm-up territory, about 5.5 reps in reserve (rep speed fell 5% from the fastest rep to the last two; the last lifts took 1.2x as long as the quickest one)."
+},
+"form": {
+"form_score": 78,
+"rom_cv": 0.08,
+"rom_drift_pct": 14.5,
+"tempo_cv": 0.319,
+"rot_drift_deg": 5.2,
+"slips": []
+},
+"hr": null,
 "tut_s": 35.6,
 "con_s": 10.4,
 "ecc_s": 8.8,
@@ -1692,6 +2790,42 @@
 "mean_velocity": 0.444,
 "best_velocity": 0.62,
 "velocity_loss_pct": 20.6,
+"failure": {
+"score": 36,
+"estimated_rir": 3.8,
+"estimated_rpe": 6.2,
+"zone": "speed",
+"effective_reps": 1,
+"confidence": "high",
+"vl_pct": 20.6,
+"components": {
+"vl_pct": 20.6,
+"vl_ref_pct": 50.0,
+"vl_score": 41.3,
+"grind_ratio": 1.41,
+"grind_score": 38.4,
+"rom_drop_pct": 4.1,
+"rom_fatigue_score": 0.0,
+"hr_score": null,
+"weights": {
+"vl": 0.65,
+"grind": 0.25,
+"rom": 0.1
+},
+"n_reps": 5,
+"n_used": 5
+},
+"explanation": "Failure score 36/100: fast and fresh, far from failure, about 3.8 reps in reserve (rep speed fell 21% from the fastest rep to the last two; the last lifts took 1.4x as long as the quickest one)."
+},
+"form": {
+"form_score": 95,
+"rom_cv": 0.042,
+"rom_drift_pct": -2.2,
+"tempo_cv": 0.16,
+"rot_drift_deg": 1.4,
+"slips": []
+},
+"hr": null,
 "tut_s": 15.8,
 "con_s": 6.1,
 "ecc_s": 6.0,

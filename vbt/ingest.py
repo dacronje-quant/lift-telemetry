@@ -110,15 +110,27 @@ def ingest(sensor_src, log_src, root="data/sessions", session_id=None, overwrite
     supersets: [["Exercise A", "Exercise B"], ...] done alternating (see pipeline.logged_sets).
     """
     p = Path(str(log_src)) if len(str(log_src)) < 4096 and "\n" not in str(log_src) else None
-    if p is not None and p.exists():
-        log_text, log_ext = p.read_text(), p.suffix or ".txt"
-    else:
-        log_text, log_ext = str(log_src), ".txt"
-    sets, info = parse_log(log_text, log_format, units)
     df, sinfo = load_sensor(sensor_src, sensor_format, accel_convention, placement)
     start_utc = None
     if sinfo.get("start_epoch_ms"):
         start_utc = datetime.fromtimestamp(sinfo["start_epoch_ms"] / 1000, tz=timezone.utc)
+    if p is not None and p.exists() and p.suffix.lower() == ".xlsx":
+        from .portability import import_workouts_file, pick_workout_for_date
+        imp = import_workouts_file(p, fmt="auto", default_unit=units or "kg")
+        target = start_utc.strftime("%Y-%m-%d") if start_utc else session_id
+        wk = pick_workout_for_date(imp["workouts"], target)
+        if wk is None:
+            raise ValueError(f"no workouts found in {p}")
+        sets = [{"exercise": s["exercise"], "kg": s["kg"], "reps": s["reps"], "rpe": s.get("rpe"),
+                 "warmup": bool(s.get("warmup")), "set": s.get("set")} for s in wk["sets"]]
+        info = {"source": "motra-xlsx", "title": wk.get("title"), "start_local": wk.get("start_local")}
+        log_text, log_ext = json.dumps(wk, indent=1, ensure_ascii=False), ".motra.json"
+    elif p is not None and p.exists():
+        log_text, log_ext = p.read_text(), p.suffix or ".txt"
+        sets, info = parse_log(log_text, log_format, units)
+    else:
+        log_text, log_ext = str(log_src), ".txt"
+        sets, info = parse_log(log_text, log_format, units)
     if info.get("start_utc") and sinfo.get("timezone"):
         # exact log start (Hevy API) in UTC -> local time of the recording's timezone
         try:
@@ -136,6 +148,16 @@ def ingest(sensor_src, log_src, root="data/sessions", session_id=None, overwrite
     d.mkdir(parents=True, exist_ok=True)
     small, fs_in = downsample(df)
     small.to_csv(d / "sensor_25hz.csv.gz", index=False, float_format="%.5f", compression="gzip")
+    hr_summary = None
+    try:
+        from .sensors import load_heart_rate
+        from .fatigue import compute_hr_zones
+        hr_df = load_heart_rate(sensor_src)
+        if hr_df is not None and len(hr_df):
+            hr_df.to_csv(d / "heart_rate.csv.gz", index=False, float_format="%.3f", compression="gzip")
+            hr_summary = compute_hr_zones(hr_df)
+    except Exception:
+        hr_summary = None
     (d / f"log_source{log_ext}").write_text(log_text)
     if supersets:                       # --superset overrides what the log says
         info["supersets"] = [list(g) for g in supersets]
@@ -153,6 +175,8 @@ def ingest(sensor_src, log_src, root="data/sessions", session_id=None, overwrite
             "coverage": coverage(df["seconds_elapsed"].to_numpy(float),
                                  find_gaps(df["seconds_elapsed"].to_numpy(float))),
             "n_raw_samples": int(len(df)), "source": Path(str(sensor_src)).name}
+    if hr_summary:
+        meta["hr"] = hr_summary
     if start_utc and when and meta["timezone"]:
         try:
             from zoneinfo import ZoneInfo

@@ -174,7 +174,7 @@ def refresh_evidence(root="data/sessions", exclude=None, quiet=True):
     return rebuilt
 
 
-def profiles(root="data/sessions", exclude=None):
+def profiles(root="data/sessions", exclude=None, include_calibrated=False):
     """Per logged exercise name: learned profile, prototype and norms.
 
     Returns {label: {...}}. 'profile' is set only when the evidence clearly
@@ -189,6 +189,16 @@ def profiles(root="data/sessions", exclude=None):
             sessions[r["label"]].add(ev["session"])
             if r.get("reps") is not None:
                 count_sessions[r["label"]].add(ev["session"])
+    if include_calibrated:
+        try:
+            from .calibrate import calibrated_rows
+            for r in calibrated_rows():
+                by[r["label"]].append(r)
+                sessions[r["label"]].add("calibrated")
+                if r.get("reps") is not None:
+                    count_sessions[r["label"]].add("calibrated")
+        except Exception:
+            pass
     out = {}
     for label, rows in by.items():
         key = rows[0]["key"]
@@ -314,8 +324,14 @@ class Prototypes:
         return self.labels[o[0]], float(d[o[0]]), margin
 
     @classmethod
-    def from_root(cls, root="data/sessions", exclude=None, min_sets=1):
+    def from_root(cls, root="data/sessions", exclude=None, min_sets=1, include_calibrated=False):
         rows = [r for ev in load_evidence(root, exclude) for r in ev["sets"]]
+        if include_calibrated:
+            try:
+                from .calibrate import calibrated_rows
+                rows = rows + calibrated_rows()
+            except Exception:
+                pass
         if len({r["label"] for r in rows}) < 2:
             return None
         return cls(rows)

@@ -191,3 +191,32 @@ For every new workout:
   "lift-telemetry" created (Drive + packages; setup script unproven until a fresh session).
   User: Triceps Pushdown (cable bar) and Triceps Rope Pushdown are different exercises
   (`data/aliases.json` "different").
+- 2026-12-27: ultimate platform upgrade + zero-regression algorithm wins.
+  * `vbt/align.py`: `auto_supersets=True` in `detect_sets` (root cause of Nov 29 missed sets
+    #20-22: `log.json` listed `'Hammer Curl'` vs `'Hammer Curl (Dumbbell)'`; interleaves
+    adjacent runs when skipped or score < 0.5, maps windows back to `logged_sets` order) +
+    `pca_axis` in `_window_score` cache key. Full `vbt.evaluate` vs `441f0c0`: recall
+    `0.967 -> 1.000` (92/92), IoU `0.818 -> 0.843`, Nov 29 recall `0.88 -> 1.00`, IoU
+    `0.861 -> 0.954`, `rep_count_mae 0.174 -> 0.080` (`verdict_consistent 0.826 -> 0.800`
+    solely from denominator expanding `23 -> 25` sets after finding #20-22).
+  * `vbt/infer.py`: `bouts_guard` (2-bout unilateral lifts must show 2 bouts of >= 2 reps in
+    sensor-only mode). Sensor-only `named 50 -> 51` (`54.3% -> 55.4%`), `reps_exact 28 -> 30`
+    (`34.1% -> 36.6%`), Nov 22 `named 9 -> 10` & `reps_exact 6 -> 8`, `readiness 29.3%` and
+    `false_sets 17` held; RecoFit unchanged (`28.9%` exact / `76.3%` ±1 / `76.5%` recog).
+    Tested and rejected (logged in `docs/IMPROVING.md`): adding `physics_features` into
+    `FEATURES` (`80/87 -> 78-79/87`), standalone `visible=False` skip (`found 82 -> 80`),
+    relaxed `eff_rom` gate (`false_sets 17 -> 48`), `_is_unrack` 2-of-3 vote (0 triggers),
+    and `SetNoiseFilter` (`found 82 -> 79-80`).
+  * New modules & apps (52/53 pytest pass, 1 skipped without httpx): `vbt/calibrate.py`
+    (1-set Map Once with `pca1` + DTW), `vbt/fatigue.py` (0-100 failure score, RIR/RPE,
+    effective reps, form-slip warnings, HR zones), `vbt/sensors.py` + `vbt/ingest.py` +
+    `vbt/pipeline.py` + `report.html` (HR preservation + failure/form display, no learning
+    content in workout reports), `vbt/data/exercises_catalog.json` (231 distinct exercises) +
+    `vbt/catalog.py`, `vbt/recovery.py` (VBT-weighted decay, overrides, 6-axis radar, SVG
+    body map), `vbt/planner.py` (overload, PRs, workout generator, kg/lb plate calculator),
+    `vbt/portability.py` (stdlib Motra `.xlsx`/`.csv`, Strong, Hevy importer/exporter),
+    `vbt/mcp_server.py` (12 tools + 4 `vbt://` resources, stdio + HTTP `/mcp`),
+    `vbt/dashboard.py` + `reports/dashboard.html`, `vbt/app.py` + `vbt/static/index.html`
+    (5-tab FastAPI studio), `vbt/watch_sync.py` (`profile_bundle.json`), and clean-room
+    SwiftUI iOS 17+ / watchOS 10+ app scaffold under `apple/`.
+

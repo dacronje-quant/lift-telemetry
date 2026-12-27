@@ -95,6 +95,11 @@ def infer_sets(data, protos, prof_by_label=None, placement="wrist", fs=50.0, dis
             reps = res["reps"]
             if len(reps) < MIN_REPS:
                 continue
+            bouts_req = PROFILES.get(key, PROFILES["auto"])["bouts"]
+            if bouts_req > 1:
+                units = split_bouts(reps, bouts_req)
+                if len(units) < 2 or min(len(u) for u in units) < 2:
+                    continue
             cv, clean, rom = _quality(reps)
             norm = (prof_by_label.get(label) or {}).get("rom_m")
             if not (cv <= 0.45 and clean >= 0.5 and rom >= (0.5 * norm if norm else 0.10)):
