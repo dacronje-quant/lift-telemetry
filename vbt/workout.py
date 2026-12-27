@@ -17,6 +17,7 @@ from dataclasses import dataclass, asdict
 import numpy as np
 from scipy.signal import butter, filtfilt, find_peaks
 from scipy.integrate import cumulative_trapezoid
+from scipy.ndimage import median_filter, uniform_filter1d
 
 from .core import vertical_acceleration
 
@@ -31,10 +32,11 @@ GHOST_BOTTOM_LIFTS = ("deadlift",)   # rest-at-bottom lifts that also get ghost 
 # conc:    +1 concentric moves the wrist up, -1 down
 # bouts:   independent groups of reps in one set (split squat: left + right leg)
 # mvt:     minimum velocity threshold for e1RM (m/s); None = no 1RM model
+# upright: count on the height the right way up (see counting_signal); only where that is measured better
 # visible: False when the watch wrist barely moves (machines, bodyweight on the
 #          hands); the aligner may skip such sets cheaply
 PROFILES = {
-    "bench":    dict(channel="pos", rest="top", conc=+1, bouts=1, mvt=0.17),
+    "bench":    dict(channel="pos", rest="top", conc=+1, bouts=1, mvt=0.17, upright=True),
     "deadlift": dict(channel="pos", rest="bottom", conc=+1, bouts=1, mvt=0.15, floor=True),
     "rdl":      dict(channel="pos", rest="top", conc=+1, bouts=1, mvt=None),
     "squat":    dict(channel="pos", rest="top", conc=+1, bouts=1, mvt=0.30),
@@ -220,6 +222,90 @@ def position(a_up, fs):
     return _bp(cumulative_trapezoid(v, dx=1 / fs, initial=0), fs)
 
 
+def counting_signal(a_up, fs):
+    """Wrist height, upside down: what the peak-based counting and set finding run on.
+
+    Those rules (rest points, ghost cycles, edge reps, the aligner's weights) were tuned on
+    five workouts while up and down were swapped (see vbt.core.vertical_acceleration). Turning
+    this signal the right way up as well was measured on 2026-12-27: public RecoFit exact
+    28.9 -> 41.2% and bench 33 -> 48%, but squat 68 -> 11% and sensor-only readiness 27.3 ->
+    19.2%. So counting keeps the signal it was tuned on; only speeds use the true direction.
+    """
+    return -position(a_up, fs)
+
+
+def drift_free_velocity(a_up, fs):
+    """Vertical velocity (m/s, up +) through a whole set, from upward acceleration.
+
+    Plain integration drifts. Within a set the hand is still or moves up as much as down, so the
+    running median of the integral over ~6 s IS the drift; it is smoothed and taken out. Unlike a
+    0.2 Hz high-pass this leaves slow reps and pauses alone: a paused 110 kg squat shows as clean
+    down / up / still, where the band-passed height invents 0.15 m/s "reps" in the pause.
+    """
+    v = cumulative_trapezoid(_lp(a_up, fs, 6.0), dx=1 / fs, initial=0)
+    step = max(1, int(round(fs / 12.5)))
+    f = fs / step
+    odd = lambda sec: 2 * int(sec * f / 2) + 1  # noqa: E731
+    base = uniform_filter1d(median_filter(v[::step], size=odd(6.4), mode="nearest"), odd(4.0), mode="nearest")
+    return v - np.interp(np.arange(len(v)), np.arange(len(base)) * step, base)
+
+
+def lift_phase(a_f, vel, a, b, conc, fs):
+    """The lifting phase inside samples [a, b): (velocity, lifting slice, start, end) or None.
+
+    The bar stands still where it turns: speed is integrated from one turning point to the next,
+    over the lifting phase only, which is too short (~1 s) to drift. a_f: smoothed upward
+    acceleration; vel: drift_free_velocity, which says where the turning points are. conc: +1
+    lifting moves the wrist up, -1 down.
+
+    Check that needs no reference device: heavier must be slower. Speed vs weight over the 63
+    checked barbell sets (2026-12-27): see docs/IMPROVING.md, "Which way is up".
+    """
+    c = conc * vel
+    k = a + int(np.argmax(c[a:max(b, a + 1)]))
+    s = e = k
+    while s > 0 and c[s - 1] > 0:
+        s -= 1
+    while e < len(c) - 1 and c[e + 1] > 0:
+        e += 1
+    if e - s < 0.25 * fs:
+        return None
+    v = cumulative_trapezoid(a_f[s:e + 1], dx=1 / fs, initial=0)
+    v = v - np.linspace(0, v[-1], len(v))
+    c = conc * v
+    j = int(np.argmax(c))
+    thr = 0.05 * max(c[j], 1e-6)
+    i0 = i1 = j
+    while i0 > 0 and c[i0 - 1] > thr:
+        i0 -= 1
+    while i1 < len(c) - 1 and c[i1 + 1] > thr:
+        i1 += 1
+    return v, slice(i0, i1 + 1), s, e
+
+
+def find_lifts(vel, conc, fs, a=0, b=None, still=0.06, rel=0.4, min_travel_m=0.12):
+    """Peak sample of every lifting phase in [a, b): stretches of lifting speed that travel at
+    least 12 cm and 40% of what the set's bigger lifts do."""
+    c = conc * vel[a:b]
+    e = np.flatnonzero(np.diff(np.r_[0, (c > still).astype(int), 0]))
+    runs = [(i, j, c[i:j].sum() / fs) for i, j in zip(e[::2], e[1::2]) if j - i >= 0.25 * fs]
+    if not runs:
+        return []
+    need = max(rel * np.percentile([r[2] for r in runs], 75), min_travel_m)
+    return [a + i + int(np.argmax(c[i:j])) for i, j, travel in runs if travel >= need]
+
+
+def _lowering_samples(vel, s, conc, still=0.06):
+    """How long the weight was lowered right before a lift that starts at sample s."""
+    c, i = conc * vel, s - 1
+    while i > 0 and abs(c[i]) < still:           # pause at the bottom
+        i -= 1
+    end = i
+    while i > 0 and c[i] < 0:
+        i -= 1
+    return end - i
+
+
 def _chains(idx, prom, fs, min_len=3):
     """Group extrema into runs with regular spacing and similar amplitude."""
     if not len(idx):
@@ -304,14 +390,16 @@ class RepMetrics:
     t_turn: float          # time of the turnaround (s, recording clock)
     t_start: float         # rest point before
     t_end: float           # rest point after
-    mean_velocity: float   # mean concentric |v| (m/s), vertical
-    peak_velocity: float   # peak concentric |v| (m/s)
-    rom: float             # concentric vertical displacement (m)
-    concentric_s: float
-    eccentric_s: float
+    mean_velocity: float   # mean |v| while lifting (m/s), vertical
+    peak_velocity: float   # peak |v| while lifting (m/s)
+    rom: float             # travel of the counted cycle (m): what the counting rules look at
+    lift_rom: float        # travel of the lifting phase (m)
+    concentric_s: float    # time spent lifting
+    eccentric_s: float     # time spent lowering before it
     rep_s: float           # rest->rest duration
     rotation_deg: float    # peak-to-peak forearm rotation (gravity-vector swing)
-    ok: bool = True        # False = kinematics implausible vs. the rest of the set
+    ok: bool = True        # False = the cycle looks unlike the rest of the set (may not be a rep)
+    speed_ok: bool = True  # False = its speed can't be trusted
 
 
 def _rep_velocity(a_up, fs, conc):
@@ -401,7 +489,7 @@ def counted_reps(res, n_bouts=1):
 
 
 def analyze_set(data, t0, t1, exercise, fs=100.0, placement="wrist", profile=None, extend=1,
-                ghost_bottom=True):
+                ghost_bottom=True, upright=True, speeds=True):
     """Count reps and compute per-rep kinematics for one set window.
 
     data: dict with t, acc, grav (m/s^2, N x 3) and optional gyro (rad/s, N x 3).
@@ -412,15 +500,21 @@ def analyze_set(data, t0, t1, exercise, fs=100.0, placement="wrist", profile=Non
              find_turnarounds). Right when the window is known to be the set (a log or
              checked windows); sensor-only discovery uses 0, since there the loose ends
              pick up setup motion (Nov 1 readiness 36% -> 27% with it on).
+    upright: honour the profile's `upright` (bench). Off where sets are still being searched
+             for: the aligner and sensor-only mode were tuned on the other signal, and lose
+             sets with it (recall 0.973 -> 0.945, IoU 0.848 -> 0.789, 2026-12-27).
+    speeds: measure each rep's speed. Off while searching, where only counts matter.
     ghost_bottom: ghost-cycle rejection also for GHOST_BOTTOM_LIFTS (deadlift). Off only
              when building personal evidence (see vbt.personal.build_evidence).
     """
     prof = dict(profile) if profile else profile_for(exercise, placement)
+    upright = upright and prof.get("upright", False)
     d = resample(data, t0, t1, fs)
     t, acc, grav = d["t"], d["acc"], d["grav"]
     g_hat = grav / np.linalg.norm(grav, axis=1, keepdims=True)
     a_up = vertical_acceleration(acc, grav)
-    pos = position(a_up, fs)
+    height = position(a_up, fs)
+    pos = height if upright else -height        # see counting_signal
     signals = {"pos": pos}
     # rotation-counted reps follow the fast orientation when the source has one
     # (accelerometer-only sensors), otherwise gravity
@@ -448,7 +542,8 @@ def analyze_set(data, t0, t1, exercise, fs=100.0, placement="wrist", profile=Non
         turns = find_turnarounds(turn_sign * chan / (np.std(chan) + 1e-12), fs,
                                  bouts=prof["bouts"], t0=t0, t1=t1, t=t, extend=extend)
     a_f = _lp(a_up, fs, 6.0)
-    reps = []
+    vel = drift_free_velocity(a_up, fs) if speeds else None
+    reps, travel_v, lifts = [], [], []
     if len(turns):
         per = np.median(np.diff(turns)) if len(turns) > 1 else int(2.5 * fs)
         rest_sig = -turn_sign * chan
@@ -460,19 +555,33 @@ def analyze_set(data, t0, t1, exercise, fs=100.0, placement="wrist", profile=Non
             s = lo + int(np.argmax(rest_sig[lo:k + 1]))
             e = k + int(np.argmax(rest_sig[k:hi + 1]))
             bounds.append((s, k, e))
+        if speeds:
+            lifts = find_lifts(vel, prof["conc"], fs, max(0, bounds[0][0] - int(0.3 * per)),
+                               bounds[-1][2] + int(0.3 * per))
         for n, (s, k, e) in enumerate(bounds, 1):
             if e - s < int(0.4 * fs):
                 continue
-            v, cl, ecc = _rep_velocity(a_f[s:e + 1], fs, prof["conc"])
+            # the cycle's travel, on the signal it was counted on: for the counting rules only
+            v, cl, _ = _rep_velocity(a_f[s:e + 1] if upright else -a_f[s:e + 1], fs, prof["conc"])
             vc = np.abs(v[cl])
+            travel_v.append(float(vc.mean()))
+            rom = float(np.trapezoid(vc, dx=1 / fs))
+            # each lift belongs to one cycle: the first one it falls into and that has none yet
+            near = [p for p in lifts if s - 0.3 * per <= p <= e + 0.3 * per]
+            lift = lift_phase(a_f, vel, near[0], near[0] + 1, prof["conc"], fs) if near else None
+            lifts = [p for p in lifts if p > near[0]] if near else lifts
+            lv, lowering = np.zeros(1), 0
+            if lift:
+                w, cl, i0, _ = lift
+                lv, lowering = np.abs(w[cl]), _lowering_samples(vel, i0, prof["conc"])
             ang = np.degrees(np.arccos(np.clip(g_hat[s:e + 1] @ g_hat[s:e + 1].mean(0)
                                                / np.linalg.norm(g_hat[s:e + 1].mean(0)), -1, 1)))
             reps.append(RepMetrics(
                 n=n, t_turn=float(t[k]), t_start=float(t[s]), t_end=float(t[e]),
-                mean_velocity=float(vc.mean()), peak_velocity=float(vc.max()),
-                rom=float(np.trapezoid(vc, dx=1 / fs)),
-                concentric_s=len(vc) / fs, eccentric_s=ecc / fs,
-                rep_s=(e - s) / fs, rotation_deg=float(np.ptp(ang))))
+                mean_velocity=float(lv.mean()), peak_velocity=float(lv.max()),
+                rom=rom, lift_rom=float(np.trapezoid(lv, dx=1 / fs)),
+                concentric_s=len(lv) / fs if lift else 0.0, eccentric_s=lowering / fs,
+                rep_s=(e - s) / fs, rotation_deg=float(np.ptp(ang)), speed_ok=bool(lift)))
     ghost_ok = rest == "top" or (ghost_bottom and exercise in GHOST_BOTTOM_LIFTS)
     if GHOST_ROM and channel == "pos" and ghost_ok and prof["bouts"] == 1 and len(reps) >= 4:
         # A slow rep (>= ~4 s, heavy squats and deadlifts) sits at the low edge of the
@@ -491,16 +600,22 @@ def analyze_set(data, t0, t1, exercise, fs=100.0, placement="wrist", profile=Non
         real = [r for r in reps if r.rom >= GHOST_ROM * ref]
         slow = len(real) >= 3 and float(np.median(np.diff([r.t_turn for r in real]))) >= GHOST_MIN_PERIOD_S
         if slow and len(real) < len(reps):
+            travel_v = [v for r, v in zip(reps, travel_v) if r.rom >= GHOST_ROM * ref]
             reps = real
             for n, r in enumerate(reps, 1):
                 r.n = n
             turns = np.array([int(np.argmin(np.abs(t - r.t_turn))) for r in reps], int)
     if len(reps) >= 3:
         rom = np.median([r.rom for r in reps])
-        mvm = np.median([r.mean_velocity for r in reps])
+        mvm = np.median(travel_v)
+        for r, tv in zip(reps, travel_v):
+            r.ok = bool(0.5 * rom <= r.rom <= 1.8 * rom and tv >= 0.5 * mvm)
+        seen = [r for r in reps if r.speed_ok] or reps
+        lrom, lmv = np.median([r.lift_rom for r in seen]), np.median([r.mean_velocity for r in seen])
         for r in reps:
-            r.ok = bool(0.5 * rom <= r.rom <= 1.8 * rom and r.mean_velocity >= 0.5 * mvm)
-    out = {"exercise": exercise, "channel": channel, "rest": rest, "t": t, "pos": pos,
+            # never dropped for being slow: a grinding last rep is the one that matters
+            r.speed_ok = bool(r.speed_ok and 0.5 * lrom <= r.lift_rom <= 1.8 * lrom and r.mean_velocity <= 2.5 * lmv)
+    out = {"exercise": exercise, "channel": channel, "rest": rest, "t": t, "pos": pos, "height": height,
            "chan": chan, "a_up": a_f,
            "turns": turns, "reps": [asdict(r) for r in reps], "rep_count": len(reps)}
     if prof.get("floor") and extend and "acc" in data and "grav" in data:
@@ -509,7 +624,7 @@ def analyze_set(data, t0, t1, exercise, fs=100.0, placement="wrist", profile=Non
         # cost readiness 29.3 -> 23.2%, and over the rep chain alone it fixed 3 deadlift
         # sets and broke 3 (2026-11-29), so cycles stay the count there.
         out["floor_reps"] = len(floor_contacts(data, t0, t1))
-    good = [r for r in reps if r.ok]
+    good = [r for r in reps if r.speed_ok]
     if good:
         mv = np.array([r.mean_velocity for r in good])
         if prof["bouts"] > 1:
@@ -547,7 +662,7 @@ def rep_shape(data, reps, fs=25.0, n=SHAPE_POINTS):
     d = resample(data, ok[0]["t_start"] - 2, ok[-1]["t_end"] + 2, fs, pad=0)
     t = d["t"]
     g = d["grav"] / np.linalg.norm(d["grav"], axis=1, keepdims=True)
-    p = position(vertical_acceleration(d["acc"], d["grav"]), fs)
+    p = counting_signal(vertical_acceleration(d["acc"], d["grav"]), fs)
     w = d.get("gyro", np.zeros_like(g))
     curves = []
     for r in ok:
@@ -578,7 +693,7 @@ def set_features(data, t0, t1, fs=50.0):
     gm_u = gm / np.linalg.norm(gm)
     ang = np.degrees(np.arccos(np.clip(g_hat @ gm_u, -1, 1)))
     a_up = vertical_acceleration(acc, grav)
-    a_h = acc + a_up[:, None] * g_hat          # remove vertical component
+    a_h = acc - a_up[:, None] * g_hat          # remove vertical component
     gyro = d.get("gyro", np.zeros_like(acc))
     grms = np.sqrt((gyro ** 2).mean(0))
     pos = position(a_up, fs)

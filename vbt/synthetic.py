@@ -26,5 +26,6 @@ def synth_set(n_reps=5, rom=0.5, conc_s=(0.7, 1.1), ecc_s=1.2, pause_s=0.6,
     # constant random wrist tilt: gravity direction in device frame
     g_dir = rng.normal(size=3); g_dir /= np.linalg.norm(g_dir)
     grav = np.tile(g_dir * G, (len(t), 1))
-    acc = (-a_up)[:, None] * g_dir[None, :] + rng.normal(0, noise * G, (len(t), 3))
+    # Apple's sign: user acceleration points against the movement (vbt.core.vertical_acceleration)
+    acc = a_up[:, None] * g_dir[None, :] + rng.normal(0, noise * G, (len(t), 3))
     return {"t": t, "acc": acc, "grav": grav}, np.array(true_mv)

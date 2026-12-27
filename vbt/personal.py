@@ -66,13 +66,13 @@ def build_evidence(d, data, log_sets, windows, placement="wrist", fs=50.0):
             if placement == "bar" and ch != "pos":
                 continue
             reps = analyze_set(data, w["t_start"], w["t_end"], key, fs=fs, placement=placement,
-                               profile=prof, ghost_bottom=False)["reps"]
+                               profile=prof, ghost_bottom=False, upright=False, speeds=False)["reps"]
             trials[f"{ch}/{rest}"] = {"err": _count_error(reps, s["reps"], base["bouts"]), "n": len(reps)}
         # Evidence keeps every cycle of a deadlift (no ghost rejection): measured 2026-11-22
         # over 3 checked workouts, prototypes from ghost-trimmed deadlift spans cost sensor-only
         # readiness 26.9 -> 23.9% (Nov 22 set 7 named leg curl), while rejection at counting
         # time helps (25.4 -> 26.9%). Revisit when more deadlift sets are checked.
-        gen = analyze_set(data, w["t_start"], w["t_end"], key, fs=fs, placement=placement, ghost_bottom=False)
+        gen = analyze_set(data, w["t_start"], w["t_end"], key, fs=fs, placement=placement, ghost_bottom=False, upright=False)
         reps = gen["reps"]
         span = (reps[0]["t_start"], reps[-1]["t_end"]) if reps else (w["t_start"], w["t_end"])
         f = set_features(data, *span)

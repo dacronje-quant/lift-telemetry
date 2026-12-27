@@ -21,9 +21,19 @@ def _bp(x, fs, lo, hi):
 
 
 def vertical_acceleration(acc, grav):
-    """Project user acceleration onto 'up' (opposite of gravity). No quaternions needed."""
+    """How fast the sensor speeds up *upwards* (m/s^2). No quaternions needed.
+
+    The canonical frame is Apple's: an accelerometer at rest reads the direction of gravity
+    (-1 g on the axis pointing up), i.e. minus the specific force. User acceleration carries
+    the same minus sign, so it points AGAINST the movement and its component along gravity
+    (down) is the upward acceleration. Until 2026-12-27 this had the opposite sign: "concentric"
+    speeds were the lowering phase. Proof on the user's own checked sets, without relying on
+    any convention: with the old sign all 19 squats started by going up, the bar was rising
+    just before 62 of 64 deadlift floor contacts, and hand height ran against the forearm's
+    swing in 11 of 11 curl sets (median correlation -0.96).
+    """
     g_hat = grav / np.linalg.norm(grav, axis=1, keepdims=True)
-    return -np.einsum("ij,ij->i", acc, g_hat)
+    return np.einsum("ij,ij->i", acc, g_hat)
 
 
 def detect_reps(t, a_up, fs=100.0, min_rep_s=0.8, min_rom_m=0.10):

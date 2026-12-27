@@ -24,7 +24,7 @@ import numpy as np
 from scipy.signal import find_peaks
 
 from .core import vertical_acceleration
-from .workout import (PROFILES, resample, position, _bp, analyze_set, set_features,
+from .workout import (PROFILES, resample, counting_signal, _bp, analyze_set, set_features,
                       FEATURES, split_bouts, profile_for)
 
 
@@ -70,7 +70,7 @@ def candidate_runs(data, fs=25.0, pos_prom_m=0.08, grav_prom=0.12, min_len=3, de
     d = resample(data, data["t"][0], data["t"][-1], fs, pad=0)
     t = d["t"]
     g_hat = d["grav"] / np.linalg.norm(d["grav"], axis=1, keepdims=True)
-    sigs = {"pos": (position(vertical_acceleration(d["acc"], d["grav"]), fs), pos_prom_m)}
+    sigs = {"pos": (counting_signal(vertical_acceleration(d["acc"], d["grav"]), fs), pos_prom_m)}
     for i, ax in enumerate("xyz"):
         sigs["g" + ax] = (_bp(g_hat[:, i], fs, 0.1, 2.0), grav_prom)
     runs = []
@@ -137,7 +137,7 @@ def _window_score(data, t0, t1, logged, ex, cache, fs, placement="wrist", profil
     sig = (prof["channel"], prof["rest"], prof["bouts"], prof["conc"])
     key = (round(t0, 2), round(t1, 2), sig)
     if key not in cache:
-        cache[key] = analyze_set(data, t0, t1, ex, fs=fs, placement=placement, profile=prof)["reps"]
+        cache[key] = analyze_set(data, t0, t1, ex, fs=fs, placement=placement, profile=prof, upright=False, speeds=False)["reps"]
     reps = cache[key]
     target = max(1, logged * prof["bouts"])
     n = len(reps)

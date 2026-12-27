@@ -58,7 +58,7 @@ def _blocks(data, fs=25.0, gap_s=1.5):
 
 def _count(data, a, b, key, placement, fs):
     """Generic rep signal for the exercise (see infer_sets: learned signals are log-guided only)."""
-    return analyze_set(data, a, b, key, fs=fs, placement=placement, profile=None, extend=0)
+    return analyze_set(data, a, b, key, fs=fs, placement=placement, profile=None, extend=0, upright=False, speeds=False)
 
 
 def _quality(reps):

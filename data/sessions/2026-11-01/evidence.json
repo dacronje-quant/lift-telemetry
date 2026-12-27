@@ -2,7 +2,7 @@
 "session": "2026-11-01",
 "placement": "wrist",
 "sets_hash": "bff5ec83e402",
-"code_hash": "177ef27b0b68",
+"code_hash": "15375a141ff1",
 "features": [
 "g_x",
 "g_y",
@@ -175,8 +175,8 @@
 "rep_s": 1.73,
 "rom_m": 0.3988233718322981,
 "rotation_deg": 11.199257330696565,
-"mean_velocity": 0.4492982601820974,
-"velocity_loss_pct": 6.367845290736426
+"mean_velocity": 0.7497440471848069,
+"velocity_loss_pct": 1.668730223013545
 },
 {
 "index": 2,
@@ -331,8 +331,8 @@
 "rep_s": 2.42,
 "rom_m": 0.38479104474759296,
 "rotation_deg": 11.674171107617035,
-"mean_velocity": 0.3573280607190069,
-"velocity_loss_pct": 20.11184026938327
+"mean_velocity": 0.5268040043728012,
+"velocity_loss_pct": 23.5142290660255
 },
 {
 "index": 3,
@@ -487,8 +487,8 @@
 "rep_s": 2.58,
 "rom_m": 0.3947619143361508,
 "rotation_deg": 11.123250200315109,
-"mean_velocity": 0.30256418206862645,
-"velocity_loss_pct": 17.76058352125528
+"mean_velocity": 0.5151330223898919,
+"velocity_loss_pct": 20.152857933612097
 },
 {
 "index": 4,
@@ -643,8 +643,8 @@
 "rep_s": 3.23,
 "rom_m": 0.45247151723160906,
 "rotation_deg": 13.286623809500897,
-"mean_velocity": 0.22821331610703377,
-"velocity_loss_pct": 5.571887578463568
+"mean_velocity": 0.3051087963042713,
+"velocity_loss_pct": 35.622414125158386
 },
 {
 "index": 5,
@@ -799,8 +799,8 @@
 "rep_s": 3.04,
 "rom_m": 0.47627804001435825,
 "rotation_deg": 13.107943046638079,
-"mean_velocity": 0.3837426209801697,
-"velocity_loss_pct": 3.806591795727378
+"mean_velocity": 0.7772609924817508,
+"velocity_loss_pct": 13.914655654991176
 },
 {
 "index": 6,
@@ -955,8 +955,8 @@
 "rep_s": 3.04,
 "rom_m": 0.6689375336229924,
 "rotation_deg": 15.518355688452765,
-"mean_velocity": 0.4924675183227145,
-"velocity_loss_pct": 6.0267783410840465
+"mean_velocity": 0.6755576276195009,
+"velocity_loss_pct": 6.070712327550227
 },
 {
 "index": 7,
@@ -1111,8 +1111,8 @@
 "rep_s": 4.1,
 "rom_m": 1.395783618740369,
 "rotation_deg": 14.911331066020189,
-"mean_velocity": 0.4212089927667055,
-"velocity_loss_pct": 11.814157181971117
+"mean_velocity": 0.5866073494090538,
+"velocity_loss_pct": 6.370735299171272
 },
 {
 "index": 8,
@@ -1267,8 +1267,8 @@
 "rep_s": 4.0,
 "rom_m": 1.2919118891338628,
 "rotation_deg": 14.837103433942394,
-"mean_velocity": 0.43615945710223514,
-"velocity_loss_pct": 13.396102562389991
+"mean_velocity": 0.5724466159165083,
+"velocity_loss_pct": 8.918914099892884
 },
 {
 "index": 9,
@@ -1423,7 +1423,7 @@
 "rep_s": 2.21,
 "rom_m": 0.4780918855568797,
 "rotation_deg": 5.005853098179367,
-"mean_velocity": 0.44325655136257414,
+"mean_velocity": 0.5725034205221146,
 "velocity_loss_pct": null
 },
 {
@@ -1579,7 +1579,7 @@
 "rep_s": 1.93,
 "rom_m": 0.47253774075364474,
 "rotation_deg": 5.540348922129063,
-"mean_velocity": 0.4735677519056876,
+"mean_velocity": 0.6194765737812633,
 "velocity_loss_pct": null
 },
 {
@@ -1735,7 +1735,7 @@
 "rep_s": 1.82,
 "rom_m": 0.4596918683009513,
 "rotation_deg": 4.927452630135667,
-"mean_velocity": 0.49352209759650334,
+"mean_velocity": 0.6240691662813501,
 "velocity_loss_pct": null
 },
 {
@@ -1891,8 +1891,8 @@
 "rep_s": 2.42,
 "rom_m": 0.651778979628877,
 "rotation_deg": 13.379371581133986,
-"mean_velocity": 0.4385902155595343,
-"velocity_loss_pct": 1.4457457808641023
+"mean_velocity": 0.7755139394228514,
+"velocity_loss_pct": 28.223751485280207
 },
 {
 "index": 13,
@@ -2047,8 +2047,8 @@
 "rep_s": 2.33,
 "rom_m": 0.6146016020072883,
 "rotation_deg": 14.620579551241878,
-"mean_velocity": 0.48757053477833123,
-"velocity_loss_pct": 8.607519613378075
+"mean_velocity": 0.6903508866582633,
+"velocity_loss_pct": 8.512329932862459
 },
 {
 "index": 14,
@@ -2203,8 +2203,8 @@
 "rep_s": 2.34,
 "rom_m": 0.5930395963337691,
 "rotation_deg": 15.083678582503966,
-"mean_velocity": 0.447288702072597,
-"velocity_loss_pct": 44.8184145908517
+"mean_velocity": 0.7084000758680642,
+"velocity_loss_pct": 28.127858356269428
 },
 {
 "index": 15,
@@ -2359,8 +2359,8 @@
 "rep_s": 1.72,
 "rom_m": 0.25704063882714784,
 "rotation_deg": 48.93451505265127,
-"mean_velocity": 0.289477089411074,
-"velocity_loss_pct": 15.412327211377825
+"mean_velocity": 0.50893354686233,
+"velocity_loss_pct": 21.534988721345623
 },
 {
 "index": 16,
@@ -2515,8 +2515,8 @@
 "rep_s": 2.1,
 "rom_m": 0.27484050146637434,
 "rotation_deg": 51.16449476894685,
-"mean_velocity": 0.2672232701699912,
-"velocity_loss_pct": 28.888004652657813
+"mean_velocity": 0.44030315247150553,
+"velocity_loss_pct": 28.519460209684414
 },
 {
 "index": 17,
@@ -2671,8 +2671,8 @@
 "rep_s": 2.36,
 "rom_m": 0.27040661318064474,
 "rotation_deg": 47.55881324827622,
-"mean_velocity": 0.23900253748555814,
-"velocity_loss_pct": 31.04068405198109
+"mean_velocity": 0.478640636625632,
+"velocity_loss_pct": 35.55218667470211
 },
 {
 "index": 18,
@@ -2827,8 +2827,8 @@
 "rep_s": 2.2300000000000004,
 "rom_m": 0.482734389599198,
 "rotation_deg": 71.79922500604934,
-"mean_velocity": 0.5093566648891177,
-"velocity_loss_pct": 10.038033897518249
+"mean_velocity": 0.4945083376520924,
+"velocity_loss_pct": 30.98022380030065
 },
 {
 "index": 19,
@@ -2983,8 +2983,8 @@
 "rep_s": 3.34,
 "rom_m": 0.4185157462800729,
 "rotation_deg": 80.99329407077451,
-"mean_velocity": 0.45097175002912326,
-"velocity_loss_pct": 7.755401741888729
+"mean_velocity": 0.5001171592160849,
+"velocity_loss_pct": 18.5598416641813
 },
 {
 "index": 20,
@@ -3139,8 +3139,8 @@
 "rep_s": 3.5,
 "rom_m": 0.39037959548546247,
 "rotation_deg": 79.60632776141767,
-"mean_velocity": 0.37427532779547484,
-"velocity_loss_pct": 2.9542370662515838
+"mean_velocity": 0.434168437634918,
+"velocity_loss_pct": 28.702098408868373
 },
 {
 "index": 21,
@@ -3294,9 +3294,9 @@
 "n_clean": 8,
 "rep_s": 1.77,
 "rom_m": 0.7084172358784808,
-"rotation_deg": 49.62793716726189,
-"mean_velocity": 0.7869898126838324,
-"velocity_loss_pct": 2.396886133323668
+"rotation_deg": 49.62793716726181,
+"mean_velocity": 0.9395073439628601,
+"velocity_loss_pct": 10.900347322793904
 },
 {
 "index": 22,
@@ -3451,8 +3451,8 @@
 "rep_s": 2.08,
 "rom_m": 0.7516688867173308,
 "rotation_deg": 59.92145460225278,
-"mean_velocity": 0.7557290643200921,
-"velocity_loss_pct": 8.729365705173455
+"mean_velocity": 0.9102634613906257,
+"velocity_loss_pct": 1.2305781148686281
 }
 ]
 }
