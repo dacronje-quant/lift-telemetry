@@ -43,6 +43,14 @@ from scipy.integrate import cumulative_trapezoid
 from scipy.signal import butter, sosfiltfilt
 
 from .core import vertical_acceleration
+from .head_motion import (
+    HEAD_FP_CHANNELS,
+    HEAD_FP_STEP,
+    has_head,
+    head_channels,
+    head_features,
+    head_prior_penalty,
+)
 from .io import is_excluded
 from .workout import PROFILES, canonical_name, exercise_key, same_exercise
 
@@ -174,12 +182,59 @@ def window_print(ch, t0, t1):
     return fingerprint(x[(t >= t0) & (t <= t1)])
 
 
+def window_print_with_head(ch, head_ch, t0, t1):
+    """Synchronized wrist (16x7) + AirPods (16x4) fingerprint over [t0, t1]."""
+    t, x = ch
+    m = (t >= t0) & (t <= t1)
+    xw = x[m]
+    if head_ch is None:
+        return fingerprint(xw)
+    xh = head_ch[m]
+    d = _period(xw)
+    n = len(xw)
+    if d is None or n < 2 * d or len(xh) != n:
+        return fingerprint(xw)
+    starts = np.arange(n - d)
+    pos = starts[:, None] + np.linspace(0, d, POINTS, endpoint=False)[None]
+    i0 = pos.astype(int)
+    f = (pos - i0)[..., None]
+    pieces_w = (xw[i0] * (1 - f) + xw[np.minimum(i0 + 1, n - 1)] * f).reshape(len(starts), -1)
+    pieces_h = (xh[i0] * (1 - f) + xh[np.minimum(i0 + 1, n - 1)] * f).reshape(len(starts), -1)
+    energy = (pieces_w ** 2).sum(1)
+    seed = int(np.argmin(((pieces_w[:-d] - pieces_w[d:]) ** 2).sum(1))) if len(starts) > d else 0
+    rep = pieces_w[seed]
+    chosen = [seed]
+    for _ in range(3):
+        far = np.sqrt(np.maximum(energy - 2 * pieces_w @ rep + rep @ rep, 0) / pieces_w.shape[1])
+        keep, used = [], np.zeros(len(starts), bool)
+        for i in np.argsort(far):
+            if used[i]:
+                continue
+            keep.append(i)
+            used[max(0, i - int(0.7 * d)):i + int(0.7 * d) + 1] = True
+            if len(keep) >= max(2, int(0.8 * n / d)):
+                break
+        limit = 1.8 * np.median(far[keep]) + 1e-6
+        chosen = [i for i in keep if far[i] <= limit] or keep
+        rep = pieces_w[chosen].mean(0)
+    hrep = pieces_h[chosen].mean(0).reshape(POINTS, len(HEAD_FP_CHANNELS))
+    return {"shape": rep.reshape(POINTS, -1), "head_shape": hrep, "period_s": d / FS}
+
+
 def encode(shape):
     return base64.b64encode(np.clip(np.round(shape * STEP), -127, 127).astype(np.int8).tobytes()).decode()
 
 
 def decode(text):
     return np.frombuffer(base64.b64decode(text), np.int8).reshape(POINTS, len(CHANNELS)) / STEP
+
+
+def encode_head(shape):
+    return base64.b64encode(np.clip(np.round(shape * HEAD_FP_STEP), -127, 127).astype(np.int8).tobytes()).decode()
+
+
+def decode_head(text):
+    return np.frombuffer(base64.b64decode(text), np.int8).reshape(POINTS, len(HEAD_FP_CHANNELS)) / HEAD_FP_STEP
 
 
 # ------------------------------------------------------------------ database
@@ -189,6 +244,9 @@ def _source_hash(d):
     for name in ("sets.json", "log.json"):
         if (Path(d) / name).exists():
             h.update((Path(d) / name).read_bytes())
+    hp = Path(d) / "head_25hz.csv.gz"
+    if hp.exists():
+        h.update(f"head:{hp.stat().st_size}".encode())
     return h.hexdigest()[:12]
 
 
@@ -221,13 +279,18 @@ def refresh(root=SESSIONS, path=None):
         prints = []
         if usable(data, (meta.get("sensor_info") or {}).get("placement") or "wrist"):
             ch = channels(data)
+            h_ch = head_channels(data["head"], ch[0]) if has_head(data) else None
             for i, (s, w) in enumerate(zip(logged_sets(log), json.loads(sj.read_text())["sets"]), 1):
                 if w.get("skipped") or w.get("unsure") or w.get("t_start") is None:
                     continue
-                p = window_print(ch, w["t_start"], w["t_end"])
+                use_h = h_ch is not None and has_head(data, w["t_start"], w["t_end"])
+                p = window_print_with_head(ch, h_ch if use_h else None, w["t_start"], w["t_end"])
                 if p:
-                    prints.append({"set": i, "exercise": s["exercise"], "kg": s.get("kg"), "reps": s["reps"],
-                                   "period_s": round(p["period_s"], 2), "shape": encode(p["shape"])})
+                    item = {"set": i, "exercise": s["exercise"], "kg": s.get("kg"), "reps": s["reps"],
+                            "period_s": round(p["period_s"], 2), "shape": encode(p["shape"])}
+                    if p.get("head_shape") is not None:
+                        item["head_shape"] = encode_head(p["head_shape"])
+                    prints.append(item)
         new[d.name] = {"source": src, "prints": prints}
         rebuilt.append(d.name)
     if rebuilt or set(old) != set(new):
@@ -244,7 +307,7 @@ def refresh(root=SESSIONS, path=None):
 
 
 class Library:
-    """Fingerprints in memory, ready to compare. rows: (session, set, exercise, shape, period_s)."""
+    """Fingerprints in memory, ready to compare. rows: (session, set, exercise, shape, period_s[, head_shape])."""
 
     def __init__(self, rows):
         self.rows = rows
@@ -258,6 +321,18 @@ class Library:
         self.shape = np.array([r[3] for r in rows], float).reshape(len(rows), POINTS, len(CHANNELS))
         self._fft = np.fft.rfft(self.shape, axis=1)
         self._energy = (self.shape ** 2).sum((1, 2))
+        self.has_head = np.array([len(r) > 5 and r[5] is not None for r in rows], bool)
+        if self.has_head.any():
+            self.head_shape = np.array([
+                r[5] if (len(r) > 5 and r[5] is not None) else np.zeros((POINTS, len(HEAD_FP_CHANNELS)))
+                for r in rows
+            ], float)
+            self._h_fft = np.fft.rfft(self.head_shape, axis=1)
+            self._h_energy = (self.head_shape ** 2).sum((1, 2))
+        else:
+            self.head_shape = None
+            self._h_fft = None
+            self._h_energy = None
         self._limits = {}
 
     def __len__(self):
@@ -267,17 +342,36 @@ class Library:
         """This library's name for an exercise, or None when it has never seen it."""
         return next((n for n in self.names if same_exercise(n, exercise)), None)
 
-    def distances(self, shape, keep=slice(None)):
-        """RMS difference to every stored print, each at its best circular shift."""
+    def _distances_and_shifts(self, shape, keep=slice(None)):
         f = np.conj(np.fft.rfft(shape, axis=0))
-        overlap = np.fft.irfft((f[None] * self._fft[keep]).sum(2), POINTS, axis=1).max(1)
+        corr = np.fft.irfft((f[None] * self._fft[keep]).sum(2), POINTS, axis=1)
+        shift = corr.argmax(1)
+        overlap = corr[np.arange(len(shift)), shift]
         d2 = (shape ** 2).sum() + self._energy[keep] - 2 * overlap
-        return np.sqrt(np.maximum(d2, 0) / shape.size)
+        return np.sqrt(np.maximum(d2, 0) / shape.size), shift
 
-    def rank(self, shape, keep=None):
+    def distances(self, shape, keep=slice(None), head_shape=None):
+        """RMS difference to every stored print, each at its best circular shift."""
+        if head_shape is None or not self.has_head.any():
+            f = np.conj(np.fft.rfft(shape, axis=0))
+            overlap = np.fft.irfft((f[None] * self._fft[keep]).sum(2), POINTS, axis=1).max(1)
+            d2 = (shape ** 2).sum() + self._energy[keep] - 2 * overlap
+            return np.sqrt(np.maximum(d2, 0) / shape.size)
+        dw, shift = self._distances_and_shifts(shape, keep)
+        h_mask = self.has_head[keep]
+        if not h_mask.any():
+            return dw
+        fh = np.conj(np.fft.rfft(head_shape, axis=0))
+        hcorr = np.fft.irfft((fh[None] * self._h_fft[keep]).sum(2), POINTS, axis=1)
+        h_ov = hcorr[np.arange(len(shift)), shift]
+        hd2 = (head_shape ** 2).sum() + self._h_energy[keep] - 2 * h_ov
+        dh = np.sqrt(np.maximum(hd2, 0) / head_shape.size)
+        return np.where(h_mask, 0.70 * dw + 0.30 * dh, dw)
+
+    def rank(self, shape, keep=None, head_shape=None):
         """[(distance, exercise)], nearest first."""
         keep = np.ones(len(self), bool) if keep is None else keep
-        d, lab = self.distances(shape, keep), self.label[keep]
+        d, lab = self.distances(shape, keep, head_shape=head_shape), self.label[keep]
         return sorted((float(np.sort(d[lab == c])[:NEIGHBOURS].mean()), str(c)) for c in set(lab))
 
     def limit(self, pct):
@@ -311,17 +405,25 @@ class Library:
         return out
 
 
+# Distances with and without a head shape sit on different scales, so one AirPods workout among
+# watch-only ones would favour or handicap whatever was trained that day.
+MIN_HEAD_WORKOUTS = 2
+
+
 def load(root=SESSIONS, exclude=None, path=None):
     """The library without session `exclude`, or None when it knows fewer than 2 exercises."""
-    rows = [(sid, p["set"], p["exercise"], decode(p["shape"]), p["period_s"])
+    rows = [(sid, p["set"], p["exercise"], decode(p["shape"]), p["period_s"],
+             decode_head(p["head_shape"]) if p.get("head_shape") else None)
             for sid, v in _read(path or _db_path(root)).items() if sid != exclude and not is_excluded(Path(root) / sid)
             for p in v["prints"]]
+    if len({r[0] for r in rows if r[5] is not None}) < MIN_HEAD_WORKOUTS:
+        rows = [(*r[:5], None) for r in rows]
     lib = Library(rows) if rows else None
     return lib if lib and len(lib.names) >= 2 else None
 
 
 # ------------------------------------------------------------------ using it
-def match(lib, ch, t0, t1):
+def match(lib, ch, t0, t1, data=None):
     """What is the movement in [t0, t1]?
 
     Returns {"exercise": name or None, "verdict": "match" / "lookalike" / "unknown",
@@ -330,10 +432,17 @@ def match(lib, ch, t0, t1):
     in this lift, so idling looks the same (leg curl). "unknown": further from
     everything stored than your own sets are from day to day. None when nothing repeats.
     """
-    p = window_print(ch, t0, t1)
+    hf = head_features(data, t0, t1) if (data is not None and has_head(data, t0, t1)) else None
+    if hf is not None:
+        h_ch = head_channels(data["head"], ch[0])
+        p = window_print_with_head(ch, h_ch, t0, t1)
+    else:
+        p = window_print(ch, t0, t1)
     if p is None:
         return None
-    near = lib.rank(p["shape"])
+    near = lib.rank(p["shape"], head_shape=p.get("head_shape"))
+    if hf is not None:
+        near = sorted((d + head_prior_penalty(hf, exercise_key(c), c), c) for d, c in near)
     d = near[0][0]
     if d > CYCLE_LIMIT * lib.limit(95):
         verdict = "unknown"

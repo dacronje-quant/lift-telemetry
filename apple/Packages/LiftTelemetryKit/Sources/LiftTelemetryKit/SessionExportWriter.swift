@@ -51,6 +51,7 @@ public final class SessionExportWriter {
         "accelerationX", "accelerationY", "accelerationZ",
         "quaternionW", "quaternionX", "quaternionY", "quaternionZ"
     ]
+    public static let headphoneHeader = motionHeader + ["devicelocation"]
     public static let heartRateHeader = ["time", "seconds_elapsed", "bpm"]
     public static let metadataHeader = [
         "version", "device name", "recording epoch time", "recording time",
@@ -64,6 +65,8 @@ public final class SessionExportWriter {
     private let metadata: RecordingMetadata
     private let motion: CSVFile
     private let heartRate: CSVFile
+    private var headphone: CSVFile?
+    private var headphoneOriginTimestamp: TimeInterval?
     private var isFinished = false
 
     /// - Parameters:
@@ -117,14 +120,40 @@ public final class SessionExportWriter {
         try heartRate.append([epochNanoseconds(elapsed), String(elapsed), String(sample.bpm)])
     }
 
+    public func append(_ sample: HeadphoneMotionSample, at date: Date = .now) throws {
+        guard !isFinished else { throw SessionExportError.alreadyFinished }
+        if headphone == nil {
+            headphone = try CSVFile(
+                url: directory.appendingPathComponent("Headphone.csv"),
+                header: Self.headphoneHeader
+            )
+            headphoneOriginTimestamp = sample.timestamp - date.timeIntervalSince(startedAt)
+        }
+        let elapsed = sample.timestamp - (headphoneOriginTimestamp ?? originTimestamp)
+        let rotation = sample.rotationRate
+        let gravity = sample.gravity
+        let acceleration = sample.userAcceleration
+        let quaternion = sample.quaternion
+        let values = [
+            elapsed,
+            rotation.x, rotation.y, rotation.z,
+            gravity.x, gravity.y, gravity.z,
+            acceleration.x, acceleration.y, acceleration.z,
+            quaternion.w, quaternion.x, quaternion.y, quaternion.z
+        ]
+        guard values.allSatisfy(\.isFinite) else { return }
+        try headphone?.append([epochNanoseconds(elapsed)] + values.map { String($0) } + [sample.sensorLocation])
+    }
+
     /// Persists buffered rows without ending the recording.
     public func flush() throws {
         guard !isFinished else { throw SessionExportError.alreadyFinished }
         try motion.flush()
         try heartRate.flush()
+        try headphone?.flush()
     }
 
-    /// Writes metadata and the log, closes sensor files, and returns all four URLs.
+    /// Writes metadata and the log, closes sensor files, and returns all written URLs.
     @discardableResult
     public func finish(log: SessionLog) throws -> [URL] {
         try flush()
@@ -142,7 +171,10 @@ public final class SessionExportWriter {
         isFinished = true
         try motion.close()
         try heartRate.close()
-        return [motion.url, heartRate.url, metadataURL, logURL]
+        try headphone?.close()
+        var urls = [motion.url, heartRate.url, metadataURL, logURL]
+        if let headphone { urls.append(headphone.url) }
+        return urls
     }
 
     private func epochNanoseconds(_ elapsed: TimeInterval) -> String {
@@ -155,6 +187,7 @@ public final class SessionExportWriter {
         formatter.locale = Locale(identifier: "en_US_POSIX")
         formatter.timeZone = metadata.timeZone
         formatter.dateFormat = "yyyy-MM-dd_HH-mm-ss"
+        let sensors = headphone == nil ? "WristMotion|HeartRate" : "WristMotion|HeartRate|Headphone"
         return [
             "1",
             metadata.deviceName,
@@ -164,7 +197,7 @@ public final class SessionExportWriter {
             metadata.platform,
             metadata.appVersion,
             metadata.deviceID,
-            "WristMotion|HeartRate",
+            sensors,
             String(1_000 / metadata.sampleRateHz),
             "false",
             metadata.platformVersion

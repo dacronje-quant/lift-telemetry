@@ -122,6 +122,7 @@ Other watch models can run the same shortcut from the Shortcuts app or a complic
 | File | Columns or contents |
 | --- | --- |
 | `WristMotion.csv` | `time,seconds_elapsed,rotationRateX,rotationRateY,rotationRateZ,gravityX,gravityY,gravityZ,accelerationX,accelerationY,accelerationZ,quaternionW,quaternionX,quaternionY,quaternionZ` |
+| `Headphone.csv` (optional, AirPods) | Same as `WristMotion.csv` plus `devicelocation` (`left`/`right`/`default`), captured on iPhone via `CMHeadphoneMotionManager` (`HeadphoneMotionTracker.swift`) |
 | `HeartRate.csv` | `time,seconds_elapsed,bpm` |
 | `Metadata.csv` | `version,device name,recording epoch time,recording time,recording timezone,platform,appVersion,device id,sensors,sampleRateMs,standardisation,platform version` |
 | `log.json` | Session, set and rep data with snake_case keys |

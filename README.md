@@ -15,9 +15,20 @@ Anything that logs a 3-axis accelerometer at ≥ 25 Hz works; a gyroscope makes 
 more accurate. Supported setups (Apple Watch is validated on a real session; the generic IMU path
 on that watch's raw accelerometer and on synthetic data; the phone path is not yet tested on a real
 recording):
-* **Apple Watch + Sensor Logger** (free): enable *Wrist Motion*, 100 Hz, export CSV/zip.
+* **Apple Watch + Sensor Logger** (free): enable *Wrist Motion* (100 Hz) + *Heart Rate* (keeps the
+  watch active in the background), export CSV/zip.
 * **Phone + Sensor Logger** (iOS/Android): Accelerometer, Gravity, Gyroscope. Strap it to the
   forearm or clip it to the bar.
+* **AirPods next to the watch** (second sensor; first used 2026-12-31): start the recording **on the
+  iPhone**, not on the watch, with *Headphone Motion*, *Wrist Motion* and *Heart Rate* on, and keep the
+  phone nearby. Leave *Standardise Units & Frames* off. AirPods motion in the export is picked up by
+  itself. Recorded separately: `--airpods airpods.zip` with `pipeline new`, or
+  `python -m vbt.pipeline add-airpods <id> --airpods airpods.zip` for a stored workout (the clocks are
+  lined up from the timestamps). They show how the head was held (lying, upright, hinging) and moved, which
+  helps tell lifts apart (`vbt/head_motion.py`), and count lifts where the body moves a second time
+  (`vbt/head.py`). The watch's count is kept until AirPods beat it on two checked workouts
+  (`python -m vbt.head`); pull-ups and dips, where the wrist stays still, are counted from AirPods.
+* **AirPods alone**: `--placement head`. Only lifts where the body moves can be counted.
 * **Any IMU / other app**: a CSV with a time column and acc x/y/z (+ gyro x/y/z). Pass
   `--accel-convention gravity` if the device reads −1 g on the axis pointing up at rest (Apple),
   otherwise the default `specific_force` (+1 g up; Android and most IMUs) applies.
@@ -57,13 +68,15 @@ those have no reps and get dropped.
 
 ## One workout → one report
 ```bash
-python -m vbt.pipeline new --sensor recording.zip --log workout.txt     # ingest + detect + analyse + HTML
+python -m vbt.pipeline new --sensor recording.zip --log workout.txt     # ingest + detect + analyse + HTML (auto-detects Headphone.csv inside zip)
+python -m vbt.pipeline new --sensor watch.zip --airpods airpods.zip --log workout.txt  # separate Watch + AirPods exports
+python -m vbt.pipeline add-airpods 2026-12-31 --airpods airpods.zip # attach AirPods to an existing session
 python -m vbt.pipeline review 2026-11-01 review.png                    # rep-marker grid for a quick check
 python -m vbt.pipeline run --all                                       # re-run everything after a code change
 python -m vbt.evaluate --record                                        # benchmark vs human-checked sessions
 ```
 * `data/sessions/<id>/`: `log.json` + `log_source.*` (normalised and original log), `sensor_25hz.csv.gz`
-  (canonical 25 Hz motion table),
+  (canonical 25 Hz wrist motion table), optional `head_25hz.csv.gz` (25 Hz AirPods head motion on the same clock),
   `meta.json`, `sets.json` (set windows: `auto` or human `reviewed`/`manual`), `notes.json`
   (optional commentary), `analysis.json` (compact results that feed the cross-session library).
 * `reports/<id>.html`: the interactive report.

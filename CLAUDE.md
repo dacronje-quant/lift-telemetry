@@ -31,7 +31,11 @@ downstream is source-agnostic.
   pre-installs requirements.txt; Default blocks Drive.
 - Logs: prefer the Hevy API JSON (Hevy connector, `get_user_workouts`) over share text:
   supersets and exact times come with it.
-- Never commit raw sensor exports; the 25 Hz `sensor_25hz.csv.gz` is the stored copy.
+- Never commit raw sensor exports; the 25 Hz `sensor_25hz.csv.gz` (and optional `head_25hz.csv.gz` for AirPods) is the stored copy.
+- **AirPods** (optional second sensor, `head_25hz.csv.gz`, loaded as `data["head"]`): `vbt/head_motion.py` holds the
+  physics (posture, head travel, coupling to the wrist) that help place and name sets; `vbt/head.py` holds the
+  counts and the rule that AirPods must earn them. Head shapes in the fingerprints and learned head
+  features wait for 2 checked workouts with AirPods. Without AirPods nothing changes.
 - `sets.json` `source`: `auto` (detector), `reviewed`/`manual` (human-checked ground truth).
   Only mark windows reviewed after actually checking them.
 
@@ -276,3 +280,42 @@ For every new workout:
   * The unrack / re-rack cycle is now left out of the features learned from racked sets: it had
     shifted a Nov 1 bench window (IoU 0.765 -> 0.760); back to 0.765, counts unchanged.
   * User: Back Squat (Nov 7) is the same exercise as Squat (Barbell) (`data/aliases.json`).
+- 2026-12-31: AirPods as a second sensor (user will record them from now on). `vbt/head.py`,
+  `head_25hz.csv.gz` on the watch clock, `--airpods` for a separate export, an AirPods column in the
+  report. Built from Sensor Logger's docs, confirmed by the
+  first real recording the same day (next entry).
+  * AirPods never set a count until they are closer to the log than the watch over >= 2 checked workouts and
+    worse on none (`head.earned`). Reason, measured with the watch's own motion as a stand-in for the
+    head: squats exact 13 of 19 (watch 18), deadlifts 3 of 17 (watch 9); mostly +1, the unrack.
+  * Without AirPods nothing changes: all 138 sets of the 6 workouts identical.
+  * Next, once 2 workouts have them: drop the unrack cycle from the head count (fingerprint idea),
+    and try `head.travel_cm` for naming and for rejecting false sets in sensor-only mode.
+- 2026-12-31 (later): seventh workout (squat focus, 19 sets / 8 exercises, 35 min, no gaps), the first
+  with AirPods, reviewed. First look: readiness 31.6% (6/19; 13 found, 11 named).
+  * AirPods: `Headphone.csv`, 50 Hz, acceleration in g, 100% of the workout, clock lag 0.0 s, recorded
+    next to the watch from the iPhone. Squats: AirPods 6, 6, 4 vs log 6, 5, 3 (watch 5, 5, 3). They caught
+    the rep the watch missed and added one on the other two (likely the unrack). Watch keeps the count.
+  * Auto windows 15/19. The user's start / stop taps (`Annotation.csv`) settled the four leg machine sets
+    (three missed, one on walking); lateral raise 2 trimmed by hand. Taps are not read by the code yet.
+  * Leg extension and leg curl are invisible to the watch (hands on the grips: 0.20-0.45 m/s^2, every
+    other checked set >= 0.68). Learned from, they cost older workouts 5 placed sets (recall 1.00 ->
+    0.93). Fix: `library.WATCH_STILL` keeps such sets out of the exercise model; the 5 older workouts
+    are back at recall 1.00. AirPods heights gave 6-14 for 12, so no help there either.
+  * `vbt.personal` had adopted a leg curl signal 7.5 reps off on held-out sets: with no generic signal to
+    beat, anything passed. It must now be within 1 rep on average (`MAX_ERR_ALONE`). Nothing is adopted.
+  * Sensor-only readiness 45.5 -> 40.7%: this workout (31.6%) plus 3 older sets that turned (Nov 1, 14,
+    Dec 5, one each) with today's fingerprints in the library. Leaving the still sets out of the
+    fingerprints too was tried: 41.5%, but Nov 1 lost an exact count, so not kept.
+  * Reports and the learning page now declare UTF-8 (symbols were garbled when opened locally).
+  * Next: use the taps as set windows; drop the unrack cycle from the head count once 2 workouts have AirPods.
+- 2026-12-31 (later): merged the two AirPods versions (Claude's `claude/airpods`, Antigravity's
+  `feat/airpods-tracking`) on the user's request, on `claude/airpods-combined`.
+  * Same 6 checked workouts: Antigravity's alone 39.0% readiness, recall 0.930; Claude's 40.7%, 0.969; combined
+    40.7%, 0.969, worse on nothing. All 157 report counts and speeds unchanged. So the gain so far is
+    abilities, not accuracy: posture, head line in the report, attaching AirPods later, pull-ups and dips,
+    AirPods alone, iPhone app recording (Swift, never built here).
+  * `vbt/head_motion.py` is Antigravity's physics, `vbt/head.py` Claude's counts and earning rule. One loader.
+  * First test of the physics on real AirPods: right on every bench and squat set. Corrected: sensor-only
+    setup trimming cut real reps (off), leg curl does not mean a flat head, 55 deg is not lying down. Details
+    in docs/IMPROVING.md. Setup trimming in known windows is recorded and must earn the count.
+  * Fixed: the head tilt line was measured against the set itself, so lying read as 0 deg.

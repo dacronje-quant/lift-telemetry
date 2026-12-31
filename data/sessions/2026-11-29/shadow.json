@@ -1,10 +1,10 @@
 {
 "mode": "other workouts",
 "n_sets": 25,
-"trained_on_sets": 85,
+"trained_on_sets": 104,
 "found": 24,
-"false_sets": 1,
-"unmatched_found": 1,
+"false_sets": 3,
+"unmatched_found": 3,
 "named": 21,
 "n_reps_checked": 25,
 "reps_exact": 13,
@@ -217,7 +217,7 @@
 ],
 "rep_err": 3,
 "t_start": 2417.17,
-"t_end": 2447.21
+"t_end": 2451.75
 },
 {
 "set": 14,
@@ -407,8 +407,20 @@
 {
 "t_start": 1101.07,
 "t_end": 1151.97,
-"guess": "Lying Leg Curl (Machine)",
+"guess": "Leg Extension (Machine)",
 "reps": 34
+},
+{
+"t_start": 1675.09,
+"t_end": 1691.57,
+"guess": "Leg Extension (Machine)",
+"reps": 5
+},
+{
+"t_start": 2575.23,
+"t_end": 2594.03,
+"guess": "Deadlift (Barbell)",
+"reps": 5
 }
 ],
 "readiness_pct": 52.0,

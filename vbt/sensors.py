@@ -22,6 +22,10 @@ Supported sources (``fmt="auto"`` sniffs a zip, folder or file):
   When gravity isn't given it's estimated from the raw accelerometer with a
   gyro-aided complementary filter (low-pass only if there's no gyro).
 
+AirPods ("Headphone Motion" in Sensor Logger) are a second sensor worn *next to* one of
+these: ``load_headphone`` reads them, ``align_secondary_clock`` puts them on the watch's clock,
+vbt.head and vbt.head_motion use them. An AirPods-only recording works with placement "head".
+
 Accelerometer sign conventions differ: Apple reports gravity direction at rest
 ("gravity", reading -1 g on the axis pointing up), Android and most IMUs report
 specific force ("specific_force", +1 g up). Pass ``accel_convention`` when the
@@ -42,6 +46,7 @@ G = 9.80665
 QUAT = ["quaternionW", "quaternionX", "quaternionY", "quaternionZ"]
 COLS = ["rotationRateX", "rotationRateY", "rotationRateZ", "gravityX", "gravityY", "gravityZ",
         "accelerationX", "accelerationY", "accelerationZ"]
+HEAD_MS2 = 1.5      # g; see read_sensorlogger_headphone
 
 
 # ------------------------------------------------------------------ file access
@@ -93,8 +98,14 @@ def read_sensorlogger_meta(members):
     out = {"device": str(row.get("device name", "") or ""), "timezone": str(row.get("recording timezone", "") or ""),
            "platform": str(row.get("platform", "") or "").lower(), "app": "Sensor Logger",
            "app_version": str(row.get("appVersion", "") or "")}
+    if str(row.get("standardisation", "")).strip().lower() == "true":
+        out["standardised"] = True
     if "recording epoch time" in row and pd.notna(row["recording epoch time"]):
         out["start_epoch_ms"] = float(row["recording epoch time"])
+    if "standardisation" in row and pd.notna(row["standardisation"]):
+        raw_std = str(row["standardisation"]).strip().lower()
+        if raw_std in ("true", "false"):
+            out["standardised"] = raw_std == "true"
     return out
 
 
@@ -212,15 +223,150 @@ def _gyro_rad(x):
 
 
 # ------------------------------------------------------------------ readers
-def read_sensorlogger_watch(members, info):
+def _to_epoch_ns(values):
+    """Convert a numeric Unix timestamp array (ns, us, or ms) to nanoseconds, or None."""
+    arr = pd.to_numeric(pd.Series(values), errors="coerce").to_numpy(float)
+    fin = arr[np.isfinite(arr)]
+    if not len(fin):
+        return None
+    med = float(np.median(fin))
+    if med > 1e17:
+        return arr
+    if med > 1e14:
+        return arr * 1e3
+    if med > 1e11:
+        return arr * 1e6
+    return None
+
+
+def _clean_rows(t, *arrays):
+    """Drop non-finite rows, sort by monotonic time, and drop duplicate timestamps."""
+    mask = np.isfinite(t)
+    for arr in arrays:
+        if arr is None:
+            continue
+        arr_f = np.asarray(arr, float)
+        mask &= np.all(np.isfinite(arr_f), axis=1) if arr_f.ndim == 2 else np.isfinite(arr_f)
+    idx = np.flatnonzero(mask)
+    if not len(idx):
+        return idx
+    order = idx[np.argsort(t[idx], kind="mergesort")]
+    _, first = np.unique(t[order], return_index=True)
+    return order[np.sort(first)]
+
+
+def read_sensorlogger_watch(members, info, accel_convention=None):
     df = _csv(_find(members, "WristMotion.csv"))
     missing = [c for c in COLS + ["seconds_elapsed"] if c not in df.columns]
     if missing:
         raise ValueError(f"WristMotion.csv lacks {missing}")
+    grav_c, acc_c = COLS[3:6], COLS[6:9]
+    if info.get("standardised") and np.median(np.linalg.norm(df[grav_c].to_numpy(float), axis=1)) > 3.0:
+        # "Standardise Units & Frames": m/s^2 with every axis flipped (documented, not yet seen
+        # in a real export). Undo it, or wrist poses would mirror every earlier workout.
+        df[grav_c + acc_c] = -df[grav_c + acc_c] / G
+        print("note: Sensor Logger's 'Standardise Units & Frames' was on; converted back. "
+              "Turn it off for the next recording")
     has_q = all(c in df.columns for c in QUAT)
+    standardised = info.get("standardised")
+    conv = accel_convention or ("specific_force" if standardised else "gravity")
+    if conv == "specific_force" or standardised:
+        df = df.copy()
+        sign = -1.0 if conv == "specific_force" else 1.0
+        g_cols = ["gravityX", "gravityY", "gravityZ"]
+        a_cols = ["accelerationX", "accelerationY", "accelerationZ"]
+        Gv = sign * df[g_cols].to_numpy(float)
+        gn = np.linalg.norm(Gv, axis=1, keepdims=True)
+        df[g_cols] = np.where(gn > 1e-6, Gv / np.maximum(gn, 1e-6), np.array([0.0, 0.0, -1.0]))
+        A = sign * df[a_cols].to_numpy(float)
+        if standardised:
+            A = A / G
+        df[a_cols] = A
     info.update(format="sensorlogger-watch", placement=info.get("placement") or "wrist",
                 has_gyro=True, gravity="device", has_attitude=has_q)
     return df[["seconds_elapsed"] + COLS + (QUAT if has_q else [])], info
+
+
+def _head_file(members):
+    """The AirPods CSV: "Headphone.csv" in a real export (2026-12-31), but the name isn't
+    documented, so take any CSV named after headphones that holds motion columns."""
+    for k in members:
+        if re.search(r"headphone|airpod", k, re.IGNORECASE) and k.lower().split(".csv")[0] != k.lower():
+            if {"accelerationX", "gravityX"} <= set(pd.read_csv(io.BytesIO(members[k]()), nrows=0).columns):
+                return k
+    return None
+
+
+def read_sensorlogger_headphone(members, info, accel_convention=None):
+    """Read Sensor Logger AirPods/Headphone Motion CSV into the canonical frame.
+
+    Per Sensor Logger UNITS.md & CROSSPLATFORM.md:
+    - gravityX/Y/Z is ALWAYS in m/s^2 (~9.81) from Sensor Logger (or in g from CoreMotion);
+      we always unit-normalize it so either unit produces a unit down vector.
+    - every axis is flipped (specific_force) when standardisation=true.
+    - accelerationX/Y/Z: the docs contradict each other (g or m/s^2), so it is judged from the
+      data. The strongest 1% of head movement in a workout is well under 1 g (walking ~0.3 g),
+      i.e. several m/s^2: HEAD_MS2 splits the two. The 2026-12-31 recording is in g.
+    """
+    name = _head_file(members)
+    if name is None:
+        raise ValueError("no Headphone.csv in recording")
+    df = _csv(members[name])
+    if "seconds_elapsed" in df.columns:
+        t = pd.to_numeric(df["seconds_elapsed"], errors="coerce").to_numpy(float)
+    elif "time" in df.columns:
+        t_raw = _time_seconds(pd.to_numeric(df["time"], errors="coerce").to_numpy(float))
+        t = t_raw - np.nanmin(t_raw)
+    else:
+        raise ValueError(f"Headphone CSV lacks seconds_elapsed/time: {list(df.columns)}")
+    g_cols = ["gravityX", "gravityY", "gravityZ"]
+    a_cols = ["accelerationX", "accelerationY", "accelerationZ"]
+    r_cols = ["rotationRateX", "rotationRateY", "rotationRateZ"]
+    for req in g_cols + a_cols:
+        if req not in df.columns:
+            raise ValueError(f"Headphone CSV lacks {req}")
+    Gv = df[g_cols].apply(pd.to_numeric, errors="coerce").to_numpy(float)
+    A = df[a_cols].apply(pd.to_numeric, errors="coerce").to_numpy(float)
+    has_gyro = all(c in df.columns for c in r_cols)
+    gyro = df[r_cols].apply(pd.to_numeric, errors="coerce").to_numpy(float) if has_gyro else None
+    has_q = all(c in df.columns for c in QUAT)
+    quat = df[QUAT].apply(pd.to_numeric, errors="coerce").to_numpy(float) if has_q else None
+
+    keep = _clean_rows(t, Gv, A, gyro, quat)
+    if not len(keep):
+        raise ValueError("Headphone CSV has no valid finite rows")
+    t, Gv, A = t[keep], Gv[keep], A[keep]
+    if gyro is not None:
+        gyro, _ = _gyro_rad(gyro[keep])
+    if quat is not None:
+        quat = quat[keep]
+
+    standardised = info.get("standardised")
+    conv = accel_convention or ("specific_force" if standardised else "gravity")
+    sign = -1.0 if conv == "specific_force" else 1.0
+    Gv = sign * Gv
+    gn = np.linalg.norm(Gv, axis=1, keepdims=True)
+    gu = np.where(gn > 1e-6, Gv / np.maximum(gn, 1e-6), np.array([0.0, 0.0, -1.0]))
+    A = sign * A
+    ms2 = float(np.percentile(np.linalg.norm(A, axis=1), 99)) > HEAD_MS2
+    if ms2:
+        A = A / G
+    info.update(file=name, accel_unit="m/s2" if ms2 else "g")
+
+    loc_col = _pick(df, "devicelocation", "device_location", "sensorlocation", "sensor_location")
+    if loc_col is not None:
+        locs = sorted({str(v).strip().lower() for v in df[loc_col].iloc[keep].dropna()
+                       if str(v).strip()})
+        if locs:
+            info["headphone_locations"] = locs
+
+    out = _canonical(t, A, gu, gyro)
+    if quat is not None:
+        for i, c in enumerate(QUAT):
+            out[c] = quat[:, i]
+    info.update(format="sensorlogger-headphone", placement=info.get("placement") or "head",
+                has_gyro=has_gyro, gravity="device", has_attitude=has_q)
+    return out, info
 
 
 def read_sensorlogger_phone(members, info, accel_convention=None):
@@ -303,6 +449,8 @@ def detect(members):
     names = {k.lower() for k in members}
     if "wristmotion.csv" in names:
         return "sensorlogger-watch"
+    if _head_file(members):
+        return "sensorlogger-headphone"
     if ("accelerometer.csv" in names and "gravity.csv" in names) or "totalacceleration.csv" in names:
         return "sensorlogger-phone"
     return "imu-csv"
@@ -316,7 +464,9 @@ def load_sensor(src, fmt="auto", accel_convention=None, placement=None):
         info["placement"] = placement
     fmt = detect(members) if fmt == "auto" else fmt
     if fmt == "sensorlogger-watch":
-        df, info = read_sensorlogger_watch(members, info)
+        df, info = read_sensorlogger_watch(members, info, accel_convention)
+    elif fmt == "sensorlogger-headphone":
+        df, info = read_sensorlogger_headphone(members, info, accel_convention)
     elif fmt == "sensorlogger-phone":
         df, info = read_sensorlogger_phone(members, info, accel_convention)
     elif fmt == "imu-csv":
@@ -330,12 +480,97 @@ def load_sensor(src, fmt="auto", accel_convention=None, placement=None):
     else:
         raise ValueError(f"unknown sensor format {fmt}")
     hr = _find(members, "HeartRate.csv")
-    if hr is not None:
+    if hr is not None and hr().strip():         # 2026-12-31: exported as a 0-byte file
         h = _csv(hr)
         if "bpm" in h.columns:
             info["heart_rate_samples"] = int(len(h))
     info["n_samples"] = int(len(df))
     return df, info
+
+
+def extract_epoch_ns(src, *filenames):
+    """Return (seconds_elapsed, epoch_ns) from the first matching CSV with a `time` column."""
+    members = _members(src)
+    loader = _find(members, *filenames)
+    if loader is None:
+        return None, None
+    try:
+        df = _csv(loader)
+    except Exception:
+        return None, None
+    if "time" not in df.columns:
+        return None, None
+    epoch_ns = _to_epoch_ns(df["time"])
+    if epoch_ns is None:
+        return None, None
+    if "seconds_elapsed" in df.columns:
+        sec = pd.to_numeric(df["seconds_elapsed"], errors="coerce").to_numpy(float)
+    else:
+        sec = (epoch_ns - np.nanmin(epoch_ns)) / 1e9
+    keep = _clean_rows(sec, epoch_ns)
+    if not len(keep):
+        return None, None
+    return sec[keep], epoch_ns[keep]
+
+
+def load_headphone(src, accel_convention=None):
+    """AirPods motion in a zip, folder or CSV -> (df, info, time_ns), or (None, None, None).
+    time_ns: each sample's Unix time, or None when the file has no usable `time` column."""
+    members = _members(src)
+    p = Path(src)
+    if _head_file(members) is None and p.is_file() and p.suffix.lower() == ".csv" \
+            and {"gravityX", "accelerationX"} <= set(_csv(members[p.name]).columns):
+        members["Headphone.csv"] = members[p.name]          # a renamed standalone file
+    name = _head_file(members)
+    if name is None:
+        return None, None, None
+    df, info = read_sensorlogger_headphone(members, read_sensorlogger_meta(members), accel_convention)
+    info["n_samples"] = int(len(df))
+    raw = _csv(members[name])
+    ens = _to_epoch_ns(raw["time"]) if "time" in raw.columns else None
+    if ens is None:
+        return df, info, None
+    sec = (pd.to_numeric(raw["seconds_elapsed"], errors="coerce").to_numpy(float)
+           if "seconds_elapsed" in raw.columns else (ens - np.nanmin(ens)) / 1e9)
+    keep = _clean_rows(sec, ens)
+    return df, info, np.interp(df["seconds_elapsed"].to_numpy(float), sec[keep], ens[keep]) if len(keep) else None
+
+
+def align_secondary_clock(primary_df, primary_info, primary_time_ns, sec_df, sec_info, sec_time_ns,
+                          separate=True):
+    """Map secondary sensor `seconds_elapsed` onto primary sensor's `seconds_elapsed` axis.
+
+    separate: the two come from different exports, so without a start time in both they can't
+    be lined up (refused rather than guessed)."""
+    p_t = primary_df["seconds_elapsed"].to_numpy(float)
+    s_t = sec_df["seconds_elapsed"].to_numpy(float)
+    aligned = sec_df.copy()
+    if primary_time_ns is not None and sec_time_ns is not None and len(primary_time_ns) == len(p_t):
+        origin_ns = float(np.median(primary_time_ns - p_t * 1e9))
+        new_t = (sec_time_ns - origin_ns) / 1e9
+        offset_s = float(np.median(new_t - s_t))
+        method = "epoch_ns"
+    elif primary_info.get("start_epoch_ms") is not None and sec_info.get("start_epoch_ms") is not None:
+        offset_s = (float(sec_info["start_epoch_ms"]) - float(primary_info["start_epoch_ms"])) / 1000.0
+        new_t = s_t + offset_s
+        method = "metadata_epoch_ms"
+    elif separate:
+        raise ValueError("the AirPods or the watch recording has no start time: can't line them up")
+    else:
+        offset_s = 0.0
+        new_t = s_t.copy()
+        method = "shared_seconds_elapsed"
+
+    aligned["seconds_elapsed"] = new_t
+    p0, p1 = float(np.min(p_t)), float(np.max(p_t))
+    s0, s1 = float(np.min(new_t)), float(np.max(new_t))
+    ov_a, ov_b = max(p0, s0), min(p1, s1)
+    overlap_s = max(0.0, ov_b - ov_a)
+    overlap_pct = round(100.0 * overlap_s / max(p1 - p0, 1e-6), 1)
+    if overlap_s < 1.0:
+        raise ValueError(f"the AirPods recording does not overlap the watch recording: they start "
+                         f"{offset_s:.0f} s apart ({method}). Wrong file?")
+    return aligned, {"method": method, "offset_s": round(offset_s, 3), "overlap_pct": overlap_pct}
 
 
 def load_heart_rate(src):
@@ -367,6 +602,8 @@ def describe(info):
     fmt = info.get("format", "")
     if fmt == "sensorlogger-watch":
         name = "Apple Watch" + (f" {dev}" if dev and "watch" not in dev.lower() else "")
+    elif fmt == "sensorlogger-headphone":
+        name = "AirPods"
     elif fmt == "sensorlogger-phone":
         name = f"{info.get('platform', 'phone').capitalize()} phone"
     else:

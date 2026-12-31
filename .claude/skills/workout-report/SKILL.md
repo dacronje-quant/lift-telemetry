@@ -23,9 +23,18 @@ Sets the user skipped but left in Hevy still appear: ask, or have them deleted i
 
 **Sensor recording** (how it moved): accelerometer, ideally with gyroscope (much better
 velocity), worn on the wrist or clipped to the bar.
-Accepted: Sensor Logger exports (Apple Watch WristMotion, or phone Accelerometer/Gravity/
+Accepted: Sensor Logger exports (Apple Watch WristMotion, optional AirPods Headphone.csv
+in the same zip or as a separate `--airpods` export, or phone Accelerometer/Gravity/
 Gyroscope/TotalAcceleration), or any CSV with a time column and accelerometer x/y/z
-(+ gyroscope, + gravity). Units (g vs m/s², rad/s vs deg/s, s/ms/ns) are detected.
+(+ gyroscope, + gravity). Units (g vs m/s², rad/s vs deg/s, s/ms/ns) and Sensor Logger's
+`standardisation` switch are detected.
+**AirPods** (from 2026-12-31 the user records them too): motion inside the same export is ingested
+automatically and ingest prints `AirPods: <Hz>, <%> of the workout, clock check <s>`. No such line
+→ tell the user; the usual cause is a recording started on the watch (`platform` watchos in
+`meta.json`) instead of the iPhone. A second export with only AirPods → `--airpods <zip>`, or
+`python -m vbt.pipeline add-airpods <id> --airpods <zip>` when the workout is already stored.
+Review titles then show `airpods N` and how the head was held; the dashed line is head height. After
+review run `python -m vbt.head` and say on which exercises AirPods beat the watch.
 Ask once, if unclear: where was it worn (wrist / bar / hand) and, for an unknown device, its
 accelerometer convention: Android and most IMUs report +1 g *up* at rest
 (`specific_force`, the default for unknown CSVs), Apple reports gravity direction (`gravity`).
@@ -43,8 +52,8 @@ Downloads, e.g. a Drive link, go into a fresh, empty scratch dir:
 ## 2. Run
 ```bash
 pip install -q -r requirements.txt
-python -m vbt.pipeline new --sensor <scratch>/rec.zip --log <scratch>/log.txt \
-    [--placement wrist|bar|hand] [--accel-convention gravity|specific_force] [--units kg|lb] [--id ID] \
+python -m vbt.pipeline new --sensor <scratch>/rec.zip [--airpods <scratch>/airpods.zip] --log <scratch>/log.txt \
+    [--placement wrist|head|bar|hand] [--accel-convention gravity|specific_force] [--units kg|lb] [--id ID] \
     [--superset "Exercise A + Exercise B"]
 ```
 Supersets (alternating sets) must be declared or the ordered alignment breaks (a Hevy API log

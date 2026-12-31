@@ -29,10 +29,10 @@
 "shadow": {
 "mode": "other workouts",
 "n_sets": 24,
-"trained_on_sets": 86,
+"trained_on_sets": 105,
 "found": 20,
-"false_sets": 0,
-"unmatched_found": 0,
+"false_sets": 4,
+"unmatched_found": 4,
 "named": 16,
 "n_reps_checked": 14,
 "reps_exact": 8,
@@ -1841,7 +1841,14 @@
 "mean_velocity": 0.269,
 "best_velocity": 0.348,
 "velocity_loss_pct": 21.3,
-"rep_speeds": [],
+"rep_speeds": [
+0.216,
+0.27,
+0.257,
+0.322,
+0.348,
+0.2
+],
 "failure": {
 "score": 34,
 "estimated_rir": 4.0,
@@ -2209,7 +2216,8 @@
 0.378,
 0.335,
 0.367,
-0.614
+0.614,
+0.463
 ],
 "failure": {
 "score": 24,
@@ -2347,6 +2355,9 @@
 "best_velocity": 0.751,
 "velocity_loss_pct": 33.6,
 "rep_speeds": [
+0.268,
+0.331,
+0.319,
 0.257,
 0.199,
 0.201,
@@ -2491,10 +2502,13 @@
 "rep_speeds": [
 0.451,
 0.498,
+0.518,
 0.531,
 0.443,
+0.575,
 0.581,
-0.596
+0.596,
+0.66
 ],
 "failure": {
 "score": 15,
@@ -2618,7 +2632,8 @@
 0.799,
 0.817,
 0.924,
-0.906
+0.906,
+1.093
 ],
 "failure": {
 "score": 11,
@@ -2729,7 +2744,8 @@
 0.47,
 0.523,
 0.468,
-0.486
+0.486,
+0.473
 ],
 "failure": {
 "score": 15,
@@ -2865,7 +2881,8 @@
 0.874,
 0.955,
 0.933,
-0.979
+0.979,
+0.955
 ],
 "failure": {
 "score": 3,

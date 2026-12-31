@@ -54,7 +54,7 @@ targets:
         LSSupportsOpeningDocumentsInPlace: true
         NSHealthShareUsageDescription: Reads heart rate and workouts to analyse your lifting sessions.
         NSHealthUpdateUsageDescription: Saves strength training workouts recorded by Lift Telemetry.
-        NSMotionUsageDescription: Uses motion data to measure repetition velocity.
+        NSMotionUsageDescription: Uses Apple Watch and AirPods motion data to measure repetition velocity and posture.
     entitlements:
       path: Generated/LiftTelemetryIOS.entitlements
       properties:
@@ -63,6 +63,7 @@ targets:
       - target: LiftTelemetryWatch
         embed: true
       - package: LiftTelemetryKit
+      - sdk: CoreMotion.framework
       - sdk: HealthKit.framework
       - sdk: WatchConnectivity.framework
       - sdk: AppIntents.framework

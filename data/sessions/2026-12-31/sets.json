@@ -1,0 +1,151 @@
+{
+ "source": "reviewed",
+ "clock": "Sensor Logger seconds_elapsed",
+ "detector": "vbt.align.detect_sets",
+ "prior_model": true,
+ "sets": [
+  {
+   "log_index": 1,
+   "skipped": false,
+   "t_start": 47.95,
+   "t_end": 67.47,
+   "score": 0.524,
+   "n_sensed": 9
+  },
+  {
+   "log_index": 2,
+   "skipped": false,
+   "t_start": 181.27,
+   "t_end": 201.55,
+   "score": 1.591,
+   "n_sensed": 7
+  },
+  {
+   "log_index": 3,
+   "skipped": false,
+   "t_start": 363.51,
+   "t_end": 386.43,
+   "score": 1.392,
+   "n_sensed": 7
+  },
+  {
+   "log_index": 4,
+   "skipped": false,
+   "t_start": 497.31,
+   "t_end": 519.71,
+   "score": 1.009,
+   "n_sensed": 8
+  },
+  {
+   "log_index": 5,
+   "skipped": false,
+   "t_start": 654.63,
+   "t_end": 689.27,
+   "score": 1.084,
+   "n_sensed": 11
+  },
+  {
+   "log_index": 6,
+   "skipped": false,
+   "t_start": 793.55,
+   "t_end": 827.87,
+   "score": 1.26,
+   "n_sensed": 13
+  },
+  {
+   "log_index": 7,
+   "skipped": false,
+   "t_start": 929.67,
+   "t_end": 948.63,
+   "score": 1.193,
+   "n_sensed": 6
+  },
+  {
+   "log_index": 8,
+   "skipped": false,
+   "t_start": 1040.19,
+   "t_end": 1060.71,
+   "score": 1.482,
+   "n_sensed": 6
+  },
+  {
+   "log_index": 9,
+   "skipped": false,
+   "t_start": 1169.43,
+   "t_end": 1186.99,
+   "score": 1.465,
+   "n_sensed": 4
+  },
+  {
+   "log_index": 10,
+   "skipped": false,
+   "t_start": 1329.0,
+   "t_end": 1353.5
+  },
+  {
+   "log_index": 11,
+   "skipped": false,
+   "t_start": 1417.5,
+   "t_end": 1439.0
+  },
+  {
+   "log_index": 12,
+   "skipped": false,
+   "t_start": 1493.0,
+   "t_end": 1526.0
+  },
+  {
+   "log_index": 13,
+   "skipped": false,
+   "t_start": 1621.0,
+   "t_end": 1648.0
+  },
+  {
+   "log_index": 14,
+   "skipped": false,
+   "t_start": 1739.35,
+   "t_end": 1774.35,
+   "score": 0.63,
+   "n_sensed": 16
+  },
+  {
+   "log_index": 16,
+   "skipped": false,
+   "t_start": 1792.19,
+   "t_end": 1817.67,
+   "score": 1.993,
+   "n_sensed": 11
+  },
+  {
+   "log_index": 18,
+   "skipped": false,
+   "t_start": 1834.23,
+   "t_end": 1862.51,
+   "score": 1.839,
+   "n_sensed": 14
+  },
+  {
+   "log_index": 15,
+   "skipped": false,
+   "t_start": 1906.83,
+   "t_end": 1937.15,
+   "score": 1.351,
+   "n_sensed": 13
+  },
+  {
+   "log_index": 17,
+   "skipped": false,
+   "t_start": 1953.31,
+   "t_end": 1983.51,
+   "score": 1.47,
+   "n_sensed": 11
+  },
+  {
+   "log_index": 19,
+   "skipped": false,
+   "t_start": 2003.0,
+   "t_end": 2022.4
+  }
+ ],
+ "review_note": "2026-12-31: every window checked against the start/stop annotations tapped by the user during the recording; 10-13 and 19 corrected by hand"
+}

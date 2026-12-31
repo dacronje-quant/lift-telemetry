@@ -179,6 +179,20 @@ treat the numbers as optimistic until more reviewed sessions exist.
   superset name in log.json that matches no exercise exactly ("Hammer Curl") is ignored
   silently and only the auto-superset check repairs it.
 
+## Tried 2026-12-31 (AirPods, two versions merged; one workout with AirPods, 19 sets)
+- Trimming setup reps by AirPods in sensor-only mode: cut a real rep off both sets it touched (squat 6 -> 5,
+  bench 6 -> 5), readiness 6 -> 4 sets. Removed there. In checked windows the same rule, on its own,
+  was right on 3 sets and wrong on 1, and changed nothing after the fingerprints' own trimming. Now
+  recorded per set (`head.trimmed`) and scored by `python -m vbt.head`.
+- "Lying leg curl = flat head": wrong 2 of 2 (tilt 25-37 deg, the head is held up). Removed.
+- "Tilt >= 55 deg = lying": curls and raises reach 55, leg extension 68 (looking down); bench is 107-115.
+  Now 70-95.
+- Head height as an extra source of set candidates, posture in placing and naming sets, and walking
+  rejection: no score moved on this workout. Kept because they were right on every bench and squat set;
+  recheck with the next AirPods workout.
+- Head shape in the fingerprints: can't be tested across days yet, and distances with and without it are on
+  different scales, so it waits for two workouts (`fingerprint.MIN_HEAD_WORKOUTS`).
+
 ## Open 2026-12-27 (velocity)
 - Deadlift velocity: start and end each pull at the floor contacts (known from
   `workout.floor_contacts`) and integrate only between them, instead of across the impact.

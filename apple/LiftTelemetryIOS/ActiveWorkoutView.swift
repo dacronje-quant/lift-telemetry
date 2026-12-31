@@ -4,6 +4,7 @@ import SwiftUI
 
 struct ActiveWorkoutView: View {
     @Environment(WatchConnectivityBridge.self) private var bridge
+    @State private var airpods = HeadphoneMotionTracker.shared
     @State private var confirmsStop = false
 
     var body: some View {
@@ -21,9 +22,30 @@ struct ActiveWorkoutView: View {
             }
             .navigationTitle("Live")
             .toolbar {
-                Image(systemName: bridge.isReachable ? "applewatch" : "applewatch.slash")
-                    .foregroundStyle(bridge.isReachable ? .green : .secondary)
-                    .accessibilityLabel(bridge.isReachable ? "Watch connected" : "Watch not reachable")
+                ToolbarItemGroup(placement: .topBarTrailing) {
+                    Button {
+                        airpods.isEnabled.toggle()
+                        if !airpods.isEnabled {
+                            airpods.stopRecording()
+                        } else if let live = bridge.live, live.phase != "idle" {
+                            airpods.startRecording()
+                        }
+                    } label: {
+                        Image(systemName: airpods.isEnabled ? "airpodspro" : "airpodspro.chargingcase.wireless")
+                            .foregroundStyle(
+                                airpods.isRecording ? .teal : (airpods.isEnabled && airpods.isConnected ? .green : .secondary)
+                            )
+                    }
+                    .accessibilityLabel(
+                        airpods.isRecording
+                            ? "AirPods recording"
+                            : (airpods.isEnabled ? "AirPods tracking enabled" : "AirPods tracking disabled")
+                    )
+
+                    Image(systemName: bridge.isReachable ? "applewatch" : "applewatch.slash")
+                        .foregroundStyle(bridge.isReachable ? .green : .secondary)
+                        .accessibilityLabel(bridge.isReachable ? "Watch connected" : "Watch not reachable")
+                }
             }
             .confirmationDialog("End workout?", isPresented: $confirmsStop) {
                 Button("End Workout", role: .destructive) { bridge.send(command: "stop") }

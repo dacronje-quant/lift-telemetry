@@ -1,8 +1,8 @@
 {
 "session": "2026-11-14",
 "placement": "wrist",
-"sets_hash": "f2d91fc4bfca",
-"code_hash": "87d7d0445884",
+"sets_hash": "e523b9eb2827",
+"code_hash": "d74e9604b58d",
 "features": [
 "g_x",
 "g_y",
@@ -174,7 +174,7 @@
 "n_clean": 6,
 "rep_s": 2.59,
 "rom_m": 0.6876527612293603,
-"rotation_deg": 6.0437044721296935,
+"rotation_deg": 6.043704472129694,
 "mean_velocity": 0.7150444945758695,
 "velocity_loss_pct": 3.360583715361819
 },
@@ -486,7 +486,7 @@
 "n_clean": 5,
 "rep_s": 3.54,
 "rom_m": 0.6869783073789241,
-"rotation_deg": 5.048117871843663,
+"rotation_deg": 5.0481178718436635,
 "mean_velocity": 0.5607264707575155,
 "velocity_loss_pct": 8.328417772136229
 },
@@ -1578,7 +1578,7 @@
 "n_clean": 2,
 "rep_s": 2.38,
 "rom_m": 0.04178428313992234,
-"rotation_deg": 7.00100755685035,
+"rotation_deg": 7.001007556850351,
 "mean_velocity": 0.06896011505276406,
 "velocity_loss_pct": 0.021277082904258043
 },
@@ -2358,7 +2358,7 @@
 "n_clean": 6,
 "rep_s": 2.9,
 "rom_m": 0.3814852813077533,
-"rotation_deg": 15.362275587388421,
+"rotation_deg": 15.362275587388423,
 "mean_velocity": 0.26352199895069567,
 "velocity_loss_pct": 18.935032020731242
 },

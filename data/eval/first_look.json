@@ -48,5 +48,17 @@
   "reps_exact": 2,
   "fully_right": 2,
   "readiness_pct": 11.1
+ },
+ "2026-12-31": {
+  "commit": "f96aff0",
+  "when": "2026-12-31T09:01:50+00:00",
+  "mode": "other workouts",
+  "n_sets": 19,
+  "n_reps_checked": 19,
+  "found": 13,
+  "named": 11,
+  "reps_exact": 7,
+  "fully_right": 6,
+  "readiness_pct": 31.6
  }
 }

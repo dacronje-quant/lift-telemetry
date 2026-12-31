@@ -1,19 +1,19 @@
 {
- "when": "2026-12-27T12:31:11+00:00",
- "commit": "a4f478f",
- "n_trusted_sessions": 5,
+ "when": "2026-12-31T10:39:17+00:00",
+ "commit": "706ec19",
+ "n_trusted_sessions": 6,
  "detection": {
-  "recall": 1.0,
-  "mean_iou": 0.869
+  "recall": 0.969,
+  "mean_iou": 0.855
  },
  "sensor_only": {
-  "fully_right_pct": 45.5,
-  "found_pct": 91.8,
-  "named_pct": 80.0,
-  "reps_exact_pct": 46.5,
-  "n_sets": 110,
-  "n_reps_checked": 99,
-  "false_sets": 5,
+  "fully_right_pct": 40.7,
+  "found_pct": 89.1,
+  "named_pct": 76.7,
+  "reps_exact_pct": 44.1,
+  "n_sets": 129,
+  "n_reps_checked": 118,
+  "false_sets": 16,
   "modes": [
    "other workouts"
   ]
@@ -26,7 +26,7 @@
    "not_recorded_ok": null,
    "prior_model": true,
    "recall": 1.0,
-   "mean_iou": 0.765,
+   "mean_iou": 0.763,
    "missed": [],
    "rep_count_mae": 0.364,
    "verdict_consistent": 0.773,
@@ -38,16 +38,16 @@
    "sensor_only": {
     "mode": "other workouts",
     "n_sets": 22,
-    "trained_on_sets": 88,
-    "found": 20,
-    "false_sets": 3,
-    "unmatched_found": 3,
-    "named": 17,
+    "trained_on_sets": 107,
+    "found": 21,
+    "false_sets": 6,
+    "unmatched_found": 6,
+    "named": 18,
     "n_reps_checked": 22,
     "reps_exact": 11,
-    "reps_within1": 16,
-    "fully_right": 10,
-    "readiness_pct": 45.5
+    "reps_within1": 14,
+    "fully_right": 9,
+    "readiness_pct": 40.9
    }
   },
   {
@@ -61,7 +61,7 @@
    "missed": [],
    "rep_count_mae": 1.238,
    "verdict_consistent": 0.857,
-   "count_exact": 18,
+   "count_exact": 17,
    "count_n": 21,
    "recall_unlogged_set": 0.9,
    "recall_invisible_set": 1.0,
@@ -69,16 +69,16 @@
    "sensor_only": {
     "mode": "other workouts",
     "n_sets": 21,
-    "trained_on_sets": 89,
+    "trained_on_sets": 108,
     "found": 19,
     "false_sets": null,
     "unmatched_found": 3,
-    "named": 18,
+    "named": 17,
     "n_reps_checked": 21,
     "reps_exact": 9,
     "reps_within1": 16,
-    "fully_right": 9,
-    "readiness_pct": 42.9
+    "fully_right": 8,
+    "readiness_pct": 38.1
    }
   },
   {
@@ -100,10 +100,10 @@
    "sensor_only": {
     "mode": "other workouts",
     "n_sets": 24,
-    "trained_on_sets": 86,
+    "trained_on_sets": 105,
     "found": 20,
-    "false_sets": 0,
-    "unmatched_found": 0,
+    "false_sets": 4,
+    "unmatched_found": 4,
     "named": 16,
     "n_reps_checked": 14,
     "reps_exact": 8,
@@ -131,10 +131,10 @@
    "sensor_only": {
     "mode": "other workouts",
     "n_sets": 25,
-    "trained_on_sets": 85,
+    "trained_on_sets": 104,
     "found": 24,
-    "false_sets": 1,
-    "unmatched_found": 1,
+    "false_sets": 3,
+    "unmatched_found": 3,
     "named": 21,
     "n_reps_checked": 25,
     "reps_exact": 13,
@@ -162,23 +162,59 @@
    "sensor_only": {
     "mode": "other workouts",
     "n_sets": 18,
-    "trained_on_sets": 92,
+    "trained_on_sets": 111,
     "found": 18,
-    "false_sets": 1,
-    "unmatched_found": 1,
+    "false_sets": 2,
+    "unmatched_found": 2,
     "named": 16,
     "n_reps_checked": 17,
-    "reps_exact": 5,
+    "reps_exact": 4,
     "reps_within1": 11,
-    "fully_right": 5,
-    "readiness_pct": 29.4
+    "fully_right": 4,
+    "readiness_pct": 23.5
+   }
+  },
+  {
+   "session": "2026-12-31",
+   "n_sets": 19,
+   "n_logged": 19,
+   "not_recorded_ok": null,
+   "prior_model": true,
+   "recall": 0.789,
+   "mean_iou": 0.779,
+   "missed": [
+    10,
+    11,
+    12,
+    13
+   ],
+   "rep_count_mae": 0.312,
+   "verdict_consistent": 0.688,
+   "count_exact": 9,
+   "count_n": 16,
+   "recall_unlogged_set": 0.667,
+   "recall_invisible_set": 0.789,
+   "invisible_set_skipped": false,
+   "sensor_only": {
+    "mode": "other workouts",
+    "n_sets": 19,
+    "trained_on_sets": 110,
+    "found": 13,
+    "false_sets": 1,
+    "unmatched_found": 1,
+    "named": 11,
+    "n_reps_checked": 19,
+    "reps_exact": 7,
+    "reps_within1": 12,
+    "fully_right": 6,
+    "readiness_pct": 31.6
    }
   }
  ],
  "classifier_loso": {
-  "n_sessions": 5,
-  "n_test_sets": 104,
-  "acc": 0.817,
+  "n_sessions": 6,
+  "n_test_sets": 119,
+  "acc": 0.798,
   "per_session": {
    "2026-11-01": {
     "n": 19,
@@ -194,11 +230,15 @@
    },
    "2026-11-29": {
     "n": 25,
-    "acc": 0.84
+    "acc": 0.8
    },
    "2026-12-05": {
     "n": 17,
     "acc": 0.824
+   },
+   "2026-12-31": {
+    "n": 15,
+    "acc": 0.733
    }
   }
  }
