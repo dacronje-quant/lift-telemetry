@@ -172,10 +172,17 @@ final class WatchConnectivityBridge: NSObject {
     }
 
     private func receive(_ state: LiveWorkoutState) {
+        let wasActive = live != nil && live?.phase != "idle"
         live = state
         if state.phase == "idle" {
             velocityTrace = []
+            if wasActive {
+                HeadphoneMotionTracker.shared.stopRecording()
+            }
         } else {
+            if !wasActive {
+                HeadphoneMotionTracker.shared.startRecording()
+            }
             velocityTrace = Array((velocityTrace + [state.velocity]).suffix(60))
         }
     }

@@ -40,6 +40,38 @@ public struct HeartRateSample: Sendable, Equatable {
     }
 }
 
+/// One AirPods / headphone device-motion sample using Core Motion units and sign conventions.
+public struct HeadphoneMotionSample: Sendable, Equatable {
+    /// Monotonic seconds, such as `CMDeviceMotion.timestamp`.
+    public var timestamp: TimeInterval
+    /// `CMDeviceMotion.userAcceleration`, in g.
+    public var userAcceleration: SIMD3<Double>
+    /// `CMDeviceMotion.gravity`, in g.
+    public var gravity: SIMD3<Double>
+    /// Radians per second.
+    public var rotationRate: SIMD3<Double>
+    /// Attitude quaternion stored as x, y, z, w.
+    public var quaternion: SIMD4<Double>
+    /// `"left"`, `"right"`, or `"default"`.
+    public var sensorLocation: String
+
+    public init(
+        timestamp: TimeInterval,
+        userAcceleration: SIMD3<Double>,
+        gravity: SIMD3<Double>,
+        rotationRate: SIMD3<Double>,
+        quaternion: SIMD4<Double> = SIMD4(0, 0, 0, 1),
+        sensorLocation: String = "default"
+    ) {
+        self.timestamp = timestamp
+        self.userAcceleration = userAcceleration
+        self.gravity = gravity
+        self.rotationRate = rotationRate
+        self.quaternion = quaternion
+        self.sensorLocation = sensorLocation
+    }
+}
+
 // MARK: - profile_bundle.json
 
 public struct ProfileBundle: Codable, Sendable, Equatable {

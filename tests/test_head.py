@@ -1,4 +1,4 @@
-"""AirPods as a second sensor (vbt.head): reading, clock, counting, and earning the count."""
+"""AirPods as a second sensor (vbt.head; the motion physics are in test_airpods.py): reading, clock, counting, and earning the count."""
 import json
 import zipfile
 
@@ -9,7 +9,7 @@ import pytest
 from vbt import head as H
 from vbt.ingest import ingest
 from vbt.pipeline import run
-from vbt.sensors import load_head, load_sensor
+from vbt.sensors import load_headphone, load_sensor
 from vbt.synthetic import G, synth_set
 
 EPOCH = 1793525926050
@@ -64,7 +64,7 @@ def test_units_and_signs_all_give_the_same_motion(tmp_path, acc_div, unit, sign,
     """Gravity comes in m/s^2, acceleration in g or m/s^2, axes flipped when standardised."""
     t, acc, grav = _track()
     z = _zip(tmp_path / "r.zip", Headphone=_csv(t, acc, grav, 4, acc_div, 1.0, sign), Metadata=_meta(std=std))
-    df, info = load_head(z)
+    df, info, _ = load_headphone(z)
     assert info["accel_unit"] == unit
     got = df[["accelerationX", "accelerationY", "accelerationZ"]].to_numpy()
     assert np.allclose(got, acc[::4] / G, atol=1e-6)
@@ -74,7 +74,7 @@ def test_units_and_signs_all_give_the_same_motion(tmp_path, acc_div, unit, sign,
 def test_no_airpods_changes_nothing(tmp_path):
     t, acc, grav = _track()
     z = _zip(tmp_path / "r.zip", WristMotion=_csv(t, acc, grav), Metadata=_meta())
-    assert load_head(z) is None
+    assert load_headphone(z)[0] is None
     d = ingest(z, _log("Squat (Barbell)"), root=tmp_path / "s")
     assert not (d / H.FILE).exists() and "head" not in json.loads((d / "meta.json").read_text())
     out = run(d.name, root=tmp_path / "s", html=False, quiet=True)
@@ -85,7 +85,9 @@ def test_airpods_without_watch_is_refused(tmp_path):
     """Else the AirPods would be read as a wrist."""
     z = _zip(tmp_path / "r.zip", Headphone=_csv(*_track(), 4), Metadata=_meta())
     with pytest.raises(ValueError, match="no watch motion"):
-        load_sensor(z)
+        ingest(z, _log("Squat (Barbell)"), root=tmp_path / "s")
+    d = ingest(z, _log("Squat (Barbell)"), root=tmp_path / "s", placement="head")       # on purpose
+    assert not (d / H.FILE).exists() and json.loads((d / "meta.json").read_text())["sensor_info"]["placement"] == "head"
 
 
 @pytest.mark.parametrize("separate", [False, True])
@@ -99,7 +101,7 @@ def test_squats_counted_twice(tmp_path, separate):
         p = _zip(tmp_path / "p.zip", Headphone=_csv(t[late] - 20, acc[late], grav[late], 4, G, 1.0),
                  Metadata=_meta(EPOCH + 20000))
         d = ingest(w, _log("Squat (Barbell)"), root=root, airpods_src=p)
-        assert json.loads((d / "meta.json").read_text())["head"]["clock_shift_s"] == 20.0
+        assert json.loads((d / "meta.json").read_text())["head"]["sync"]["offset_s"] == 20.0
     else:
         z = _zip(tmp_path / "r.zip", WristMotion=_csv(t, acc, grav),
                  Headphone=_csv(t, acc, grav, 4, G, 1.0), Metadata=_meta())
@@ -152,22 +154,22 @@ def _checked(root, sid, sets, source="reviewed", label="Squat (Barbell)", **extr
 def test_airpods_must_earn_the_count(tmp_path):
     good = [(5, 7, 5), (8, 8, 8)]
     _checked(tmp_path, "a", good)
-    assert H.earned(tmp_path) == set()                       # one workout is not evidence
+    assert H.earned(tmp_path) == {}                       # one workout is not evidence
     _checked(tmp_path, "b", good, source="auto")
-    assert H.earned(tmp_path) == set()                       # unchecked windows don't count
+    assert H.earned(tmp_path) == {}                       # unchecked windows don't count
     _checked(tmp_path, "c", good)
-    assert H.earned(tmp_path) == {"Squat (Barbell)"}
-    assert H.earned(tmp_path, exclude="c") == set()          # a workout can't vouch for itself
+    assert H.earned(tmp_path) == {"Squat (Barbell)": "count"}
+    assert H.earned(tmp_path, exclude="c") == {}          # a workout can't vouch for itself
     _checked(tmp_path, "d", [(5, 5, 6)])
-    assert H.earned(tmp_path) == set()                       # worse on any workout: watch stays
+    assert H.earned(tmp_path) == {}                       # worse on any workout: watch stays
 
 
 def test_one_sided_and_unsure_sets_never_earn(tmp_path):
     for sid in "ab":
         _checked(tmp_path / "x", sid, [(5, 12, 10)], per_unit=True)
         _checked(tmp_path / "y", sid, [(5, 7, 5)], reps_unsure=True)
-    assert H.table(tmp_path / "x")["Squat (Barbell)"]["head_exact"] == 2
-    assert H.earned(tmp_path / "x") == set() and H.table(tmp_path / "y") == {}
+    assert H.table(tmp_path / "x")["Squat (Barbell)"]["count"]["exact"] == 2
+    assert H.earned(tmp_path / "x") == {} and H.table(tmp_path / "y") == {}
 
 
 def test_earned_count_is_used(tmp_path, monkeypatch):
@@ -175,12 +177,12 @@ def test_earned_count_is_used(tmp_path, monkeypatch):
     z = _zip(tmp_path / "r.zip", WristMotion=_csv(t, acc, grav), Headphone=_csv(t, acc, grav, 4, G, 1.0),
              Metadata=_meta())
     d = ingest(z, _log("Squat (Barbell)"), root=tmp_path / "s")
-    monkeypatch.setattr(H, "earned", lambda *a, **k: {"Squat (Barbell)"})
+    monkeypatch.setattr(H, "earned", lambda *a, **k: {"Squat (Barbell)": "count"})
     real = H.analyze
     monkeypatch.setattr(H, "analyze", lambda *a: {**real(*a), "count": 9})
     out = run(d.name, root=tmp_path / "s", html=False, quiet=True)
     assert [s["sensor_reps"] for s in out["sets"]] == [9, 9, 9]
-    assert all(s["head"]["used"] and s["watch_reps"] != 9 for s in out["sets"])
+    assert all(s["head"]["used"] == "count" and s["watch_reps"] != 9 for s in out["sets"])
 
 
 def test_sets_the_watch_cannot_see_teach_nothing(tmp_path):
@@ -214,3 +216,11 @@ def test_no_learned_signal_that_is_far_off(monkeypatch):
         return personal.profiles()["Lying Leg Curl (Machine)"]["learned"]
 
     assert learned(0) and not learned(5)
+
+
+def test_separate_airpods_without_a_start_time_are_refused(tmp_path):
+    t, acc, grav = _track()
+    w = _zip(tmp_path / "w.zip", WristMotion=_csv(t, acc, grav), Metadata=_meta())
+    p = _zip(tmp_path / "p.zip", Headphone=_csv(t, acc, grav, 4))
+    with pytest.raises(ValueError, match="no start time"):
+        ingest(w, _log("Squat (Barbell)"), root=tmp_path / "s", airpods_src=p)

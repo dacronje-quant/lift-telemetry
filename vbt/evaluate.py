@@ -64,8 +64,8 @@ def eval_session(sid, root=SESSIONS, stress=True):
     for h, f, g in zip(logged, found, truth):
         if f["skipped"] or g.get("unsure") or g.get("skipped") or g.get("t_start") is None:
             continue
-        a = analyze_set(data, g["t_start"], g["t_end"], h["exercise_key"])
-        b = analyze_set(data, f["t_start"], f["t_end"], h["exercise_key"])
+        a = analyze_set(data, g["t_start"], g["t_end"], h["exercise_key"], label=h["label"])
+        b = analyze_set(data, f["t_start"], f["t_end"], h["exercise_key"], label=h["label"])
         count_diff.append(abs(a["rep_count"] - b["rep_count"]))
         if g.get("reps_unsure"):
             continue                     # logged count not trusted: no verdict against it

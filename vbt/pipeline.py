@@ -28,8 +28,9 @@ import numpy as np
 from .io import load_watch_csv, is_excluded
 from .logs import parse_log
 from .core import vertical_acceleration
+from .head_motion import has_head, head_features, head_tilt_series, upright_reference
 from .workout import (PROFILES, FEATURES, FEATURE_GROUPS, analyze_set, set_features,
-                      loso_classify, exercise_key, count_verdict, resample, _lp, canonical_name)
+                      loso_classify, exercise_key, count_verdict, resample, _lp, canonical_name, position)
 from . import workout as W
 from .align import detect_sets, evaluate_alignment
 from .loadvelocity import estimate_1rm
@@ -144,6 +145,8 @@ def load_session(sid, root=SESSIONS):
         sets, info = parse_log(text.read_text())
         log = {**info, "sets": sets}
     data = load_watch_csv(d / "sensor_25hz.csv.gz", keep_clock=True)
+    if (d / H.FILE).exists():
+        data["head"] = load_watch_csv(d / H.FILE, keep_clock=True)     # AirPods, same clock
     return d, meta, log, data
 
 
@@ -195,9 +198,10 @@ def load_session_hr(d):
     return None
 
 
-def analyze_sets(data, logged, wins, groups, placement="wrist", hr=None, prints=None, head=None, earned=()):
+def analyze_sets(data, logged, wins, groups, placement="wrist", hr=None, prints=None, earned={}):
     """prints: vbt.fingerprint.Library of OTHER workouts, or None.
-    head: AirPods motion (vbt.head.load) or None; earned: exercises whose count they may set."""
+    earned: {exercise: method} whose count AirPods (data["head"]) may set, see vbt.head."""
+    head = data.get("head")
     sets, rep_rows = [], []
     ch = fingerprint.channels(data) if prints and fingerprint.usable(data, placement) else None
     for i, (h, w) in enumerate(zip(logged, wins["sets"])):
@@ -214,17 +218,23 @@ def analyze_sets(data, logged, wins, groups, placement="wrist", hr=None, prints=
                          "flag": flag, "delta": None, "sensor_reps": 0})
             continue
         t0, t1 = w["t_start"], w["t_end"]
-        res = analyze_set(data, t0, t1, g["key"], placement=placement, profile=h.get("profile"))
+        res = analyze_set(data, t0, t1, g["key"], placement=placement, profile=h.get("profile"), label=h["label"])
         reps = res["reps"]
         edge = fingerprint.edge_range(prints, ch, reps, h["label"], g["key"]) if ch is not None else None
         inside = reps[edge[0]:edge[1]] if edge else reps       # without unrack / re-rack
+        res["edge_range"] = edge
         res["edge_reps"] = len(inside) if edge else None
         known = W.known_count(res)
         watch_reps = sensor_reps = W.counted_reps(res, prof["bouts"]) if reps else 0
         hd = H.analyze(head, t0, t1, g["key"], h["label"], watch_reps) if head is not None else None
-        if hd and hd["count"] and reps and prof["bouts"] == 1 and canonical_name(h["label"]) in earned:
-            known = sensor_reps = hd["count"]
-            hd["used"] = True
+        if hd:
+            hd["trimmed"] = H.trim(data, res, t0, t1, g["key"], watch_reps) if prof["bouts"] == 1 else None
+            if res.get("source_sensor") == "head":          # the watch saw nothing to count
+                hd.update(only=True, count=watch_reps, agrees=None)
+            way = earned.get(canonical_name(h["label"]))
+            if way and hd[way] and reps and prof["bouts"] == 1:
+                known = sensor_reps = hd[way]
+                hd["used"] = way
         flag, delta, bouts, bouts_clean = count_verdict(reps, h["reps"], prof["bouts"], known) if reps \
             else ("watch fewer", h["reps"], [0], [0])
         if w.get("reps_unsure") and flag in ("watch fewer", "watch more"):
@@ -247,6 +257,23 @@ def analyze_sets(data, logged, wins, groups, placement="wrist", hr=None, prints=
         gy = d.get("gyro", np.zeros_like(gh))
         pos = np.interp(d["t"], res["t"], res["pos"])
         a_f = np.interp(d["t"], res["t"], res["a_up"])
+        trace = {"t0": R(d["t"][0], 2), "dt": 0.04,
+                 "pos": [R(x * 100, 1) for x in pos], "a": [R(x, 2) for x in a_f],
+                 "gx": [R(x, 3) for x in gh[:, 0]], "gy": [R(x, 3) for x in gh[:, 1]],
+                 "gz": [R(x, 3) for x in gh[:, 2]],
+                 "wx": [R(x, 2) for x in gy[:, 0]], "wy": [R(x, 2) for x in gy[:, 1]],
+                 "wz": [R(x, 2) for x in gy[:, 2]]}
+        if has_head(data, t0, t1):
+            hf = head_features(data, *span)
+            if hf is not None:
+                hd.update(posture=hf["posture"], tilt_deg=R(hf["head_tilt_deg"], 1),
+                          tilt_range_deg=R(hf["head_tilt_range_deg"], 1), travel_cm=R(hf["head_rom_cm"], 1),
+                          wrist_corr=R(hf["head_wrist_corr"], 2))
+            hw = resample(head, t0 - 4, t1 + 4, 25.0, pad=0)
+            h_pos = position(vertical_acceleration(hw["acc"], hw["grav"]), 25.0)
+            h_tilt = head_tilt_series(hw, upright_reference(head))
+            trace["hpos"] = [R(x * 100, 1) for x in np.interp(d["t"], hw["t"], h_pos)]
+            trace["htilt"] = [R(x, 1) for x in np.interp(d["t"], hw["t"], h_tilt)]
         s = {**base, "skipped": False, "window": [t0, t1], "span": [R(span[0], 2), R(span[1], 2)],
              "auto_score": w.get("score"), "channel": res.get("channel"),
              "sensor_reps": sensor_reps, **({"watch_reps": watch_reps, "head": hd} if hd else {}),
@@ -263,12 +290,7 @@ def analyze_sets(data, logged, wins, groups, placement="wrist", hr=None, prints=
              "ecc_s": R(sum(r["eccentric_s"] for r in reps), 1),
              "features": {k: R(v, 4) for k, v in feats.items()},
              "reps": [{k: (R(v, 3) if isinstance(v, float) else v) for k, v in r.items()} for r in reps],
-             "trace": {"t0": R(d["t"][0], 2), "dt": 0.04,
-                       "pos": [R(x * 100, 1) for x in pos], "a": [R(x, 2) for x in a_f],
-                       "gx": [R(x, 3) for x in gh[:, 0]], "gy": [R(x, 3) for x in gh[:, 1]],
-                       "gz": [R(x, 3) for x in gh[:, 2]],
-                       "wx": [R(x, 2) for x in gy[:, 0]], "wy": [R(x, 2) for x in gy[:, 1]],
-                       "wz": [R(x, 2) for x in gy[:, 2]]}}
+             "trace": trace}
         sets.append(s)
         for r in reps:
             if r["t_end"] - r["t_start"] > 0.8:
@@ -463,7 +485,10 @@ def findings(out):
     if sm["n_not_seen"]:
         c.append(f"{sm['n_not_seen']} logged set(s) weren't found in the recording "
                  "(exercises where the sensor barely moves, or a set that was logged but not done).")
-    both = [s for s in seen if (s.get("head") or {}).get("count") is not None]
+    alone = [f"#{s['i']}" for s in seen if (s.get("head") or {}).get("only")]
+    if alone:
+        c.append(f"Counted from AirPods, because the wrist stayed still: {', '.join(alone)}.")
+    both = [s for s in seen if (s.get("head") or {}).get("count") is not None and not s["head"].get("only")]
     if both:
         differ = [f"#{s['i']} (watch {s['watch_reps']}, AirPods {s['head']['count']})"
                   for s in both if not s["head"]["agrees"]]
@@ -585,7 +610,7 @@ def run(sid, root=SESSIONS, redetect=False, html=True, quiet=False, learning=Tru
                                   "visible": PROFILES.get(h["exercise_key"], PROFILES["auto"]).get("visible", True)}
     sets, rep_rows = analyze_sets(data, logged, wins, groups, placement, hr=load_session_hr(d),
                                   prints=fingerprint.load(root, exclude=sid),
-                                  head=H.load(d), earned=H.earned(root, exclude=sid))
+                                  earned=H.earned(root, exclude=sid))
     exercises = {g["id"]: g for g in groups.values()}
     summary = summarize(sets, data)
     when = None
@@ -609,7 +634,7 @@ def run(sid, root=SESSIONS, redetect=False, html=True, quiet=False, learning=Tru
          "placement": (meta.get("sensor_info") or {}).get("placement", "wrist"),
          "gravity": (meta.get("sensor_info") or {}).get("gravity", "device"),
          "windows_source": wins.get("source"), "coverage": meta.get("coverage"),
-         "supersets": log.get("supersets"), "hr": meta.get("hr")}
+         "supersets": log.get("supersets"), "hr": meta.get("hr"), "head": meta.get("head")}
     out = {"meta": m, "summary": summary, "exercises": exercises, "sets": sets,
            "timeline": timeline(data), "signatures": signatures(sets, groups),
            "classifier": classifier_block(sets, rep_rows, sid, root)}
@@ -676,15 +701,18 @@ def review_png(sid, path, root=SESSIONS):
     ax = ax.T.ravel()
     for k, s in enumerate(S):
         x = ax[k]
+        hd_txt = f" | head {s['head']['posture']} {s['head']['travel_cm']:.0f}cm" if (s.get("head") or {}).get("posture") else ""
         x.set_title(f"#{s['i']} {s['label']} {s['kg']}kg x{s['logged_reps']} | sensed {s['sensor_reps']} "
                     f"clean {s.get('clean_reps')}" + (f" floor {s['floor_reps']}" if s.get("floor_reps") is not None else "")
                     + (f" airpods {s['head']['count']}" if (s.get("head") or {}).get("count") else "")
-                    + f" {s['flag']}", loc="left", fontsize=9)
+                    + f" {s['flag']}{hd_txt}", loc="left", fontsize=9)
         if s["skipped"]:
             continue
         tr = s["trace"]
         tt = tr["t0"] + np.arange(len(tr["pos"])) * tr["dt"]
         x.plot(tt, tr["pos"], "k", lw=1)
+        if tr.get("hpos"):
+            x.plot(tt, tr["hpos"], "c--", lw=0.9, alpha=0.85)
         x.plot(tt, np.array(tr["gx"]) * 20, "r", lw=.6)
         for r in s["reps"]:
             x.axvline(r["t_turn"], c="b" if r["ok"] else "orange")
@@ -716,6 +744,7 @@ def overview_png(sid, path, root=SESSIONS, row_s=600.0):
     wins = json.loads((d / "sets.json").read_text())["sets"]
     sh = json.loads((d / "shadow.json").read_text()) if (d / "shadow.json").exists() else {}
     guesses = [r for r in sh.get("rows", []) if r.get("found")] + sh.get("unmatched", [])
+    ht, htilt = (data["head"]["t"], head_tilt_series(data["head"]) / 90.0) if has_head(data) else (None, None)
     rows = int(np.ceil((t[-1] - t[0]) / row_s))
     fig, axs = plt.subplots(rows, 1, figsize=(24, 2.8 * rows), squeeze=False)
     for r, ax in enumerate(axs[:, 0]):
@@ -723,6 +752,10 @@ def overview_png(sid, path, root=SESSIONS, row_s=600.0):
         m = (t >= a0) & (t < a1)
         for i, c in enumerate("rgb"):
             ax.plot(t[m], g[m, i], c, lw=.6)
+        if ht is not None:
+            hm = (ht >= a0) & (ht < a1)
+            if np.any(hm):
+                ax.plot(ht[hm], htilt[hm], "c", lw=.8, alpha=.75)
         ax.plot(t[m], energy[m] / (energy.max() + 1e-9) * 2 - 1, "k", lw=.5, alpha=.5)
         k = imp[(t[imp] >= a0) & (t[imp] < a1)]
         ax.plot(t[k], np.full(len(k), -1.08), "|", c="purple", ms=6)
@@ -754,23 +787,27 @@ def main(argv=None):
     n = sub.add_parser("new", help="ingest a sensor recording + a workout log, then run")
     n.add_argument("--sensor", required=True,
                    help="zip, folder or CSV: Sensor Logger (watch/phone) or any IMU CSV")
-    n.add_argument("--airpods", help="AirPods recording, when it isn't inside --sensor "
+    n.add_argument("--airpods", "--headphone", dest="airpods", help="AirPods recording, when it isn't inside --sensor "
                    "(phone and watch recorded separately)")
     n.add_argument("--log", "--hevy", dest="log", required=True,
                    help="workout log file: Hevy share text, Strong CSV, any CSV, typed notes or JSON")
     n.add_argument("--log-format", default="auto", choices=["auto", "hevy", "strong", "csv", "text", "json"])
     n.add_argument("--units", choices=["kg", "lb"], help="unit for weights written without one")
     n.add_argument("--sensor-format", default="auto",
-                   choices=["auto", "sensorlogger-watch", "sensorlogger-phone", "imu-csv"])
+                   choices=["auto", "sensorlogger-watch", "sensorlogger-headphone", "sensorlogger-phone", "imu-csv"])
     n.add_argument("--accel-convention", choices=["gravity", "specific_force"],
                    help="raw accel sign: 'gravity' (Apple: -1 g up at rest) or 'specific_force' "
                         "(Android/most IMUs: +1 g up). Default from the source, else specific_force")
-    n.add_argument("--placement", choices=["wrist", "bar", "hand", "other"],
-                   help="where the sensor was worn (default: wrist for watches)")
+    n.add_argument("--placement", choices=["wrist", "head", "bar", "hand", "other"],
+                   help="where the sensor was worn (default: wrist for watches, head for AirPods)")
     n.add_argument("--id", help="session id (default: the log's date)")
     n.add_argument("--superset", action="append", default=[], metavar="'A + B'",
                    help="exercises done as a superset (alternating sets); repeatable")
     n.add_argument("--overwrite", action="store_true")
+    ah = sub.add_parser("add-airpods", aliases=["add-headphone"], help="attach an AirPods recording to a stored workout")
+    ah.add_argument("sid")
+    ah.add_argument("--airpods", "--headphone", dest="airpods", required=True, help="zip, folder or Headphone.csv")
+    ah.add_argument("--accel-convention", choices=["gravity", "specific_force"])
     r = sub.add_parser("run", help="(re)analyse session(s)")
     r.add_argument("sid", nargs="?")
     r.add_argument("--all", action="store_true")
@@ -795,6 +832,10 @@ def main(argv=None):
                    [[x.strip() for x in g.split("+") if x.strip()] for g in a.superset], a.airpods)
         print("session:", d)
         run(d.name)
+    elif a.cmd in ("add-airpods", "add-headphone"):
+        from .ingest import add_airpods
+        add_airpods(a.sid, a.airpods, SESSIONS, a.accel_convention)
+        run(a.sid)
     elif a.cmd == "run":
         ids = sorted(p.name for p in SESSIONS.iterdir() if (p / "sensor_25hz.csv.gz").exists()) \
             if a.all else [a.sid]

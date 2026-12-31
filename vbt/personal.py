@@ -25,6 +25,7 @@ import numpy as np
 
 from .io import is_excluded
 from .fingerprint import RACKED
+from .head_motion import HEAD_FEATURES, has_head, head_features, head_prior_penalty
 from .workout import PROFILES, FEATURES, analyze_set, set_features, split_bouts, exercise_key, rep_shape, same_exercise
 
 TRUSTED = ("manual", "reviewed")
@@ -62,33 +63,41 @@ def build_evidence(d, data, log_sets, windows, placement="wrist", fs=50.0):
         # sure, e.g. supersets on 2026-11-22). The set still teaches what the exercise looks
         # like (prototype, tempo, range); it never teaches or scores rep counting.
         reps_ok = not w.get("reps_unsure")
+        hp_ok = has_head(data, w["t_start"], w["t_end"])
+        cands = list(CANDIDATES) + ([("head_pos", "top"), ("head_pos", "bottom")] if hp_ok else [])
         trials = {}
-        for ch, rest in (CANDIDATES if reps_ok else []):
+        for ch, rest in (cands if reps_ok else []):
             prof = {**base, "channel": ch, "rest": rest}
-            if placement == "bar" and ch != "pos":
+            if placement == "bar" and ch not in ("pos", "head_pos"):
                 continue
             reps = analyze_set(data, w["t_start"], w["t_end"], key, fs=fs, placement=placement,
-                               profile=prof, ghost_bottom=False)["reps"]
+                               profile=prof, ghost_bottom=False, label=s["exercise"])["reps"]
             trials[f"{ch}/{rest}"] = {"err": _count_error(reps, s["reps"], base["bouts"]), "n": len(reps)}
         # Evidence keeps every cycle of a deadlift (no ghost rejection): measured 2026-11-22
         # over 3 checked workouts, prototypes from ghost-trimmed deadlift spans cost sensor-only
         # readiness 26.9 -> 23.9% (Nov 22 set 7 named leg curl), while rejection at counting
         # time helps (25.4 -> 26.9%). Revisit when more deadlift sets are checked.
-        gen = analyze_set(data, w["t_start"], w["t_end"], key, fs=fs, placement=placement, ghost_bottom=False)
+        gen = analyze_set(data, w["t_start"], w["t_end"], key, fs=fs, placement=placement,
+                          ghost_bottom=False, label=s["exercise"])
         reps = gen["reps"]
         span = (reps[0]["t_start"], reps[-1]["t_end"]) if reps else (w["t_start"], w["t_end"])
         f = set_features(data, *span)
+        hf = head_features(data, *span) if hp_ok else None
         ok = [r for r in reps if r["ok"]] or reps
         med = lambda k: float(np.median([r[k] for r in ok])) if ok else None  # noqa: E731
-        rows.append({"index": i + 1, "label": s["exercise"], "key": key, "kg": s.get("kg"),
-                     "reps": s["reps"] if reps_ok else None, "reps_unsure": not reps_ok, "rpe": s.get("rpe"), "bouts": base["bouts"],
-                     "generic": f"{base['channel']}/{base['rest']}" if base["channel"] != "auto" else None,
-                     "trials": trials, "features": [None if not np.isfinite(f[k]) else round(float(f[k]), 5)
-                                                    for k in FEATURES],
-                     "shape": rep_shape(data, reps) if reps else None,
-                     "n_all": len(reps), "n_clean": sum(r["ok"] for r in reps),
-                     "rep_s": med("rep_s"), "rom_m": med("rom"), "rotation_deg": med("rotation_deg"),
-                     "mean_velocity": gen.get("mean_velocity"), "velocity_loss_pct": gen.get("velocity_loss_pct")})
+        row = {"index": i + 1, "label": s["exercise"], "key": key, "kg": s.get("kg"),
+               "reps": s["reps"] if reps_ok else None, "reps_unsure": not reps_ok, "rpe": s.get("rpe"), "bouts": base["bouts"],
+               "generic": f"{base['channel']}/{base['rest']}" if base["channel"] != "auto" else None,
+               "trials": trials, "features": [None if not np.isfinite(f[k]) else round(float(f[k]), 5)
+                                              for k in FEATURES],
+               "shape": rep_shape(data, reps) if reps else None,
+               "n_all": len(reps), "n_clean": sum(r["ok"] for r in reps),
+               "rep_s": med("rep_s"), "rom_m": med("rom"), "rotation_deg": med("rotation_deg"),
+               "mean_velocity": gen.get("mean_velocity"), "velocity_loss_pct": gen.get("velocity_loss_pct")}
+        if hf is not None:
+            row["head_features"] = [None if not np.isfinite(hf[k]) else round(float(hf[k]), 5)
+                                    for k in HEAD_FEATURES]
+        rows.append(row)
     ev = {"session": d.name, "placement": placement, "sets_hash": _sets_hash(d), "code_hash": code_hash(),
           "features": FEATURES, "sets": rows}
     (d / "evidence.json").write_text(json.dumps(ev, indent=0))
@@ -309,17 +318,44 @@ class Prototypes:
         own = [np.sqrt(((Z[j] - self.cent[self.labels.index(labels[j])]) ** 2).mean())
                + self._shape_term(rows[j].get("shape"), labels[j]) for j in range(len(labels))]
         self.spread = float(np.percentile(own, 95)) if own else 1.0
+        # Optional learned head-feature centroids (activates once >= 2 sessions carry AirPods data)
+        h_rows = [(r["label"], r["head_features"], r.get("session"))
+                  for r in rows if r.get("head_features") and len(r["head_features"]) == len(HEAD_FEATURES)]
+        h_sessions = {s for _, _, s in h_rows if s is not None}
+        self.h_cent = {}
+        self.h_mu = None
+        self.h_sd = None
+        if len(h_sessions) >= 2 or (not h_sessions and len({l for l, _, _ in h_rows}) >= 2 and len(h_rows) >= 4):
+            HX = np.array([[np.nan if v is None else v for v in hf] for _, hf, _ in h_rows], float)
+            HX = np.where(np.isnan(HX), np.nanmean(HX, 0), HX)
+            self.h_mu = HX.mean(0)
+            self.h_sd = np.maximum(HX.std(0), 1e-3 + 0.1 * np.abs(self.h_mu))
+            HZ = (HX - self.h_mu) / self.h_sd
+            hlabs = [l for l, _, _ in h_rows]
+            for c in sorted(set(hlabs)):
+                self.h_cent[c] = HZ[[j for j, l in enumerate(hlabs) if l == c]].mean(0)
 
     def _shape_term(self, shape, label):
         if shape is None or label not in self.shape:
             return 0.0
         return SHAPE_WEIGHT * float(np.sqrt(((np.array(shape) - self.shape[label]) ** 2).mean())) / self.shape_scale
 
-    def distances(self, feats, shape=None):
-        """feats: dict of FEATURES (+ optional rep shape) -> {label: distance to its prototype}."""
+    def _head_term(self, head_feats, label):
+        if head_feats is None:
+            return 0.0
+        term = 2.5 * head_prior_penalty(head_feats, self.keys.get(label, "auto"), label)
+        if label in self.h_cent and self.h_mu is not None:
+            hv = np.array([head_feats.get(k, 0.0) for k in HEAD_FEATURES], float)
+            hz = (np.nan_to_num(hv) - self.h_mu) / self.h_sd
+            term += 0.35 * float(np.sqrt(((self.h_cent[label] - hz) ** 2).mean()))
+        return term
+
+    def distances(self, feats, shape=None, head_feats=None):
+        """feats: dict of FEATURES (+ optional rep shape & AirPods head_feats) -> {label: distance}."""
         z = (np.nan_to_num(np.array([feats[k] for k in FEATURES], float)) - self.mu) / self.sd
         d = np.sqrt(((self.cent - z) ** 2).mean(1))
-        return {c: float(d[i]) + self._shape_term(shape, c) for i, c in enumerate(self.labels)}
+        return {c: float(d[i]) + self._shape_term(shape, c) + self._head_term(head_feats, c)
+                for i, c in enumerate(self.labels)}
 
     def classify(self, feats):
         """feats: dict of FEATURES -> (label or None, distance, margin to runner-up)."""
@@ -331,7 +367,7 @@ class Prototypes:
 
     @classmethod
     def from_root(cls, root="data/sessions", exclude=None, min_sets=1, include_calibrated=False):
-        rows = [r for ev in load_evidence(root, exclude) for r in ev["sets"]]
+        rows = [{**r, "session": ev["session"]} for ev in load_evidence(root, exclude) for r in ev["sets"]]
         if include_calibrated:
             try:
                 from .calibrate import calibrated_rows

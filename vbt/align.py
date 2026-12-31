@@ -24,6 +24,7 @@ import numpy as np
 from scipy.signal import find_peaks
 
 from .core import vertical_acceleration
+from .head_motion import has_head, head_features, head_prior_penalty, is_head_primary_exercise
 from .workout import (PROFILES, resample, position, _bp, analyze_set, set_features,
                       FEATURES, split_bouts, profile_for)
 
@@ -73,6 +74,16 @@ def candidate_runs(data, fs=25.0, pos_prom_m=0.08, grav_prom=0.12, min_len=3, de
     sigs = {"pos": (position(vertical_acceleration(d["acc"], d["grav"]), fs), pos_prom_m)}
     for i, ax in enumerate("xyz"):
         sigs["g" + ax] = (_bp(g_hat[:, i], fs, 0.1, 2.0), grav_prom)
+    if has_head(data):
+        h = data["head"]
+        ht = h["t"]
+        h_acc = np.column_stack([np.interp(t, ht, h["acc"][:, i], left=0.0, right=0.0) for i in range(3)])
+        h_grav = np.column_stack([np.interp(t, ht, h["grav"][:, i]) for i in range(3)])
+        in_span = (t >= ht[0]) & (t <= ht[-1])
+        if h.get("valid") is not None:
+            in_span &= np.interp(t, ht, h["valid"].astype(float), left=0.0, right=0.0) > 0.5
+        a_h_up = np.where(in_span, vertical_acceleration(h_acc, h_grav), 0.0)
+        sigs["head_pos"] = (position(a_h_up, fs), max(pos_prom_m, 0.10))
     runs = []
     for name, (s, prom) in sigs.items():
         for sign in (1, -1):
@@ -124,7 +135,7 @@ class CentroidModel:
         return dict(zip(self.labels, lp))
 
 
-def _window_score(data, t0, t1, logged, ex, cache, fs, placement="wrist", profile=None):
+def _window_score(data, t0, t1, logged, ex, cache, fs, placement="wrist", profile=None, label=""):
     """How well 'logged set of ex happened inside [t0, t1]' fits the signal.
 
     The exercise's own rep detector runs on the window once per profile
@@ -134,11 +145,12 @@ def _window_score(data, t0, t1, logged, ex, cache, fs, placement="wrist", profil
     rep durations), fraction of plausible reps and median range of motion.
     """
     prof = dict(profile) if profile else profile_for(ex, placement)
+    hp_tag = label if (has_head(data) and is_head_primary_exercise(ex, label)) else ""
     sig = (prof["channel"], prof["rest"], prof["bouts"], prof["conc"],
-           tuple(prof.get("pca_axis") or ()))
+           tuple(prof.get("pca_axis") or ()), hp_tag)
     key = (round(t0, 2), round(t1, 2), sig)
     if key not in cache:
-        cache[key] = analyze_set(data, t0, t1, ex, fs=fs, placement=placement, profile=prof)["reps"]
+        cache[key] = analyze_set(data, t0, t1, ex, fs=fs, placement=placement, profile=prof, label=label)["reps"]
     reps = cache[key]
     target = max(1, logged * prof["bouts"])
     n = len(reps)
@@ -222,12 +234,15 @@ def align_sets(data, logged_sets, runs=None, model=None, fs=25.0, min_gap_s=5.0,
     T0, T1 = float(data["t"][0]), float(data["t"][-1])
     cache = {} if cache is None else cache
     feats = {} if feats_cache is None else feats_cache
+    head_feats_cache = {}
+    has_h = has_head(data)
     NEG = -1e18
 
     def score(k, w):
         s = logged_sets[k]
         a, b, _ = wins[w]
-        r = _window_score(data, a, b, s["reps"], s["exercise_key"], cache, fs, placement, s.get("profile"))
+        r = _window_score(data, a, b, s["reps"], s["exercise_key"], cache, fs, placement,
+                          s.get("profile"), label=s.get("label", ""))
         if r["n"] == 0:
             return -np.inf, r
         sc = (reward - w_count * r["count_err"] - w_cv * min(r["cv"], 1.0)
@@ -242,6 +257,13 @@ def align_sets(data, logged_sets, runs=None, model=None, fs=25.0, min_gap_s=5.0,
                 lp = model.log_prob(feats[fk]).get(s.get("canon", s.get("label", s["exercise_key"])))
                 if lp is not None:
                     sc += w_cls * max(lp, -6.0)
+        if has_h and r["span"][1] - r["span"][0] > 1.5:
+            hk = (round(r["span"][0], 2), round(r["span"][1], 2))
+            if hk not in head_feats_cache:
+                head_feats_cache[hk] = head_features(data, *r["span"])
+            hf = head_feats_cache[hk]
+            if hf is not None:
+                sc -= 1.5 * head_prior_penalty(hf, s["exercise_key"], s.get("label", ""))
         return sc, r
 
     # A[k, w]: best total with set k (1-based) assigned to window w.
@@ -258,7 +280,9 @@ def align_sets(data, logged_sets, runs=None, model=None, fs=25.0, min_gap_s=5.0,
         s = logged_sets[k - 1]
         ex = s["exercise_key"]
         prev_ex = logged_sets[k - 2]["exercise_key"] if k > 1 else None
-        vis = PROFILES.get(ex, PROFILES["auto"]).get("visible", True)
+        vis = PROFILES.get(ex, PROFILES["auto"]).get("visible", True) or (
+            has_h and is_head_primary_exercise(ex, s.get("label", ""))
+        )
         sk = skip_cost if vis else skip_cost_invisible
         # skip set k
         carry = np.maximum(A[k - 1], S[k - 1])

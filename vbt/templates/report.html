@@ -352,30 +352,33 @@ function hoverLayer(svg,x,Wd,H,m,tt,fn){
 }
 function drawDrill(){
   const s=S[current],tr=s.trace,n=tr.pos.length,tt=Array.from({length:n},(_,k)=>tr.t0+k*tr.dt);
-  const fl=s.failure, fm=s.form, hr=s.hr;
+  const fl=s.failure, fm=s.form, hr=s.hr, hd=s.head;
   const flHtml=fl&&fl.score!=null?`<span class="stat" title="${esc(fl.explanation||'')}"><b>${fl.score}/100</b><span>failure · ~${fmt(fl.estimated_rir,1)} RIR · ${fl.effective_reps??0} eff</span></span>`:'';
   const fmHtml=fm&&fm.form_score!=null?`<span class="stat"><b>${fm.form_score}/100</b><span>form${fm.slips&&fm.slips.length?' · '+fm.slips.length+' slip'+(fm.slips.length>1?'s':''):''}</span></span>`:'';
   const hrHtml=hr&&hr.peak_bpm!=null?`<span class="stat"><b>${Math.round(hr.peak_bpm)} bpm</b><span>peak HR${hr.delta_bpm!=null?' (+'+Math.round(hr.delta_bpm)+')':''}</span></span>`:'';
+  const hdHtml=hd&&hd.posture?`<span class="stat" title="How your head was held during the set, and how far it moved up and down"><b>${{lying:'lying down',upright:'head up',hinging:'bending over'}[hd.posture]} · ${fmt(hd.travel_cm,0)} cm</b><span>AirPods head position · travel</span></span>`:'';
   const slipHtml=fm&&fm.slips&&fm.slips.length?`<div class="note" style="width:100%;color:var(--warn)">Form notes: ${fm.slips.slice(0,3).map(x=>esc(`rep ${x.rep}: ${x.detail}`)).join(' · ')}</div>`:'';
   document.getElementById('drillHead').innerHTML=`<span class="big" style="border-bottom:3px solid ${col(s.ex)}">Set ${s.i} · ${esc(NAME(s.ex))}</span>
    <span class="stat"><b>${setLabel(s)}</b><span>logged${s.warmup?' · warm-up':''}${s.rpe?' · RPE '+s.rpe:''}</span></span>
    <span class="stat"><b>${sensedTxt(s)} / ${cleanTxt(s)}</b><span>all cycles / clean</span></span>
    <span class="stat"><b>${fmt(s.mean_velocity)} m/s</b><span>mean conc. velocity</span></span>
    <span class="stat"><b>${s.velocity_loss_pct==null?'–':fmt(s.velocity_loss_pct,0)+'%'}</b><span>velocity loss</span></span>
-   ${flHtml}${fmHtml}${hrHtml}
+   ${flHtml}${fmHtml}${hrHtml}${hdHtml}
    <span class="stat"><b>${fmt(s.tut_s,1)} s</b><span>time under tension</span></span>
    <span class="stat"><b>${clockOf(s.span[0])}</b><span>start</span></span> ${flagPill(s)}${slipHtml}`;
   const Wd=W('drillPos'),m={l:40,r:10,t:18,b:22};
   const x=lin(tt[0],tt[n-1],m.l,Wd-m.r);
   let host=document.getElementById('drillPos');host.innerHTML='';let H=220;
   let svg=el('svg',{viewBox:`0 0 ${Wd} ${H}`,role:'img','aria-label':`Wrist height during set ${s.i}`},host);
-  const pmax=Math.max(10,...tr.pos.map(v=>Math.abs(v||0))); const y=lin(-pmax,pmax,H-m.b,m.t);
+  const hpos=tr.hpos||null;
+  const pmax=Math.max(10,...tr.pos.map(v=>Math.abs(v||0)),...(hpos?hpos.map(v=>Math.abs(v||0)):[])); const y=lin(-pmax,pmax,H-m.b,m.t);
   s.reps.forEach((r,k)=>{el('rect',{x:x(r.t_start),y:m.t,width:Math.max(1,x(r.t_end)-x(r.t_start)),height:H-m.b-m.t,fill:col(s.ex),'fill-opacity':k%2?.08:.16},svg);});
-  axes(svg,x,y,H,Wd,m,{xf:v=>mmss(v),yl:'wrist height, cm (x: recording clock, m:ss)'});
+  axes(svg,x,y,H,Wd,m,{xf:v=>mmss(v),yl:hpos?'wrist (solid) & AirPods head (dashed) height, cm':'wrist height, cm (x: recording clock, m:ss)'});
   el('path',{d:pathOf(tt,tr.pos,x,y),fill:'none',stroke:'var(--ink)','stroke-width':2},svg);
+  if(hpos){el('path',{d:pathOf(tt,hpos,x,y),fill:'none',stroke:'var(--s3)','stroke-width':1.8,'stroke-dasharray':'5 3'},svg);}
   s.reps.forEach(r=>{const xx=x(r.t_turn);el('line',{x1:xx,x2:xx,y1:m.t,y2:m.t+10,stroke:r.ok?'var(--ink)':'var(--s2)','stroke-width':3,'stroke-linecap':'round'},svg);
     el('text',{x:xx,y:m.t-4,'text-anchor':'middle'},svg).textContent=r.n;});
-  hoverLayer(svg,x,Wd,H,m,tt,k=>{const t=tt[k];const r=s.reps.find(r=>t>=r.t_start&&t<=r.t_end);return `${mmss(t)} · height ${fmt(tr.pos[k],1)} cm<br>accel ${fmt(tr.a[k])} m/s²`+(r?`<br><b>rep ${r.n}</b> MV ${fmt(r.mean_velocity)} m/s · ROM ${fmt(r.rom*100,0)} cm${r.ok?'':' · flagged'}`:'');});
+  hoverLayer(svg,x,Wd,H,m,tt,k=>{const t=tt[k];const r=s.reps.find(r=>t>=r.t_start&&t<=r.t_end);const htTxt=hpos?`<br>AirPods head ${fmt(hpos[k],1)} cm${tr.htilt?' · tilt '+fmt(tr.htilt[k],0)+'°':''}`:'';return `${mmss(t)} · height ${fmt(tr.pos[k],1)} cm<br>accel ${fmt(tr.a[k])} m/s²${htTxt}`+(r?`<br><b>rep ${r.n}</b> MV ${fmt(r.mean_velocity)} m/s · ROM ${fmt(r.rom*100,0)} cm${r.ok?'':' · flagged'}`:'');});
   host=document.getElementById('drillGrav');host.innerHTML='';H=150;
   svg=el('svg',{viewBox:`0 0 ${Wd} ${H}`,role:'img','aria-label':`Wrist orientation during set ${s.i}`},host);
   const yg=lin(-1.05,1.05,H-m.b,m.t);

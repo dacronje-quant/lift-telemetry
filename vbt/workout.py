@@ -19,6 +19,7 @@ from scipy.signal import butter, filtfilt, find_peaks
 from scipy.integrate import cumulative_trapezoid
 
 from .core import vertical_acceleration
+from .head_motion import has_head, is_head_primary_exercise
 
 G = 9.80665
 GHOST_MIN_PERIOD_S = 3.0   # ghosts only appear when the real reps are this far apart
@@ -206,7 +207,7 @@ def resample(data, t0, t1, fs=100.0, pad=4.0):
     tu = np.arange(ts[0], ts[-1], 1.0 / fs)
     out = {"t": tu}
     for k, v in data.items():
-        if k == "t" or v is None:
+        if k == "t" or v is None or isinstance(v, dict):
             continue
         v = np.asarray(v)[i0:i1]
         out[k] = np.column_stack([np.interp(tu, ts, v[:, i]) for i in range(v.shape[1])]) \
@@ -368,7 +369,7 @@ def profile_for(exercise, placement="wrist"):
     is counted from vertical position.
     """
     prof = dict(PROFILES.get(exercise, PROFILES["auto"]))
-    if placement == "bar" and prof["channel"] in ("gx", "gy", "gz"):
+    if placement in ("bar", "head") and prof["channel"] in ("gx", "gy", "gz"):
         prof["channel"] = "pos"
     return prof
 
@@ -436,10 +437,11 @@ def counted_reps(res, n_bouts=1):
 
 
 def analyze_set(data, t0, t1, exercise, fs=100.0, placement="wrist", profile=None, extend=1,
-                ghost_bottom=True):
+                ghost_bottom=True, label=""):
     """Count reps and compute per-rep kinematics for one set window.
 
-    data: dict with t, acc, grav (m/s^2, N x 3) and optional gyro (rad/s, N x 3).
+    data: dict with t, acc, grav (m/s^2, N x 3) and optional gyro (rad/s, N x 3) and
+          optional nested `head` dict from AirPods.
     exercise: PROFILES key.
     profile: optional full profile dict (e.g. a personal one from vbt.personal)
              overriding the generic profile for this exercise.
@@ -451,6 +453,15 @@ def analyze_set(data, t0, t1, exercise, fs=100.0, placement="wrist", profile=Non
              when building personal evidence (see vbt.personal.build_evidence).
     """
     prof = dict(profile) if profile else profile_for(exercise, placement)
+    if prof["channel"] == "head_pos":
+        if has_head(data, t0, t1):
+            head_prof = {**prof, "channel": "pos"}
+            res = analyze_set(data["head"], t0, t1, exercise, fs=fs, placement="head",
+                              profile=head_prof, extend=extend, ghost_bottom=ghost_bottom, label=label)
+            res["channel"] = "head_pos"
+            res["source_sensor"] = "head"
+            return res
+        prof = {**prof, "channel": "pos"}
     d = resample(data, t0, t1, fs)
     t, acc, grav = d["t"], d["acc"], d["grav"]
     g_hat = grav / np.linalg.norm(grav, axis=1, keepdims=True)
@@ -541,6 +552,18 @@ def analyze_set(data, t0, t1, exercise, fs=100.0, placement="wrist", profile=Non
     out = {"exercise": exercise, "channel": channel, "rest": rest, "t": t, "pos": pos,
            "chan": chan, "a_up": a_f,
            "turns": turns, "reps": [asdict(r) for r in reps], "rep_count": len(reps)}
+    if (placement == "wrist" and (profile is None or prof["channel"] == "auto")
+            and is_head_primary_exercise(exercise, label) and has_head(data, t0, t1)):
+        wrist_med_rom = float(np.median([r.rom for r in reps])) if reps else 0.0
+        if len(reps) < 2 or wrist_med_rom < 0.12:
+            head_prof = {**prof, "channel": "pos"}
+            hres = analyze_set(data["head"], t0, t1, exercise, fs=fs, placement="head",
+                               profile=head_prof, extend=extend, ghost_bottom=ghost_bottom, label=label)
+            h_roms = [r["rom"] for r in hres["reps"]]
+            if len(h_roms) >= 2 and float(np.median(h_roms)) >= 0.15:
+                hres["channel"] = "head_pos"
+                hres["source_sensor"] = "head"
+                return hres
     if prof.get("floor") and extend and "acc" in data and "grav" in data:
         # Only with a known window (log, checked set). In sensor-only discovery (extend=0)
         # the window is a whole motion block with setup and plate jolts: counting over it

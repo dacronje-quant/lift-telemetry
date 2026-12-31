@@ -31,7 +31,11 @@ downstream is source-agnostic.
   pre-installs requirements.txt; Default blocks Drive.
 - Logs: prefer the Hevy API JSON (Hevy connector, `get_user_workouts`) over share text:
   supersets and exact times come with it.
-- Never commit raw sensor exports; the 25 Hz `sensor_25hz.csv.gz` is the stored copy.
+- Never commit raw sensor exports; the 25 Hz `sensor_25hz.csv.gz` (and optional `head_25hz.csv.gz` for AirPods) is the stored copy.
+- **AirPods** (optional second sensor, `head_25hz.csv.gz`, loaded as `data["head"]`): `vbt/head_motion.py` holds the
+  physics (posture, head travel, coupling to the wrist) that help place and name sets; `vbt/head.py` holds the
+  counts and the rule that AirPods must earn them. Head shapes in the fingerprints and learned head
+  features wait for 2 checked workouts with AirPods. Without AirPods nothing changes.
 - `sets.json` `source`: `auto` (detector), `reviewed`/`manual` (human-checked ground truth).
   Only mark windows reviewed after actually checking them.
 
@@ -304,3 +308,14 @@ For every new workout:
     fingerprints too was tried: 41.5%, but Nov 1 lost an exact count, so not kept.
   * Reports and the learning page now declare UTF-8 (symbols were garbled when opened locally).
   * Next: use the taps as set windows; drop the unrack cycle from the head count once 2 workouts have AirPods.
+- 2026-12-31 (later): merged the two AirPods versions (Claude's `claude/airpods`, Antigravity's
+  `feat/airpods-tracking`) on the user's request, on `claude/airpods-combined`.
+  * Same 6 checked workouts: Antigravity's alone 39.0% readiness, recall 0.930; Claude's 40.7%, 0.969; combined
+    40.7%, 0.969, worse on nothing. All 157 report counts and speeds unchanged. So the gain so far is
+    abilities, not accuracy: posture, head line in the report, attaching AirPods later, pull-ups and dips,
+    AirPods alone, iPhone app recording (Swift, never built here).
+  * `vbt/head_motion.py` is Antigravity's physics, `vbt/head.py` Claude's counts and earning rule. One loader.
+  * First test of the physics on real AirPods: right on every bench and squat set. Corrected: sensor-only
+    setup trimming cut real reps (off), leg curl does not mean a flat head, 55 deg is not lying down. Details
+    in docs/IMPROVING.md. Setup trimming in known windows is recorded and must earn the count.
+  * Fixed: the head tilt line was measured against the set itself, so lying read as 0 deg.
