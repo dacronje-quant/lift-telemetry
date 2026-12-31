@@ -1,8 +1,8 @@
 {
 "session": "2026-11-29",
 "placement": "wrist",
-"sets_hash": "8871c28eae5c",
-"code_hash": "87d7d0445884",
+"sets_hash": "941b63c9422d",
+"code_hash": "c40525ffe5dd",
 "features": [
 "g_x",
 "g_y",
@@ -486,7 +486,7 @@
 "n_clean": 3,
 "rep_s": 3.02,
 "rom_m": 0.4544984428313795,
-"rotation_deg": 10.64829905935055,
+"rotation_deg": 10.648299059350553,
 "mean_velocity": 0.22914547649549746,
 "velocity_loss_pct": 0.3660516216714104
 },
@@ -1422,7 +1422,7 @@
 "n_clean": 5,
 "rep_s": 3.26,
 "rom_m": 0.674994781088329,
-"rotation_deg": 4.569239378829527,
+"rotation_deg": 4.569239378829528,
 "mean_velocity": 0.5894721624926074,
 "velocity_loss_pct": 6.558515554141926
 },

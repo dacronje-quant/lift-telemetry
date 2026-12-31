@@ -1,0 +1,2575 @@
+{
+"session_id": "2026-12-31",
+"date": "2026-12-31",
+"windows_source": "reviewed",
+"summary": {
+"recording_s": 2110.4,
+"n_sets": 19,
+"n_seen": 19,
+"n_exercises": 8,
+"first_rep_s": 48.19,
+"last_rep_s": 2022.23,
+"work_span_min": 32.9,
+"logged_reps": 192,
+"sensor_reps": 189,
+"sensor_reps_cmp": 189.0,
+"tut_s": 422.0,
+"work_density_pct": 21.4,
+"volume_kg": 7079.0,
+"median_rest_s": 97.0,
+"avg_failure_score": 25.0,
+"total_effective_reps": 14,
+"avg_form_score": 67.0,
+"n_match": 9,
+"n_ambiguous": 4,
+"n_fewer": 6,
+"n_more": 0,
+"n_not_seen": 0
+},
+"shadow": {
+"mode": "other workouts",
+"n_sets": 19,
+"trained_on_sets": 110,
+"found": 13,
+"false_sets": 1,
+"unmatched_found": 1,
+"named": 11,
+"n_reps_checked": 19,
+"reps_exact": 7,
+"reps_within1": 12,
+"fully_right": 6,
+"readiness_pct": 31.6,
+"reference": "checked windows"
+},
+"excluded_from_learning": false,
+"sets": [
+{
+"i": 1,
+"log_index": 1,
+"unsure": false,
+"reps_unsure": false,
+"ex": "BP",
+"label": "Bench Press (Barbell)",
+"key": "bench",
+"kg": 40.0,
+"logged_reps": 10,
+"rpe": null,
+"warmup": true,
+"per_unit": false,
+"skipped": false,
+"window": [
+47.95,
+67.47
+],
+"span": [
+48.19,
+65.52
+],
+"auto_score": 0.524,
+"channel": "pos",
+"sensor_reps": 9,
+"watch_reps": 9,
+"head": {
+"coverage": 1.0,
+"count": null,
+"travel_cm": 5.4,
+"agrees": null
+},
+"clean_reps": 9,
+"cycles": 10,
+"floor_reps": null,
+"edge_reps": 9,
+"sensor_range": [
+10,
+10
+],
+"profile_source": "generic",
+"bouts": [
+9
+],
+"bouts_clean": [
+9
+],
+"flag": "ambiguous",
+"delta": 0,
+"mean_velocity": 0.399,
+"best_velocity": 0.492,
+"velocity_loss_pct": 12.0,
+"rep_speeds": [
+0.296,
+0.457,
+0.421,
+0.369,
+0.419,
+0.363,
+0.4,
+0.375,
+0.492
+],
+"failure": {
+"score": 14,
+"estimated_rir": 5.2,
+"estimated_rpe": 5.0,
+"zone": "warmup",
+"effective_reps": 0,
+"confidence": "high",
+"vl_pct": 12.0,
+"components": {
+"vl_pct": 12.0,
+"vl_ref_pct": 55.0,
+"vl_score": 21.8,
+"grind_ratio": 1.09,
+"grind_score": 0.0,
+"rom_drop_pct": -9.9,
+"rom_fatigue_score": 0.0,
+"hr_score": null,
+"weights": {
+"vl": 0.65,
+"grind": 0.25,
+"rom": 0.1
+},
+"n_reps": 10,
+"n_used": 9
+},
+"explanation": "Failure score 14/100: very easy, warm-up territory, about 5.2 reps in reserve (rep speed fell 12% from the fastest rep to the last two)."
+},
+"form": {
+"form_score": 90,
+"rom_cv": 0.103,
+"rom_drift_pct": 9.9,
+"tempo_cv": 0.081,
+"rot_drift_deg": 2.1,
+"slips": [
+{
+"rep": 1,
+"type": "rom_shortening",
+"severity": "minor",
+"detail": "range of motion 22% shorter than the first reps"
+}
+]
+},
+"hr": null,
+"tut_s": 17.3,
+"con_s": 8.8,
+"ecc_s": 6.6,
+"features": {
+"g_x": 0.989,
+"g_y": -0.0579,
+"g_z": 0.0454,
+"g_std_x": 0.0075,
+"g_std_y": 0.0838,
+"g_std_z": 0.0972,
+"rot_range_deg": 12.2994,
+"gyro_rms_x": 0.2583,
+"gyro_rms_y": 0.5445,
+"gyro_rms_z": 0.5383,
+"gyro_dom_frac": 0.406,
+"a_vert_rms": 3.0242,
+"a_horiz_rms": 0.7301,
+"vert_ratio": 0.8055,
+"rom_cm": 42.7752,
+"period_s": 1.68
+},
+"rest_after_s": 117.6
+},
+{
+"i": 2,
+"log_index": 2,
+"unsure": false,
+"reps_unsure": false,
+"ex": "BP",
+"label": "Bench Press (Barbell)",
+"key": "bench",
+"kg": 60.0,
+"logged_reps": 6,
+"rpe": null,
+"warmup": true,
+"per_unit": false,
+"skipped": false,
+"window": [
+181.27,
+201.55
+],
+"span": [
+183.13,
+202.45
+],
+"auto_score": 1.591,
+"channel": "pos",
+"sensor_reps": 6,
+"watch_reps": 6,
+"head": {
+"coverage": 1.0,
+"count": null,
+"travel_cm": 3.4,
+"agrees": null
+},
+"clean_reps": 6,
+"cycles": 7,
+"floor_reps": null,
+"edge_reps": 6,
+"sensor_range": [
+7,
+7
+],
+"profile_source": "generic",
+"bouts": [
+6
+],
+"bouts_clean": [
+6
+],
+"flag": "match",
+"delta": 0,
+"mean_velocity": 0.296,
+"best_velocity": 0.347,
+"velocity_loss_pct": 3.9,
+"rep_speeds": [
+0.255,
+0.264,
+0.248,
+0.343,
+0.347,
+0.32
+],
+"failure": {
+"score": 5,
+"estimated_rir": 5.7,
+"estimated_rpe": 5.0,
+"zone": "warmup",
+"effective_reps": 0,
+"confidence": "high",
+"vl_pct": 3.9,
+"components": {
+"vl_pct": 3.9,
+"vl_ref_pct": 55.0,
+"vl_score": 7.2,
+"grind_ratio": 1.05,
+"grind_score": 0.0,
+"rom_drop_pct": 4.3,
+"rom_fatigue_score": 0.0,
+"hr_score": null,
+"weights": {
+"vl": 0.65,
+"grind": 0.25,
+"rom": 0.1
+},
+"n_reps": 7,
+"n_used": 6
+},
+"explanation": "Failure score 5/100: very easy, warm-up territory, about 5.7 reps in reserve (rep speed fell 4% from the fastest rep to the last two)."
+},
+"form": {
+"form_score": 86,
+"rom_cv": 0.082,
+"rom_drift_pct": -4.3,
+"tempo_cv": 0.061,
+"rot_drift_deg": 3.0,
+"slips": [
+{
+"rep": 1,
+"type": "rushed_eccentric",
+"severity": "severe",
+"detail": "lowering phase 0.0 s vs 0.7 s at the start"
+}
+]
+},
+"hr": null,
+"tut_s": 19.3,
+"con_s": 8.5,
+"ecc_s": 5.8,
+"features": {
+"g_x": 0.991,
+"g_y": -0.0164,
+"g_z": 0.0468,
+"g_std_x": 0.0068,
+"g_std_y": 0.0836,
+"g_std_z": 0.0922,
+"rot_range_deg": 10.0979,
+"gyro_rms_x": 0.1354,
+"gyro_rms_y": 0.342,
+"gyro_rms_z": 0.3666,
+"gyro_dom_frac": 0.4344,
+"a_vert_rms": 1.3509,
+"a_horiz_rms": 0.417,
+"vert_ratio": 0.7641,
+"rom_cm": 36.0851,
+"period_s": 2.72
+},
+"rest_after_s": 163.0
+},
+{
+"i": 3,
+"log_index": 3,
+"unsure": false,
+"reps_unsure": false,
+"ex": "BP",
+"label": "Bench Press (Barbell)",
+"key": "bench",
+"kg": 73.0,
+"logged_reps": 6,
+"rpe": 7.5,
+"warmup": false,
+"per_unit": false,
+"skipped": false,
+"window": [
+363.51,
+386.43
+],
+"span": [
+365.49,
+387.81
+],
+"auto_score": 1.392,
+"channel": "pos",
+"sensor_reps": 6,
+"watch_reps": 6,
+"head": {
+"coverage": 1.0,
+"count": null,
+"travel_cm": 1.0,
+"agrees": null
+},
+"clean_reps": 6,
+"cycles": 7,
+"floor_reps": null,
+"edge_reps": 6,
+"sensor_range": [
+6,
+7
+],
+"profile_source": "generic",
+"bouts": [
+6
+],
+"bouts_clean": [
+6
+],
+"flag": "match",
+"delta": 0,
+"mean_velocity": 0.231,
+"best_velocity": 0.283,
+"velocity_loss_pct": 17.2,
+"rep_speeds": [
+0.238,
+0.246,
+0.244,
+0.283,
+0.186
+],
+"failure": {
+"score": 28,
+"estimated_rir": 4.3,
+"estimated_rpe": 5.7,
+"zone": "speed",
+"effective_reps": 1,
+"confidence": "high",
+"vl_pct": 17.2,
+"components": {
+"vl_pct": 17.2,
+"vl_ref_pct": 55.0,
+"vl_score": 31.3,
+"grind_ratio": 1.33,
+"grind_score": 28.8,
+"rom_drop_pct": -0.2,
+"rom_fatigue_score": 0.0,
+"hr_score": null,
+"weights": {
+"vl": 0.65,
+"grind": 0.25,
+"rom": 0.1
+},
+"n_reps": 7,
+"n_used": 6
+},
+"explanation": "Failure score 28/100: fast and fresh, far from failure, about 4.3 reps in reserve (rep speed fell 17% from the fastest rep to the last two; the last lifts took 1.3x as long as the quickest one)."
+},
+"form": {
+"form_score": 55,
+"rom_cv": 0.234,
+"rom_drift_pct": 0.2,
+"tempo_cv": 0.175,
+"rot_drift_deg": 4.0,
+"slips": [
+{
+"rep": 1,
+"type": "sticking_point_grind",
+"severity": "moderate",
+"detail": "lifting phase 3.6 s vs 1.9 s at the start"
+},
+{
+"rep": 1,
+"type": "rushed_eccentric",
+"severity": "minor",
+"detail": "lowering phase 0.5 s vs 0.9 s at the start"
+},
+{
+"rep": 3,
+"type": "rom_shortening",
+"severity": "minor",
+"detail": "range of motion 16% shorter than the first reps"
+},
+{
+"rep": 4,
+"type": "rom_shortening",
+"severity": "minor",
+"detail": "range of motion 18% shorter than the first reps"
+}
+]
+},
+"hr": null,
+"tut_s": 22.3,
+"con_s": 12.6,
+"ecc_s": 9.0,
+"features": {
+"g_x": 0.9884,
+"g_y": -0.0824,
+"g_z": 0.0397,
+"g_std_x": 0.0093,
+"g_std_y": 0.0892,
+"g_std_z": 0.0813,
+"rot_range_deg": 9.3615,
+"gyro_rms_x": 0.0948,
+"gyro_rms_y": 0.2668,
+"gyro_rms_z": 0.3008,
+"gyro_dom_frac": 0.4541,
+"a_vert_rms": 0.872,
+"a_horiz_rms": 0.4151,
+"vert_ratio": 0.6775,
+"rom_cm": 31.9204,
+"period_s": 2.86
+},
+"rest_after_s": 107.9
+},
+{
+"i": 4,
+"log_index": 4,
+"unsure": false,
+"reps_unsure": false,
+"ex": "BP",
+"label": "Bench Press (Barbell)",
+"key": "bench",
+"kg": 73.0,
+"logged_reps": 6,
+"rpe": 7.5,
+"warmup": false,
+"per_unit": false,
+"skipped": false,
+"window": [
+497.31,
+519.71
+],
+"span": [
+495.75,
+519.71
+],
+"auto_score": 1.009,
+"channel": "pos",
+"sensor_reps": 6,
+"watch_reps": 6,
+"head": {
+"coverage": 1.0,
+"count": null,
+"travel_cm": 5.9,
+"agrees": null
+},
+"clean_reps": 6,
+"cycles": 7,
+"floor_reps": null,
+"edge_reps": 6,
+"sensor_range": [
+7,
+7
+],
+"profile_source": "generic",
+"bouts": [
+6
+],
+"bouts_clean": [
+6
+],
+"flag": "match",
+"delta": 0,
+"mean_velocity": 0.247,
+"best_velocity": 0.294,
+"velocity_loss_pct": 15.8,
+"rep_speeds": [
+0.151,
+0.294,
+0.273,
+0.271,
+0.237,
+0.258
+],
+"failure": {
+"score": 21,
+"estimated_rir": 4.7,
+"estimated_rpe": 5.3,
+"zone": "speed",
+"effective_reps": 0,
+"confidence": "high",
+"vl_pct": 15.8,
+"components": {
+"vl_pct": 15.8,
+"vl_ref_pct": 55.0,
+"vl_score": 28.8,
+"grind_ratio": 1.18,
+"grind_score": 9.5,
+"rom_drop_pct": 3.5,
+"rom_fatigue_score": 0.0,
+"hr_score": null,
+"weights": {
+"vl": 0.65,
+"grind": 0.25,
+"rom": 0.1
+},
+"n_reps": 7,
+"n_used": 6
+},
+"explanation": "Failure score 21/100: fast and fresh, far from failure, about 4.7 reps in reserve (rep speed fell 16% from the fastest rep to the last two; the last lifts took 1.2x as long as the quickest one)."
+},
+"form": {
+"form_score": 80,
+"rom_cv": 0.071,
+"rom_drift_pct": -3.5,
+"tempo_cv": 0.184,
+"rot_drift_deg": 1.8,
+"slips": [
+{
+"rep": 1,
+"type": "sticking_point_grind",
+"severity": "moderate",
+"detail": "lifting phase 3.0 s vs 1.4 s at the start"
+},
+{
+"rep": 1,
+"type": "rushed_eccentric",
+"severity": "moderate",
+"detail": "lowering phase 0.4 s vs 1.0 s at the start"
+}
+]
+},
+"hr": null,
+"tut_s": 24.0,
+"con_s": 10.6,
+"ecc_s": 11.5,
+"features": {
+"g_x": 0.9881,
+"g_y": -0.0839,
+"g_z": 0.0203,
+"g_std_x": 0.0086,
+"g_std_y": 0.0951,
+"g_std_z": 0.0837,
+"rot_range_deg": 10.6022,
+"gyro_rms_x": 0.1191,
+"gyro_rms_y": 0.2668,
+"gyro_rms_z": 0.305,
+"gyro_dom_frac": 0.4415,
+"a_vert_rms": 0.8695,
+"a_horiz_rms": 0.3783,
+"vert_ratio": 0.6968,
+"rom_cm": 31.9496,
+"period_s": 2.82
+},
+"rest_after_s": 136.9
+},
+{
+"i": 5,
+"log_index": 5,
+"unsure": false,
+"reps_unsure": false,
+"ex": "PD",
+"label": "Pulldown (Wide Parellel Grip)",
+"key": "pulldown",
+"kg": 60.0,
+"logged_reps": 11,
+"rpe": 6.0,
+"warmup": false,
+"per_unit": false,
+"skipped": false,
+"window": [
+654.63,
+689.27
+],
+"span": [
+656.62,
+687.26
+],
+"auto_score": 1.084,
+"channel": "pos",
+"sensor_reps": 11,
+"watch_reps": 11,
+"head": {
+"coverage": 1.0,
+"count": null,
+"travel_cm": 6.3,
+"agrees": null
+},
+"clean_reps": 10,
+"cycles": 11,
+"floor_reps": null,
+"edge_reps": null,
+"sensor_range": [
+11,
+11
+],
+"profile_source": "generic",
+"bouts": [
+11
+],
+"bouts_clean": [
+10
+],
+"flag": "match",
+"delta": 0,
+"mean_velocity": 0.401,
+"best_velocity": 0.699,
+"velocity_loss_pct": 41.3,
+"rep_speeds": [
+0.391,
+0.328,
+0.359,
+0.301,
+0.371,
+0.351,
+0.387,
+0.426
+],
+"failure": {
+"score": 13,
+"estimated_rir": 5.2,
+"estimated_rpe": 5.0,
+"zone": "warmup",
+"effective_reps": 0,
+"confidence": "high",
+"vl_pct": 3.7,
+"components": {
+"vl_pct": 3.7,
+"vl_ref_pct": 48.0,
+"vl_score": 7.6,
+"grind_ratio": 1.35,
+"grind_score": 30.8,
+"rom_drop_pct": -3.4,
+"rom_fatigue_score": 0.0,
+"hr_score": null,
+"weights": {
+"vl": 0.65,
+"grind": 0.25,
+"rom": 0.1
+},
+"n_reps": 11,
+"n_used": 9
+},
+"explanation": "Failure score 13/100: very easy, warm-up territory, about 5.2 reps in reserve (rep speed fell 4% from the fastest rep to the last two; the last lifts took 1.3x as long as the quickest one)."
+},
+"form": {
+"form_score": 34,
+"rom_cv": 0.224,
+"rom_drift_pct": 3.4,
+"tempo_cv": 0.098,
+"rot_drift_deg": 36.3,
+"slips": [
+{
+"rep": 1,
+"type": "rom_shortening",
+"severity": "severe",
+"detail": "range of motion 52% shorter than the first reps"
+},
+{
+"rep": 1,
+"type": "rotation_instability",
+"severity": "severe",
+"detail": "wrist rotation 53 deg vs 14 deg at the start"
+},
+{
+"rep": 6,
+"type": "rom_shortening",
+"severity": "minor",
+"detail": "range of motion 21% shorter than the first reps"
+},
+{
+"rep": 7,
+"type": "rom_shortening",
+"severity": "minor",
+"detail": "range of motion 20% shorter than the first reps"
+},
+{
+"rep": 8,
+"type": "rom_shortening",
+"severity": "moderate",
+"detail": "range of motion 27% shorter than the first reps"
+},
+{
+"rep": 10,
+"type": "rom_shortening",
+"severity": "minor",
+"detail": "range of motion 20% shorter than the first reps"
+},
+{
+"rep": 11,
+"type": "rotation_instability",
+"severity": "severe",
+"detail": "wrist rotation 88 deg vs 14 deg at the start"
+},
+{
+"rep": 11,
+"type": "rushed_eccentric",
+"severity": "minor",
+"detail": "lowering phase 0.5 s vs 1.0 s at the start"
+}
+]
+},
+"hr": null,
+"tut_s": 30.6,
+"con_s": 19.4,
+"ecc_s": 10.0,
+"features": {
+"g_x": 0.9642,
+"g_y": 0.0203,
+"g_z": 0.1258,
+"g_std_x": 0.0898,
+"g_std_y": 0.1598,
+"g_std_z": 0.1428,
+"rot_range_deg": 16.1733,
+"gyro_rms_x": 0.4802,
+"gyro_rms_y": 0.6713,
+"gyro_rms_z": 0.4918,
+"gyro_dom_frac": 0.4085,
+"a_vert_rms": 2.3403,
+"a_horiz_rms": 1.4156,
+"vert_ratio": 0.6231,
+"rom_cm": 65.0625,
+"period_s": 2.94
+},
+"rest_after_s": 108.3
+},
+{
+"i": 6,
+"log_index": 6,
+"unsure": false,
+"reps_unsure": false,
+"ex": "PD",
+"label": "Pulldown (Wide Parellel Grip)",
+"key": "pulldown",
+"kg": 60.0,
+"logged_reps": 12,
+"rpe": 6.0,
+"warmup": false,
+"per_unit": false,
+"skipped": false,
+"window": [
+793.55,
+827.87
+],
+"span": [
+795.57,
+825.85
+],
+"auto_score": 1.26,
+"channel": "pos",
+"sensor_reps": 12,
+"watch_reps": 12,
+"head": {
+"coverage": 1.0,
+"count": null,
+"travel_cm": 5.8,
+"agrees": null
+},
+"clean_reps": 11,
+"cycles": 12,
+"floor_reps": null,
+"edge_reps": null,
+"sensor_range": [
+12,
+12
+],
+"profile_source": "generic",
+"bouts": [
+12
+],
+"bouts_clean": [
+11
+],
+"flag": "match",
+"delta": 0,
+"mean_velocity": 0.387,
+"best_velocity": 0.644,
+"velocity_loss_pct": 13.6,
+"rep_speeds": [
+0.268,
+0.311,
+0.361,
+0.357,
+0.348,
+0.39,
+0.39,
+0.332,
+0.381,
+0.469
+],
+"failure": {
+"score": 19,
+"estimated_rir": 4.9,
+"estimated_rpe": 5.1,
+"zone": "warmup",
+"effective_reps": 0,
+"confidence": "high",
+"vl_pct": 13.6,
+"components": {
+"vl_pct": 13.6,
+"vl_ref_pct": 48.0,
+"vl_score": 28.3,
+"grind_ratio": 1.11,
+"grind_score": 0.7,
+"rom_drop_pct": -7.4,
+"rom_fatigue_score": 0.0,
+"hr_score": null,
+"weights": {
+"vl": 0.65,
+"grind": 0.25,
+"rom": 0.1
+},
+"n_reps": 12,
+"n_used": 11
+},
+"explanation": "Failure score 19/100: very easy, warm-up territory, about 4.9 reps in reserve (rep speed fell 14% from the fastest rep to the last two; the last lifts took 1.1x as long as the quickest one)."
+},
+"form": {
+"form_score": 90,
+"rom_cv": 0.055,
+"rom_drift_pct": 7.4,
+"tempo_cv": 0.066,
+"rot_drift_deg": 38.3,
+"slips": [
+{
+"rep": 12,
+"type": "rotation_instability",
+"severity": "severe",
+"detail": "wrist rotation 89 deg vs 13 deg at the start"
+}
+]
+},
+"hr": null,
+"tut_s": 30.3,
+"con_s": 18.2,
+"ecc_s": 10.0,
+"features": {
+"g_x": 0.973,
+"g_y": -0.0482,
+"g_z": 0.1397,
+"g_std_x": 0.0772,
+"g_std_y": 0.1243,
+"g_std_z": 0.1001,
+"rot_range_deg": 9.952,
+"gyro_rms_x": 0.5216,
+"gyro_rms_y": 0.6025,
+"gyro_rms_z": 0.5316,
+"gyro_dom_frac": 0.3639,
+"a_vert_rms": 2.8558,
+"a_horiz_rms": 1.5163,
+"vert_ratio": 0.6532,
+"rom_cm": 94.7849,
+"period_s": 2.8
+},
+"rest_after_s": 105.8
+},
+{
+"i": 7,
+"log_index": 7,
+"unsure": false,
+"reps_unsure": false,
+"ex": "SQ",
+"label": "Squat (Barbell)",
+"key": "squat",
+"kg": 60.0,
+"logged_reps": 6,
+"rpe": 6.0,
+"warmup": false,
+"per_unit": false,
+"skipped": false,
+"window": [
+929.67,
+948.63
+],
+"span": [
+931.67,
+949.37
+],
+"auto_score": 1.193,
+"channel": "pos",
+"sensor_reps": 5,
+"watch_reps": 5,
+"head": {
+"coverage": 1.0,
+"count": 6,
+"travel_cm": 59.6,
+"agrees": false
+},
+"clean_reps": 5,
+"cycles": 6,
+"floor_reps": null,
+"edge_reps": 5,
+"sensor_range": [
+6,
+6
+],
+"profile_source": "generic",
+"bouts": [
+5
+],
+"bouts_clean": [
+5
+],
+"flag": "ambiguous",
+"delta": 0,
+"mean_velocity": 0.626,
+"best_velocity": 0.681,
+"velocity_loss_pct": 8.8,
+"rep_speeds": [
+0.558,
+0.651,
+0.681,
+0.643,
+0.599
+],
+"failure": {
+"score": 14,
+"estimated_rir": 5.2,
+"estimated_rpe": 5.0,
+"zone": "warmup",
+"effective_reps": 0,
+"confidence": "high",
+"vl_pct": 8.8,
+"components": {
+"vl_pct": 8.8,
+"vl_ref_pct": 42.0,
+"vl_score": 20.9,
+"grind_ratio": 1.09,
+"grind_score": 0.0,
+"rom_drop_pct": 4.1,
+"rom_fatigue_score": 0.0,
+"hr_score": null,
+"weights": {
+"vl": 0.65,
+"grind": 0.25,
+"rom": 0.1
+},
+"n_reps": 6,
+"n_used": 5
+},
+"explanation": "Failure score 14/100: very easy, warm-up territory, about 5.2 reps in reserve (rep speed fell 9% from the fastest rep to the last two)."
+},
+"form": {
+"form_score": 90,
+"rom_cv": 0.055,
+"rom_drift_pct": -4.3,
+"tempo_cv": 0.036,
+"rot_drift_deg": -2.6,
+"slips": [
+{
+"rep": 1,
+"type": "rushed_eccentric",
+"severity": "severe",
+"detail": "lowering phase 0.1 s vs 0.9 s at the start"
+}
+]
+},
+"hr": null,
+"tut_s": 17.7,
+"con_s": 5.9,
+"ecc_s": 6.5,
+"features": {
+"g_x": 0.7708,
+"g_y": 0.0041,
+"g_z": -0.633,
+"g_std_x": 0.0446,
+"g_std_y": 0.0165,
+"g_std_z": 0.0534,
+"rot_range_deg": 5.7562,
+"gyro_rms_x": 0.103,
+"gyro_rms_y": 0.2087,
+"gyro_rms_z": 0.0771,
+"gyro_dom_frac": 0.5368,
+"a_vert_rms": 1.9752,
+"a_horiz_rms": 0.3732,
+"vert_ratio": 0.8411,
+"rom_cm": 57.9662,
+"period_s": 3.02
+},
+"rest_after_s": 92.8
+},
+{
+"i": 8,
+"log_index": 8,
+"unsure": false,
+"reps_unsure": false,
+"ex": "SQ",
+"label": "Squat (Barbell)",
+"key": "squat",
+"kg": 80.0,
+"logged_reps": 5,
+"rpe": 7.0,
+"warmup": false,
+"per_unit": false,
+"skipped": false,
+"window": [
+1040.19,
+1060.71
+],
+"span": [
+1042.19,
+1062.99
+],
+"auto_score": 1.482,
+"channel": "pos",
+"sensor_reps": 5,
+"watch_reps": 5,
+"head": {
+"coverage": 1.0,
+"count": 6,
+"travel_cm": 50.5,
+"agrees": false
+},
+"clean_reps": 6,
+"cycles": 6,
+"floor_reps": null,
+"edge_reps": 5,
+"sensor_range": [
+6,
+6
+],
+"profile_source": "generic",
+"bouts": [
+5
+],
+"bouts_clean": [
+6
+],
+"flag": "match",
+"delta": 0,
+"mean_velocity": 0.623,
+"best_velocity": 0.935,
+"velocity_loss_pct": 21.4,
+"rep_speeds": [
+0.543,
+0.556,
+0.593,
+0.577,
+0.536
+],
+"failure": {
+"score": 59,
+"estimated_rir": 2.3,
+"estimated_rpe": 7.7,
+"zone": "hypertrophy",
+"effective_reps": 3,
+"confidence": "high",
+"vl_pct": 21.4,
+"components": {
+"vl_pct": 21.4,
+"vl_ref_pct": 42.0,
+"vl_score": 50.9,
+"grind_ratio": 1.72,
+"grind_score": 78.1,
+"rom_drop_pct": 22.1,
+"rom_fatigue_score": 68.4,
+"hr_score": null,
+"weights": {
+"vl": 0.65,
+"grind": 0.25,
+"rom": 0.1
+},
+"n_reps": 6,
+"n_used": 6
+},
+"explanation": "Failure score 59/100: solid working effort with reps left, about 2.3 reps in reserve (rep speed fell 21% from the fastest rep to the last two; the last lifts took 1.7x as long as the quickest one; range of motion shrank 22%)."
+},
+"form": {
+"form_score": 39,
+"rom_cv": 0.151,
+"rom_drift_pct": -22.1,
+"tempo_cv": 0.125,
+"rot_drift_deg": 33.3,
+"slips": [
+{
+"rep": 1,
+"type": "rushed_eccentric",
+"severity": "severe",
+"detail": "lowering phase 0.1 s vs 1.0 s at the start"
+},
+{
+"rep": 6,
+"type": "rom_shortening",
+"severity": "severe",
+"detail": "range of motion 35% shorter than the first reps"
+},
+{
+"rep": 6,
+"type": "rotation_instability",
+"severity": "severe",
+"detail": "wrist rotation 74 deg vs 7 deg at the start"
+}
+]
+},
+"hr": null,
+"tut_s": 20.8,
+"con_s": 6.8,
+"ecc_s": 7.1,
+"features": {
+"g_x": 0.7648,
+"g_y": -0.1223,
+"g_z": -0.628,
+"g_std_x": 0.0453,
+"g_std_y": 0.0289,
+"g_std_z": 0.0536,
+"rot_range_deg": 5.6668,
+"gyro_rms_x": 0.1154,
+"gyro_rms_y": 0.2106,
+"gyro_rms_z": 0.0806,
+"gyro_dom_frac": 0.5179,
+"a_vert_rms": 1.6634,
+"a_horiz_rms": 0.3725,
+"vert_ratio": 0.817,
+"rom_cm": 48.3395,
+"period_s": 3.28
+},
+"rest_after_s": 108.5
+},
+{
+"i": 9,
+"log_index": 9,
+"unsure": false,
+"reps_unsure": false,
+"ex": "SQ",
+"label": "Squat (Barbell)",
+"key": "squat",
+"kg": 90.0,
+"logged_reps": 3,
+"rpe": 7.0,
+"warmup": false,
+"per_unit": false,
+"skipped": false,
+"window": [
+1169.43,
+1186.99
+],
+"span": [
+1171.45,
+1184.99
+],
+"auto_score": 1.465,
+"channel": "pos",
+"sensor_reps": 3,
+"watch_reps": 3,
+"head": {
+"coverage": 1.0,
+"count": 4,
+"travel_cm": 40.0,
+"agrees": false
+},
+"clean_reps": 3,
+"cycles": 3,
+"floor_reps": null,
+"edge_reps": null,
+"sensor_range": [
+3,
+3
+],
+"profile_source": "generic",
+"bouts": [
+3
+],
+"bouts_clean": [
+3
+],
+"flag": "match",
+"delta": 0,
+"mean_velocity": 0.531,
+"best_velocity": 0.578,
+"velocity_loss_pct": 4.9,
+"rep_speeds": [
+0.495,
+0.578,
+0.521
+],
+"failure": {
+"score": 8,
+"estimated_rir": 5.5,
+"estimated_rpe": 5.0,
+"zone": "warmup",
+"effective_reps": 0,
+"confidence": "medium",
+"vl_pct": 4.9,
+"components": {
+"vl_pct": 4.9,
+"vl_ref_pct": 42.0,
+"vl_score": 11.7,
+"grind_ratio": 1.09,
+"grind_score": 0.0,
+"rom_drop_pct": null,
+"rom_fatigue_score": null,
+"hr_score": null,
+"weights": {
+"vl": 0.722,
+"grind": 0.278
+},
+"n_reps": 3,
+"n_used": 3
+},
+"explanation": "Failure score 8/100: very easy, warm-up territory, about 5.5 reps in reserve (rep speed fell 5% from the fastest rep to the last two)."
+},
+"form": {
+"form_score": 100,
+"rom_cv": 0.039,
+"rom_drift_pct": -2.6,
+"tempo_cv": 0.094,
+"rot_drift_deg": -0.6,
+"slips": []
+},
+"hr": null,
+"tut_s": 8.5,
+"con_s": 4.2,
+"ecc_s": 0.1,
+"features": {
+"g_x": 0.7878,
+"g_y": -0.1062,
+"g_z": -0.604,
+"g_std_x": 0.0352,
+"g_std_y": 0.0187,
+"g_std_z": 0.0418,
+"rot_range_deg": 5.5145,
+"gyro_rms_x": 0.0817,
+"gyro_rms_y": 0.1548,
+"gyro_rms_z": 0.0589,
+"gyro_dom_frac": 0.524,
+"a_vert_rms": 1.2481,
+"a_horiz_rms": 0.265,
+"vert_ratio": 0.8249,
+"rom_cm": 39.3155,
+"period_s": 2.66
+},
+"rest_after_s": 147.3
+},
+{
+"i": 10,
+"log_index": 10,
+"unsure": false,
+"reps_unsure": false,
+"ex": "LE",
+"label": "Leg Extension (Machine)",
+"key": "machine",
+"kg": 55.0,
+"logged_reps": 12,
+"rpe": 7.0,
+"warmup": false,
+"per_unit": false,
+"skipped": false,
+"window": [
+1329.0,
+1353.5
+],
+"span": [
+1332.26,
+1348.94
+],
+"auto_score": null,
+"channel": "gy",
+"sensor_reps": 9,
+"watch_reps": 9,
+"head": {
+"coverage": 1.0,
+"count": null,
+"travel_cm": 4.4,
+"agrees": null
+},
+"clean_reps": 7,
+"cycles": 9,
+"floor_reps": null,
+"edge_reps": null,
+"sensor_range": [
+7,
+11
+],
+"profile_source": "generic",
+"bouts": [
+9
+],
+"bouts_clean": [
+7
+],
+"flag": "watch fewer",
+"delta": 3,
+"mean_velocity": 0.015,
+"best_velocity": 0.027,
+"velocity_loss_pct": 16.7,
+"rep_speeds": [
+0.009,
+0.011,
+0.016,
+0.014,
+0.012,
+0.018,
+0.027
+],
+"failure": {
+"score": 23,
+"estimated_rir": 4.6,
+"estimated_rpe": 5.4,
+"zone": "speed",
+"effective_reps": 0,
+"confidence": "medium",
+"vl_pct": 16.7,
+"components": {
+"vl_pct": 16.7,
+"vl_ref_pct": 48.0,
+"vl_score": 34.9,
+"grind_ratio": 1.07,
+"grind_score": 0.0,
+"rom_drop_pct": -83.9,
+"rom_fatigue_score": 0.0,
+"hr_score": null,
+"weights": {
+"vl": 0.65,
+"grind": 0.25,
+"rom": 0.1
+},
+"n_reps": 9,
+"n_used": 6
+},
+"explanation": "Failure score 23/100: fast and fresh, far from failure, about 4.6 reps in reserve (rep speed fell 17% from the fastest rep to the last two)."
+},
+"form": {
+"form_score": 55,
+"rom_cv": 0.338,
+"rom_drift_pct": 83.9,
+"tempo_cv": 0.29,
+"rot_drift_deg": -0.2,
+"slips": []
+},
+"hr": null,
+"tut_s": 16.7,
+"con_s": 4.3,
+"ecc_s": 7.7,
+"features": {
+"g_x": -0.7209,
+"g_y": 0.6816,
+"g_z": -0.1219,
+"g_std_x": 0.0158,
+"g_std_y": 0.0172,
+"g_std_z": 0.0146,
+"rot_range_deg": 2.3017,
+"gyro_rms_x": 0.1331,
+"gyro_rms_y": 0.0403,
+"gyro_rms_z": 0.0915,
+"gyro_dom_frac": 0.5024,
+"a_vert_rms": 0.1995,
+"a_horiz_rms": 0.2646,
+"vert_ratio": 0.4299,
+"rom_cm": 3.7048,
+"period_s": 4.1
+},
+"rest_after_s": 67.8
+},
+{
+"i": 11,
+"log_index": 11,
+"unsure": false,
+"reps_unsure": false,
+"ex": "LE",
+"label": "Leg Extension (Machine)",
+"key": "machine",
+"kg": 55.0,
+"logged_reps": 12,
+"rpe": 8.0,
+"warmup": false,
+"per_unit": false,
+"skipped": false,
+"window": [
+1417.5,
+1439.0
+],
+"span": [
+1416.77,
+1437.16
+],
+"auto_score": null,
+"channel": "pos",
+"sensor_reps": 10,
+"watch_reps": 10,
+"head": {
+"coverage": 1.0,
+"count": null,
+"travel_cm": 4.6,
+"agrees": null
+},
+"clean_reps": 7,
+"cycles": 10,
+"floor_reps": null,
+"edge_reps": null,
+"sensor_range": [
+9,
+10
+],
+"profile_source": "generic",
+"bouts": [
+10
+],
+"bouts_clean": [
+7
+],
+"flag": "watch fewer",
+"delta": 2,
+"mean_velocity": 0.016,
+"best_velocity": 0.019,
+"velocity_loss_pct": 10.7,
+"rep_speeds": [
+0.019,
+0.017,
+0.013,
+0.013,
+0.016,
+0.017,
+0.017
+],
+"failure": {
+"score": 36,
+"estimated_rir": 3.8,
+"estimated_rpe": 6.2,
+"zone": "speed",
+"effective_reps": 1,
+"confidence": "medium",
+"vl_pct": 10.7,
+"components": {
+"vl_pct": 10.7,
+"vl_ref_pct": 48.0,
+"vl_score": 22.3,
+"grind_ratio": 1.79,
+"grind_score": 86.1,
+"rom_drop_pct": -58.4,
+"rom_fatigue_score": 0.0,
+"hr_score": null,
+"weights": {
+"vl": 0.65,
+"grind": 0.25,
+"rom": 0.1
+},
+"n_reps": 10,
+"n_used": 7
+},
+"explanation": "Failure score 36/100: fast and fresh, far from failure, about 3.8 reps in reserve (rep speed fell 11% from the fastest rep to the last two; the last lifts took 1.8x as long as the quickest one)."
+},
+"form": {
+"form_score": 73,
+"rom_cv": 0.23,
+"rom_drift_pct": 58.4,
+"tempo_cv": 0.053,
+"rot_drift_deg": 0.6,
+"slips": []
+},
+"hr": null,
+"tut_s": 20.4,
+"con_s": 4.1,
+"ecc_s": 10.6,
+"features": {
+"g_x": -0.7185,
+"g_y": 0.6671,
+"g_z": -0.1244,
+"g_std_x": 0.103,
+"g_std_y": 0.0588,
+"g_std_z": 0.0959,
+"rot_range_deg": 17.0574,
+"gyro_rms_x": 0.3734,
+"gyro_rms_y": 0.205,
+"gyro_rms_z": 0.6191,
+"gyro_dom_frac": 0.517,
+"a_vert_rms": 0.4219,
+"a_horiz_rms": 0.8607,
+"vert_ratio": 0.3289,
+"rom_cm": 13.4608,
+"period_s": 3.94
+},
+"rest_after_s": 60.4
+},
+{
+"i": 12,
+"log_index": 12,
+"unsure": false,
+"reps_unsure": false,
+"ex": "LLC",
+"label": "Lying Leg Curl (Machine)",
+"key": "machine",
+"kg": 30.0,
+"logged_reps": 12,
+"rpe": null,
+"warmup": false,
+"per_unit": false,
+"skipped": false,
+"window": [
+1493.0,
+1526.0
+],
+"span": [
+1497.59,
+1523.44
+],
+"auto_score": null,
+"channel": "pos",
+"sensor_reps": 16,
+"watch_reps": 16,
+"head": {
+"coverage": 1.0,
+"count": null,
+"travel_cm": 5.0,
+"agrees": null
+},
+"clean_reps": 11,
+"cycles": 16,
+"floor_reps": null,
+"edge_reps": null,
+"sensor_range": [
+14,
+17
+],
+"profile_source": "generic",
+"bouts": [
+16
+],
+"bouts_clean": [
+11
+],
+"flag": "ambiguous",
+"delta": 0,
+"mean_velocity": 0.026,
+"best_velocity": 0.042,
+"velocity_loss_pct": 28.7,
+"rep_speeds": [],
+"failure": {
+"score": 49,
+"estimated_rir": 3.1,
+"estimated_rpe": 6.9,
+"zone": "hypertrophy",
+"effective_reps": 2,
+"confidence": "medium",
+"vl_pct": 28.7,
+"components": {
+"vl_pct": 28.7,
+"vl_ref_pct": 48.0,
+"vl_score": 59.7,
+"grind_ratio": 1.08,
+"grind_score": 0.0,
+"rom_drop_pct": 29.9,
+"rom_fatigue_score": 99.5,
+"hr_score": null,
+"weights": {
+"vl": 0.65,
+"grind": 0.25,
+"rom": 0.1
+},
+"n_reps": 16,
+"n_used": 10
+},
+"explanation": "Failure score 49/100: solid working effort with reps left, about 3.1 reps in reserve (rep speed fell 29% from the fastest rep to the last two; range of motion shrank 30%)."
+},
+"form": {
+"form_score": 11,
+"rom_cv": 0.219,
+"rom_drift_pct": -23.1,
+"tempo_cv": 0.284,
+"rot_drift_deg": 2.5,
+"slips": [
+{
+"rep": 1,
+"type": "rom_shortening",
+"severity": "severe",
+"detail": "range of motion 54% shorter than the first reps"
+},
+{
+"rep": 7,
+"type": "sticking_point_grind",
+"severity": "minor",
+"detail": "lifting phase 0.6 s vs 0.4 s at the start"
+},
+{
+"rep": 8,
+"type": "sticking_point_grind",
+"severity": "severe",
+"detail": "lifting phase 1.0 s vs 0.4 s at the start"
+},
+{
+"rep": 9,
+"type": "sticking_point_grind",
+"severity": "minor",
+"detail": "lifting phase 0.7 s vs 0.4 s at the start"
+},
+{
+"rep": 12,
+"type": "rom_shortening",
+"severity": "minor",
+"detail": "range of motion 18% shorter than the first reps"
+},
+{
+"rep": 15,
+"type": "rom_shortening",
+"severity": "moderate",
+"detail": "range of motion 25% shorter than the first reps"
+},
+{
+"rep": 16,
+"type": "rom_shortening",
+"severity": "minor",
+"detail": "range of motion 21% shorter than the first reps"
+}
+]
+},
+"hr": null,
+"tut_s": 23.2,
+"con_s": 8.6,
+"ecc_s": 7.5,
+"features": {
+"g_x": 0.0344,
+"g_y": 0.9593,
+"g_z": -0.2743,
+"g_std_x": 0.0243,
+"g_std_y": 0.0152,
+"g_std_z": 0.0497,
+"rot_range_deg": 5.8218,
+"gyro_rms_x": 0.1977,
+"gyro_rms_y": 0.1039,
+"gyro_rms_z": 0.0576,
+"gyro_dom_frac": 0.5503,
+"a_vert_rms": 0.4452,
+"a_horiz_rms": 0.3459,
+"vert_ratio": 0.5628,
+"rom_cm": 1.5226,
+"period_s": 1.24
+},
+"rest_after_s": 100.0
+},
+{
+"i": 13,
+"log_index": 13,
+"unsure": false,
+"reps_unsure": false,
+"ex": "LLC",
+"label": "Lying Leg Curl (Machine)",
+"key": "machine",
+"kg": 30.0,
+"logged_reps": 12,
+"rpe": null,
+"warmup": false,
+"per_unit": false,
+"skipped": false,
+"window": [
+1621.0,
+1648.0
+],
+"span": [
+1623.47,
+1646.88
+],
+"auto_score": null,
+"channel": "pos",
+"sensor_reps": 16,
+"watch_reps": 16,
+"head": {
+"coverage": 1.0,
+"count": null,
+"travel_cm": 3.4,
+"agrees": null
+},
+"clean_reps": 11,
+"cycles": 16,
+"floor_reps": null,
+"edge_reps": null,
+"sensor_range": [
+12,
+16
+],
+"profile_source": "generic",
+"bouts": [
+16
+],
+"bouts_clean": [
+11
+],
+"flag": "ambiguous",
+"delta": 0,
+"mean_velocity": 0.023,
+"best_velocity": 0.029,
+"velocity_loss_pct": 34.9,
+"rep_speeds": [],
+"failure": {
+"score": 58,
+"estimated_rir": 2.4,
+"estimated_rpe": 7.6,
+"zone": "hypertrophy",
+"effective_reps": 3,
+"confidence": "medium",
+"vl_pct": 33.2,
+"components": {
+"vl_pct": 33.2,
+"vl_ref_pct": 48.0,
+"vl_score": 69.3,
+"grind_ratio": 1.18,
+"grind_score": 10.2,
+"rom_drop_pct": 33.7,
+"rom_fatigue_score": 100.0,
+"hr_score": null,
+"weights": {
+"vl": 0.65,
+"grind": 0.25,
+"rom": 0.1
+},
+"n_reps": 16,
+"n_used": 10
+},
+"explanation": "Failure score 58/100: solid working effort with reps left, about 2.4 reps in reserve (rep speed fell 33% from the fastest rep to the last two; the last lifts took 1.2x as long as the quickest one; range of motion shrank 34%)."
+},
+"form": {
+"form_score": 0,
+"rom_cv": 0.289,
+"rom_drift_pct": -33.7,
+"tempo_cv": 0.34,
+"rot_drift_deg": 1.0,
+"slips": [
+{
+"rep": 3,
+"type": "rom_shortening",
+"severity": "severe",
+"detail": "range of motion 45% shorter than the first reps"
+},
+{
+"rep": 5,
+"type": "rom_shortening",
+"severity": "severe",
+"detail": "range of motion 44% shorter than the first reps"
+},
+{
+"rep": 9,
+"type": "rom_shortening",
+"severity": "minor",
+"detail": "range of motion 17% shorter than the first reps"
+},
+{
+"rep": 11,
+"type": "rom_shortening",
+"severity": "minor",
+"detail": "range of motion 16% shorter than the first reps"
+},
+{
+"rep": 12,
+"type": "rom_shortening",
+"severity": "severe",
+"detail": "range of motion 37% shorter than the first reps"
+},
+{
+"rep": 13,
+"type": "rom_shortening",
+"severity": "moderate",
+"detail": "range of motion 31% shorter than the first reps"
+}
+]
+},
+"hr": null,
+"tut_s": 21.5,
+"con_s": 7.9,
+"ecc_s": 8.8,
+"features": {
+"g_x": 0.0838,
+"g_y": 0.9633,
+"g_z": -0.2492,
+"g_std_x": 0.0361,
+"g_std_y": 0.01,
+"g_std_z": 0.0383,
+"rot_range_deg": 4.9999,
+"gyro_rms_x": 0.1391,
+"gyro_rms_y": 0.082,
+"gyro_rms_z": 0.0701,
+"gyro_dom_frac": 0.4777,
+"a_vert_rms": 0.3819,
+"a_horiz_rms": 0.347,
+"vert_ratio": 0.524,
+"rom_cm": 2.9793,
+"period_s": 0.8
+},
+"rest_after_s": 94.5
+},
+{
+"i": 14,
+"log_index": 14,
+"unsure": false,
+"reps_unsure": false,
+"ex": "PUSH",
+"label": "Triceps Pushdown",
+"key": "pushdown",
+"kg": 17.5,
+"logged_reps": 17,
+"rpe": null,
+"warmup": false,
+"per_unit": false,
+"skipped": false,
+"window": [
+1739.35,
+1774.35
+],
+"span": [
+1741.35,
+1772.35
+],
+"auto_score": 0.63,
+"channel": "gx",
+"sensor_reps": 16,
+"watch_reps": 16,
+"head": {
+"coverage": 1.0,
+"count": null,
+"travel_cm": 18.0,
+"agrees": null
+},
+"clean_reps": 15,
+"cycles": 16,
+"floor_reps": null,
+"edge_reps": null,
+"sensor_range": [
+16,
+16
+],
+"profile_source": "generic",
+"bouts": [
+16
+],
+"bouts_clean": [
+15
+],
+"flag": "watch fewer",
+"delta": 1,
+"mean_velocity": 0.292,
+"best_velocity": 0.579,
+"velocity_loss_pct": 21.4,
+"rep_speeds": [
+0.193,
+0.171,
+0.213,
+0.291,
+0.278,
+0.313,
+0.276,
+0.262,
+0.355,
+0.337,
+0.209,
+0.291,
+0.286,
+0.331,
+0.579
+],
+"failure": {
+"score": 36,
+"estimated_rir": 3.8,
+"estimated_rpe": 6.2,
+"zone": "speed",
+"effective_reps": 1,
+"confidence": "high",
+"vl_pct": 21.4,
+"components": {
+"vl_pct": 21.4,
+"vl_ref_pct": 50.0,
+"vl_score": 42.8,
+"grind_ratio": 1.36,
+"grind_score": 32.4,
+"rom_drop_pct": -48.3,
+"rom_fatigue_score": 0.0,
+"hr_score": null,
+"weights": {
+"vl": 0.65,
+"grind": 0.25,
+"rom": 0.1
+},
+"n_reps": 16,
+"n_used": 14
+},
+"explanation": "Failure score 36/100: fast and fresh, far from failure, about 3.8 reps in reserve (rep speed fell 21% from the fastest rep to the last two; the last lifts took 1.4x as long as the quickest one)."
+},
+"form": {
+"form_score": 61,
+"rom_cv": 0.255,
+"rom_drift_pct": 85.7,
+"tempo_cv": 0.168,
+"rot_drift_deg": 6.4,
+"slips": [
+{
+"rep": 1,
+"type": "sticking_point_grind",
+"severity": "minor",
+"detail": "lifting phase 1.8 s vs 1.0 s at the start"
+},
+{
+"rep": 13,
+"type": "sticking_point_grind",
+"severity": "minor",
+"detail": "lifting phase 1.7 s vs 1.0 s at the start"
+}
+]
+},
+"hr": null,
+"tut_s": 31.0,
+"con_s": 16.8,
+"ecc_s": 13.0,
+"features": {
+"g_x": -0.3102,
+"g_y": 0.7209,
+"g_z": -0.2967,
+"g_std_x": 0.4589,
+"g_std_y": 0.2322,
+"g_std_z": 0.1778,
+"rot_range_deg": 46.3851,
+"gyro_rms_x": 0.6159,
+"gyro_rms_y": 1.22,
+"gyro_rms_z": 1.6274,
+"gyro_dom_frac": 0.4699,
+"a_vert_rms": 2.2358,
+"a_horiz_rms": 2.6107,
+"vert_ratio": 0.4613,
+"rom_cm": 36.1009,
+"period_s": 6.88
+},
+"rest_after_s": 21.8
+},
+{
+"i": 15,
+"log_index": 16,
+"unsure": false,
+"reps_unsure": false,
+"ex": "CURL",
+"label": "Hammer Curl (Dumbbell)",
+"key": "curl",
+"kg": 11.0,
+"logged_reps": 12,
+"rpe": null,
+"warmup": false,
+"per_unit": false,
+"skipped": false,
+"window": [
+1792.19,
+1817.67
+],
+"span": [
+1794.18,
+1815.68
+],
+"auto_score": 1.993,
+"channel": "gx",
+"sensor_reps": 11,
+"watch_reps": 11,
+"head": {
+"coverage": 1.0,
+"count": null,
+"travel_cm": 6.7,
+"agrees": null
+},
+"clean_reps": 11,
+"cycles": 11,
+"floor_reps": null,
+"edge_reps": null,
+"sensor_range": [
+11,
+11
+],
+"profile_source": "generic",
+"bouts": [
+11
+],
+"bouts_clean": [
+11
+],
+"flag": "watch fewer",
+"delta": 1,
+"mean_velocity": 0.535,
+"best_velocity": 0.656,
+"velocity_loss_pct": 6.1,
+"rep_speeds": [
+0.466,
+0.465,
+0.518,
+0.522,
+0.545,
+0.539,
+0.543,
+0.517,
+0.534,
+0.656
+],
+"failure": {
+"score": 8,
+"estimated_rir": 5.5,
+"estimated_rpe": 5.0,
+"zone": "warmup",
+"effective_reps": 0,
+"confidence": "high",
+"vl_pct": 6.1,
+"components": {
+"vl_pct": 6.1,
+"vl_ref_pct": 50.0,
+"vl_score": 12.2,
+"grind_ratio": 1.04,
+"grind_score": 0.0,
+"rom_drop_pct": -4.8,
+"rom_fatigue_score": 0.0,
+"hr_score": null,
+"weights": {
+"vl": 0.65,
+"grind": 0.25,
+"rom": 0.1
+},
+"n_reps": 11,
+"n_used": 11
+},
+"explanation": "Failure score 8/100: very easy, warm-up territory, about 5.5 reps in reserve (rep speed fell 6% from the fastest rep to the last two)."
+},
+"form": {
+"form_score": 99,
+"rom_cv": 0.057,
+"rom_drift_pct": 4.8,
+"tempo_cv": 0.04,
+"rot_drift_deg": -0.1,
+"slips": []
+},
+"hr": null,
+"tut_s": 21.5,
+"con_s": 9.9,
+"ecc_s": 8.8,
+"features": {
+"g_x": -0.388,
+"g_y": 0.5927,
+"g_z": -0.1585,
+"g_std_x": 0.5856,
+"g_std_y": 0.3428,
+"g_std_z": 0.1119,
+"rot_range_deg": 60.0656,
+"gyro_rms_x": 0.4791,
+"gyro_rms_y": 0.2779,
+"gyro_rms_z": 2.5201,
+"gyro_dom_frac": 0.769,
+"a_vert_rms": 2.466,
+"a_horiz_rms": 1.7337,
+"vert_ratio": 0.5872,
+"rom_cm": 49.0084,
+"period_s": 2.0
+},
+"rest_after_s": 20.6
+},
+{
+"i": 16,
+"log_index": 18,
+"unsure": false,
+"reps_unsure": false,
+"ex": "LAT",
+"label": "Lateral Raise (Dumbbell)",
+"key": "lateral",
+"kg": 8.0,
+"logged_reps": 15,
+"rpe": null,
+"warmup": false,
+"per_unit": false,
+"skipped": false,
+"window": [
+1834.23,
+1862.51
+],
+"span": [
+1836.32,
+1860.53
+],
+"auto_score": 1.839,
+"channel": "pos",
+"sensor_reps": 14,
+"watch_reps": 14,
+"head": {
+"coverage": 1.0,
+"count": null,
+"travel_cm": 25.5,
+"agrees": null
+},
+"clean_reps": 13,
+"cycles": 14,
+"floor_reps": null,
+"edge_reps": null,
+"sensor_range": [
+13,
+14
+],
+"profile_source": "generic",
+"bouts": [
+14
+],
+"bouts_clean": [
+13
+],
+"flag": "watch fewer",
+"delta": 1,
+"mean_velocity": 0.883,
+"best_velocity": 0.985,
+"velocity_loss_pct": 1.1,
+"rep_speeds": [
+0.774,
+0.802,
+0.821,
+0.876,
+0.861,
+0.835,
+0.841,
+0.84,
+0.957,
+0.963,
+0.953,
+0.985
+],
+"failure": {
+"score": 1,
+"estimated_rir": 5.9,
+"estimated_rpe": 5.0,
+"zone": "warmup",
+"effective_reps": 0,
+"confidence": "high",
+"vl_pct": 1.1,
+"components": {
+"vl_pct": 1.1,
+"vl_ref_pct": 50.0,
+"vl_score": 2.2,
+"grind_ratio": 1.01,
+"grind_score": 0.0,
+"rom_drop_pct": -12.3,
+"rom_fatigue_score": 0.0,
+"hr_score": null,
+"weights": {
+"vl": 0.65,
+"grind": 0.25,
+"rom": 0.1
+},
+"n_reps": 14,
+"n_used": 13
+},
+"explanation": "Failure score 1/100: very easy, warm-up territory, about 5.9 reps in reserve (rep speed fell 1% from the fastest rep to the last two)."
+},
+"form": {
+"form_score": 78,
+"rom_cv": 0.06,
+"rom_drift_pct": 12.3,
+"tempo_cv": 0.298,
+"rot_drift_deg": 21.5,
+"slips": [
+{
+"rep": 14,
+"type": "rotation_instability",
+"severity": "moderate",
+"detail": "wrist rotation 98 deg vs 58 deg at the start"
+}
+]
+},
+"hr": null,
+"tut_s": 24.2,
+"con_s": 10.7,
+"ecc_s": 9.7,
+"features": {
+"g_x": -0.4766,
+"g_y": 0.4261,
+"g_z": -0.4127,
+"g_std_x": 0.3154,
+"g_std_y": 0.3143,
+"g_std_z": 0.472,
+"rot_range_deg": 57.0089,
+"gyro_rms_x": 2.1616,
+"gyro_rms_y": 1.6602,
+"gyro_rms_z": 0.5798,
+"gyro_dom_frac": 0.4911,
+"a_vert_rms": 4.6601,
+"a_horiz_rms": 4.2561,
+"vert_ratio": 0.5227,
+"rom_cm": 67.9639,
+"period_s": 1.56
+},
+"rest_after_s": 48.3
+},
+{
+"i": 17,
+"log_index": 15,
+"unsure": false,
+"reps_unsure": false,
+"ex": "PUSH",
+"label": "Triceps Pushdown",
+"key": "pushdown",
+"kg": 17.5,
+"logged_reps": 12,
+"rpe": null,
+"warmup": false,
+"per_unit": false,
+"skipped": false,
+"window": [
+1906.83,
+1937.15
+],
+"span": [
+1908.84,
+1935.15
+],
+"auto_score": 1.351,
+"channel": "gx",
+"sensor_reps": 12,
+"watch_reps": 12,
+"head": {
+"coverage": 1.0,
+"count": null,
+"travel_cm": 12.8,
+"agrees": null
+},
+"clean_reps": 11,
+"cycles": 12,
+"floor_reps": null,
+"edge_reps": null,
+"sensor_range": [
+12,
+13
+],
+"profile_source": "generic",
+"bouts": [
+12
+],
+"bouts_clean": [
+11
+],
+"flag": "match",
+"delta": 0,
+"mean_velocity": 0.208,
+"best_velocity": 0.567,
+"velocity_loss_pct": 32.4,
+"rep_speeds": [
+0.14,
+0.138,
+0.186,
+0.226,
+0.166,
+0.19,
+0.238,
+0.199,
+0.567
+],
+"failure": {
+"score": 67,
+"estimated_rir": 1.7,
+"estimated_rpe": 8.3,
+"zone": "near_failure",
+"effective_reps": 3,
+"confidence": "medium",
+"vl_pct": 32.4,
+"components": {
+"vl_pct": 32.4,
+"vl_ref_pct": 50.0,
+"vl_score": 64.9,
+"grind_ratio": 1.93,
+"grind_score": 100.0,
+"rom_drop_pct": -43.4,
+"rom_fatigue_score": 0.0,
+"hr_score": null,
+"weights": {
+"vl": 0.65,
+"grind": 0.25,
+"rom": 0.1
+},
+"n_reps": 12,
+"n_used": 9
+},
+"explanation": "Failure score 67/100: close to failure, about 1.7 reps in reserve (rep speed fell 32% from the fastest rep to the last two; the last lifts took 1.9x as long as the quickest one)."
+},
+"form": {
+"form_score": 70,
+"rom_cv": 0.277,
+"rom_drift_pct": 125.5,
+"tempo_cv": 0.096,
+"rot_drift_deg": 5.9,
+"slips": []
+},
+"hr": null,
+"tut_s": 26.3,
+"con_s": 16.0,
+"ecc_s": 9.1,
+"features": {
+"g_x": -0.2752,
+"g_y": 0.7636,
+"g_z": -0.2634,
+"g_std_x": 0.4374,
+"g_std_y": 0.2387,
+"g_std_z": 0.1533,
+"rot_range_deg": 52.0333,
+"gyro_rms_x": 0.7723,
+"gyro_rms_y": 1.0709,
+"gyro_rms_z": 1.5186,
+"gyro_dom_frac": 0.4517,
+"a_vert_rms": 2.1173,
+"a_horiz_rms": 2.6466,
+"vert_ratio": 0.4445,
+"rom_cm": 34.5845,
+"period_s": 2.2
+},
+"rest_after_s": 20.1
+},
+{
+"i": 18,
+"log_index": 17,
+"unsure": false,
+"reps_unsure": false,
+"ex": "CURL",
+"label": "Hammer Curl (Dumbbell)",
+"key": "curl",
+"kg": 12.5,
+"logged_reps": 11,
+"rpe": null,
+"warmup": false,
+"per_unit": false,
+"skipped": false,
+"window": [
+1953.31,
+1983.51
+],
+"span": [
+1955.3,
+1981.54
+],
+"auto_score": 1.47,
+"channel": "gx",
+"sensor_reps": 10,
+"watch_reps": 10,
+"head": {
+"coverage": 1.0,
+"count": null,
+"travel_cm": 2.4,
+"agrees": null
+},
+"clean_reps": 10,
+"cycles": 10,
+"floor_reps": null,
+"edge_reps": null,
+"sensor_range": [
+10,
+10
+],
+"profile_source": "generic",
+"bouts": [
+10
+],
+"bouts_clean": [
+10
+],
+"flag": "watch fewer",
+"delta": 1,
+"mean_velocity": 0.497,
+"best_velocity": 0.607,
+"velocity_loss_pct": 12.2,
+"rep_speeds": [
+0.408,
+0.462,
+0.451,
+0.444,
+0.487,
+0.509,
+0.607,
+0.531,
+0.499,
+0.568
+],
+"failure": {
+"score": 16,
+"estimated_rir": 5.0,
+"estimated_rpe": 5.0,
+"zone": "warmup",
+"effective_reps": 0,
+"confidence": "high",
+"vl_pct": 12.2,
+"components": {
+"vl_pct": 12.2,
+"vl_ref_pct": 50.0,
+"vl_score": 24.3,
+"grind_ratio": 1.05,
+"grind_score": 0.0,
+"rom_drop_pct": -4.8,
+"rom_fatigue_score": 0.0,
+"hr_score": null,
+"weights": {
+"vl": 0.65,
+"grind": 0.25,
+"rom": 0.1
+},
+"n_reps": 10,
+"n_used": 10
+},
+"explanation": "Failure score 16/100: very easy, warm-up territory, about 5 reps in reserve (rep speed fell 12% from the fastest rep to the last two)."
+},
+"form": {
+"form_score": 66,
+"rom_cv": 0.096,
+"rom_drift_pct": 4.8,
+"tempo_cv": 0.359,
+"rot_drift_deg": 18.3,
+"slips": [
+{
+"rep": 8,
+"type": "rotation_instability",
+"severity": "moderate",
+"detail": "wrist rotation 106 deg vs 65 deg at the start"
+},
+{
+"rep": 9,
+"type": "rotation_instability",
+"severity": "minor",
+"detail": "wrist rotation 93 deg vs 65 deg at the start"
+}
+]
+},
+"hr": null,
+"tut_s": 26.2,
+"con_s": 10.2,
+"ecc_s": 8.8,
+"features": {
+"g_x": -0.4419,
+"g_y": 0.5446,
+"g_z": -0.1111,
+"g_std_x": 0.6064,
+"g_std_y": 0.3488,
+"g_std_z": 0.0798,
+"rot_range_deg": 73.9499,
+"gyro_rms_x": 0.3838,
+"gyro_rms_y": 0.2281,
+"gyro_rms_z": 2.0411,
+"gyro_dom_frac": 0.7693,
+"a_vert_rms": 1.7096,
+"a_horiz_rms": 1.213,
+"vert_ratio": 0.585,
+"rom_cm": 44.0565,
+"period_s": 2.16
+},
+"rest_after_s": 20.6
+},
+{
+"i": 19,
+"log_index": 19,
+"unsure": false,
+"reps_unsure": false,
+"ex": "LAT",
+"label": "Lateral Raise (Dumbbell)",
+"key": "lateral",
+"kg": 8.0,
+"logged_reps": 12,
+"rpe": null,
+"warmup": false,
+"per_unit": false,
+"skipped": false,
+"window": [
+2003.0,
+2022.4
+],
+"span": [
+2002.17,
+2022.23
+],
+"auto_score": null,
+"channel": "pos",
+"sensor_reps": 12,
+"watch_reps": 12,
+"head": {
+"coverage": 1.0,
+"count": null,
+"travel_cm": 4.7,
+"agrees": null
+},
+"clean_reps": 11,
+"cycles": 12,
+"floor_reps": null,
+"edge_reps": null,
+"sensor_range": [
+12,
+12
+],
+"profile_source": "generic",
+"bouts": [
+12
+],
+"bouts_clean": [
+11
+],
+"flag": "match",
+"delta": 0,
+"mean_velocity": 0.892,
+"best_velocity": 1.017,
+"velocity_loss_pct": 4.6,
+"rep_speeds": [
+0.802,
+0.815,
+0.81,
+0.824,
+0.904,
+0.966,
+0.899,
+0.926,
+0.933,
+0.922
+],
+"failure": {
+"score": 6,
+"estimated_rir": 5.6,
+"estimated_rpe": 5.0,
+"zone": "warmup",
+"effective_reps": 0,
+"confidence": "high",
+"vl_pct": 4.6,
+"components": {
+"vl_pct": 4.6,
+"vl_ref_pct": 50.0,
+"vl_score": 9.3,
+"grind_ratio": 1.08,
+"grind_score": 0.0,
+"rom_drop_pct": -8.7,
+"rom_fatigue_score": 0.0,
+"hr_score": null,
+"weights": {
+"vl": 0.65,
+"grind": 0.25,
+"rom": 0.1
+},
+"n_reps": 12,
+"n_used": 11
+},
+"explanation": "Failure score 6/100: very easy, warm-up territory, about 5.6 reps in reserve (rep speed fell 5% from the fastest rep to the last two)."
+},
+"form": {
+"form_score": 98,
+"rom_cv": 0.063,
+"rom_drift_pct": 8.7,
+"tempo_cv": 0.045,
+"rot_drift_deg": 10.7,
+"slips": []
+},
+"hr": null,
+"tut_s": 20.1,
+"con_s": 10.1,
+"ecc_s": 8.2,
+"features": {
+"g_x": -0.4428,
+"g_y": 0.4179,
+"g_z": -0.4866,
+"g_std_x": 0.3348,
+"g_std_y": 0.2746,
+"g_std_z": 0.4527,
+"rot_range_deg": 55.2769,
+"gyro_rms_x": 1.5788,
+"gyro_rms_y": 1.7575,
+"gyro_rms_z": 0.4287,
+"gyro_dom_frac": 0.4668,
+"a_vert_rms": 4.5402,
+"a_horiz_rms": 3.8686,
+"vert_ratio": 0.5399,
+"rom_cm": 72.5791,
+"period_s": 1.66
+},
+"rest_after_s": null
+}
+]
+}

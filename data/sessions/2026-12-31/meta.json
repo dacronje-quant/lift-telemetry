@@ -1,0 +1,52 @@
+{
+ "session_id": "2026-12-31",
+ "title": "Apex: Full body, squat focus",
+ "log_source": "hevy-api",
+ "log_start_local": "2026-12-31T09:07:29",
+ "sensor": "Apple Watch iPhone 17 Pro Max via Sensor Logger, wrist placement + AirPods",
+ "sensor_info": {
+  "device": "iPhone 17 Pro Max",
+  "timezone": "Europe/Stockholm",
+  "platform": "ios",
+  "app": "Sensor Logger",
+  "app_version": "1.72",
+  "format": "sensorlogger-watch",
+  "placement": "wrist",
+  "has_gyro": true,
+  "gravity": "device",
+  "has_attitude": true,
+  "n_samples": 211984
+ },
+ "device": "iPhone 17 Pro Max",
+ "timezone": "Europe/Stockholm",
+ "start_utc": "2026-12-31T08:09:09.139000+00:00",
+ "raw_rate_hz": 100.44,
+ "stored_rate_hz": 25.0,
+ "duration_s": 2110.4,
+ "first_sample_s": 5.827,
+ "coverage": {
+  "recorded_pct": 100.0,
+  "n_gaps": 0,
+  "gaps": []
+ },
+ "n_raw_samples": 211984,
+ "source": "rec.zip",
+ "head": {
+  "file": "Headphone.csv",
+  "accel_unit": "g",
+  "n_samples": 105715,
+  "raw_rate_hz": 50.0,
+  "workout_pct": 100.0,
+  "coverage": {
+   "recorded_pct": 100.0,
+   "n_gaps": 0,
+   "gaps": []
+  },
+  "clock_check": {
+   "lag_s": 0.0,
+   "corr": 0.84
+  }
+ },
+ "start_local": "2026-12-31T09:09:09.139000+01:00",
+ "log_minus_recording_s": -100
+}
