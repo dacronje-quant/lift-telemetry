@@ -18,6 +18,12 @@ recording):
 * **Apple Watch + Sensor Logger** (free): enable *Wrist Motion*, 100 Hz, export CSV/zip.
 * **Phone + Sensor Logger** (iOS/Android): Accelerometer, Gravity, Gyroscope. Strap it to the
   forearm or clip it to the bar.
+* **AirPods next to the watch** (optional second sensor, `vbt/head.py`; not yet tested on a real
+  recording): start the recording **on the iPhone**, not on the watch, with *Headphone Motion* and the
+  watch's *Wrist Motion* both on, and keep the phone nearby. Leave *Standardise Units & Frames* off.
+  AirPods motion in the export is picked up by itself; recorded separately, pass it as `--airpods`.
+  They count lifts where the head moves (squat, deadlift, lunge, pull-up, dip, push-up) a second time.
+  The watch's count is kept until AirPods beat it on two checked workouts (`python -m vbt.head`).
 * **Any IMU / other app**: a CSV with a time column and acc x/y/z (+ gyro x/y/z). Pass
   `--accel-convention gravity` if the device reads −1 g on the axis pointing up at rest (Apple),
   otherwise the default `specific_force` (+1 g up; Android and most IMUs) applies.

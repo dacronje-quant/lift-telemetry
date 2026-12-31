@@ -276,3 +276,12 @@ For every new workout:
   * The unrack / re-rack cycle is now left out of the features learned from racked sets: it had
     shifted a Nov 1 bench window (IoU 0.765 -> 0.760); back to 0.765, counts unchanged.
   * User: Back Squat (Nov 7) is the same exercise as Squat (Barbell) (`data/aliases.json`).
+- 2026-12-31: AirPods as a second sensor (user will record them from now on). `vbt/head.py`,
+  `head_25hz.csv.gz` on the watch clock, `--airpods` for a separate export, an AirPods column in the
+  report. No real AirPods recording exists yet; units and file name come from Sensor Logger's docs.
+  * AirPods never set a count until they are closer to the log than the watch over >= 2 checked workouts and
+    worse on none (`head.earned`). Reason, measured with the watch's own motion as a stand-in for the
+    head: squats exact 13 of 19 (watch 18), deadlifts 3 of 17 (watch 9); mostly +1, the unrack.
+  * Without AirPods nothing changes: all 138 sets of the 6 workouts identical.
+  * Next, once 2 workouts have them: drop the unrack cycle from the head count (fingerprint idea),
+    and try `head.travel_cm` for naming and for rejecting false sets in sensor-only mode.

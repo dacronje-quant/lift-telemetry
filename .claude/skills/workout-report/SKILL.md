@@ -26,6 +26,12 @@ velocity), worn on the wrist or clipped to the bar.
 Accepted: Sensor Logger exports (Apple Watch WristMotion, or phone Accelerometer/Gravity/
 Gyroscope/TotalAcceleration), or any CSV with a time column and accelerometer x/y/z
 (+ gyroscope, + gravity). Units (g vs m/s², rad/s vs deg/s, s/ms/ns) are detected.
+**AirPods** (from 2026-12-31 the user records them too): motion inside the same export is ingested
+automatically and ingest prints `AirPods: <Hz>, <%> of the workout, clock check <s>`. No such line
+→ tell the user; the usual cause is a recording started on the watch (`platform` watchos in
+`meta.json`) instead of the iPhone. A second export with only AirPods → `--airpods <zip>`.
+Review titles then show `airpods N`; after review run `python -m vbt.head` and say on which
+exercises AirPods beat the watch.
 Ask once, if unclear: where was it worn (wrist / bar / hand) and, for an unknown device, its
 accelerometer convention: Android and most IMUs report +1 g *up* at rest
 (`specific_force`, the default for unknown CSVs), Apple reports gravity direction (`gravity`).

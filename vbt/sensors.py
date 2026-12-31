@@ -22,6 +22,9 @@ Supported sources (``fmt="auto"`` sniffs a zip, folder or file):
   When gravity isn't given it's estimated from the raw accelerometer with a
   gyro-aided complementary filter (low-pass only if there's no gyro).
 
+AirPods ("Headphone Motion" in Sensor Logger) are a second sensor worn *next to* one of
+these, never the main one: ``load_head`` reads them, vbt.head uses them.
+
 Accelerometer sign conventions differ: Apple reports gravity direction at rest
 ("gravity", reading -1 g on the axis pointing up), Android and most IMUs report
 specific force ("specific_force", +1 g up). Pass ``accel_convention`` when the
@@ -93,6 +96,8 @@ def read_sensorlogger_meta(members):
     out = {"device": str(row.get("device name", "") or ""), "timezone": str(row.get("recording timezone", "") or ""),
            "platform": str(row.get("platform", "") or "").lower(), "app": "Sensor Logger",
            "app_version": str(row.get("appVersion", "") or "")}
+    if str(row.get("standardisation", "")).strip().lower() == "true":
+        out["standardised"] = True
     if "recording epoch time" in row and pd.notna(row["recording epoch time"]):
         out["start_epoch_ms"] = float(row["recording epoch time"])
     return out
@@ -217,10 +222,71 @@ def read_sensorlogger_watch(members, info):
     missing = [c for c in COLS + ["seconds_elapsed"] if c not in df.columns]
     if missing:
         raise ValueError(f"WristMotion.csv lacks {missing}")
+    grav_c, acc_c = COLS[3:6], COLS[6:9]
+    if info.get("standardised") and np.median(np.linalg.norm(df[grav_c].to_numpy(float), axis=1)) > 3.0:
+        # "Standardise Units & Frames": m/s^2 with every axis flipped (documented, not yet seen
+        # in a real export). Undo it, or wrist poses would mirror every earlier workout.
+        df[grav_c + acc_c] = -df[grav_c + acc_c] / G
+        print("note: Sensor Logger's 'Standardise Units & Frames' was on; converted back. "
+              "Turn it off for the next recording")
     has_q = all(c in df.columns for c in QUAT)
     info.update(format="sensorlogger-watch", placement=info.get("placement") or "wrist",
                 has_gyro=True, gravity="device", has_attitude=has_q)
     return df[["seconds_elapsed"] + COLS + (QUAT if has_q else [])], info
+
+
+def _head_file(members):
+    """The AirPods CSV. Its exact name isn't documented ("Headphone" is the sensor's name in
+    Sensor Logger's docs), so take any CSV named after headphones that holds motion columns."""
+    for k in members:
+        if re.search(r"headphone|airpod", k, re.IGNORECASE) and k.lower().endswith(".csv"):
+            if {"accelerationX", "gravityX"} <= set(pd.read_csv(io.BytesIO(members[k]()), nrows=0).columns):
+                return k
+    return None
+
+
+HEAD_MS2 = 1.5      # g; see load_head
+
+
+def load_head(src, watch_epoch_ms=None):
+    """AirPods motion in a Sensor Logger export -> (canonical DataFrame, info), or None.
+
+    watch_epoch_ms: start of the watch recording. Pass it when the AirPods were recorded
+    separately, so their samples land on the watch's clock.
+
+    Units: gravity is documented as m/s^2 but the docs contradict each other on acceleration
+    (g or m/s^2), so it is judged from the data. The strongest 1% of head movement in a workout
+    is well under 1 g (walking ~0.3 g), i.e. several m/s^2: 1.5 splits the two.
+    """
+    members = _members(src)
+    name = _head_file(members)
+    if name is None:
+        return None
+    df = _csv(members[name])
+    if "rotationRateX" not in df.columns:           # exports before Sensor Logger 1.30
+        df[COLS[:3]] = 0.0
+    missing = [c for c in ["seconds_elapsed"] + COLS if c not in df.columns]
+    if missing:
+        raise ValueError(f"{name} lacks {missing}")
+    df = df[["seconds_elapsed"] + COLS].apply(pd.to_numeric, errors="coerce").dropna()
+    df = df.drop_duplicates("seconds_elapsed").sort_values("seconds_elapsed").reset_index(drop=True)
+    if len(df) < 50:
+        return None
+    grav_c, acc_c = COLS[3:6], COLS[6:9]
+    A, Gv = df[acc_c].to_numpy(float), df[grav_c].to_numpy(float)
+    ms2 = float(np.percentile(np.linalg.norm(A, axis=1), 99)) > HEAD_MS2
+    meta = read_sensorlogger_meta(members)
+    sign = -1.0 if meta.get("standardised") else 1.0
+    df[acc_c] = sign * (A / G if ms2 else A)
+    df[grav_c] = sign * Gv / np.maximum(np.linalg.norm(Gv, axis=1, keepdims=True), 1e-9)
+    info = {"file": name, "accel_unit": "m/s2" if ms2 else "g", "n_samples": int(len(df))}
+    if watch_epoch_ms is not None:
+        if meta.get("start_epoch_ms") is None:
+            raise ValueError("the AirPods recording has no start time (Metadata.csv): "
+                             "can't line it up with the watch")
+        info["clock_shift_s"] = round((meta["start_epoch_ms"] - watch_epoch_ms) / 1000, 3)
+        df["seconds_elapsed"] += info["clock_shift_s"]
+    return df, info
 
 
 def read_sensorlogger_phone(members, info, accel_convention=None):
@@ -315,6 +381,9 @@ def load_sensor(src, fmt="auto", accel_convention=None, placement=None):
     if placement:
         info["placement"] = placement
     fmt = detect(members) if fmt == "auto" else fmt
+    if fmt == "imu-csv" and _head_file(members):
+        raise ValueError("this recording has AirPods motion but no watch motion. Turn on Wrist Motion "
+                         "too, or pass the watch recording as --sensor and this one as --airpods")
     if fmt == "sensorlogger-watch":
         df, info = read_sensorlogger_watch(members, info)
     elif fmt == "sensorlogger-phone":
@@ -330,7 +399,7 @@ def load_sensor(src, fmt="auto", accel_convention=None, placement=None):
     else:
         raise ValueError(f"unknown sensor format {fmt}")
     hr = _find(members, "HeartRate.csv")
-    if hr is not None:
+    if hr is not None and hr().strip():         # 2026-12-31: exported as a 0-byte file
         h = _csv(hr)
         if "bpm" in h.columns:
             info["heart_rate_samples"] = int(len(h))

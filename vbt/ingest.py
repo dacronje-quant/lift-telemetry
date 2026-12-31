@@ -4,6 +4,7 @@
         log.json            normalised workout log (vbt.logs): title, start time, sets
         log_source.<ext>    the log exactly as it was shared (app export, CSV, typed notes, ...)
         sensor_25hz.csv.gz  canonical motion table (vbt.sensors), anti-aliased, 25 Hz
+        head_25hz.csv.gz    the same from AirPods, on the same clock (only when recorded)
         meta.json           recording start (UTC + local tz), sensor description, source formats
         sets.json           set windows; "source": "auto" | "reviewed" | "manual"
         notes.json          optional per-session commentary for the report
@@ -21,8 +22,10 @@ import numpy as np
 import pandas as pd
 from scipy.signal import butter, filtfilt
 
-from .sensors import COLS, QUAT, load_sensor, describe
+from .sensors import COLS, QUAT, load_sensor, load_head, describe
 from .logs import parse_log
+from .io import load_watch_csv
+from .head import FILE as HEAD_FILE, clock_check, covered
 
 STORE_HZ = 25.0
 ORIENT = ["orientX", "orientY", "orientZ"]
@@ -101,16 +104,47 @@ def downsample(df, fs=STORE_HZ):
     return pd.DataFrame(out), fs_in
 
 
+def add_head(d, got):
+    """Store AirPods motion (from load_head) in session folder d, next to the stored watch
+    motion. Returns its meta.json entry."""
+    df, info = got
+    watch = load_watch_csv(d / "sensor_25hz.csv.gz", keep_clock=True)
+    t0, t1 = watch["t"][0], watch["t"][-1]
+    raw_t = df["seconds_elapsed"].to_numpy(float)
+    if raw_t[-1] < t0 or raw_t[0] > t1:
+        raise ValueError("the AirPods recording doesn't overlap the watch recording: they start "
+                         f"{info.get('clock_shift_s', 0):.0f} s apart. Wrong file?")
+    small, rate = downsample(df)
+    small.to_csv(d / HEAD_FILE, index=False, float_format="%.5f", compression="gzip")
+    head = load_watch_csv(d / HEAD_FILE, keep_clock=True)
+    info.update(raw_rate_hz=round(rate, 2), workout_pct=round(100 * covered(head, t0, t1), 1),
+                coverage=coverage(raw_t, find_gaps(raw_t)))
+    chk = clock_check(watch, head)
+    if chk:
+        info["clock_check"] = {"lag_s": chk[0], "corr": chk[1]}
+    print(f"AirPods: {info['raw_rate_hz']:g} Hz, {info['workout_pct']:g}% of the workout"
+          + (f", clock check {chk[0]:+.1f} s (correlation {chk[1]:.2f})" if chk else ""))
+    if chk and abs(chk[0]) > 1.0 and chk[1] > 0.3:
+        print("  WARNING: the watch and AirPods clocks may disagree; compare them before trusting AirPods counts")
+    return info
+
+
 def ingest(sensor_src, log_src, root="data/sessions", session_id=None, overwrite=False,
            log_format="auto", sensor_format="auto", accel_convention=None, placement=None,
-           units=None, supersets=None):
+           units=None, supersets=None, airpods_src=None):
     """Create/refresh a session folder. Returns its Path.
 
     log_src: path to the log file, or the log text itself.
+    airpods_src: separate AirPods recording; by default they are looked for in sensor_src.
     supersets: [["Exercise A", "Exercise B"], ...] done alternating (see pipeline.logged_sets).
     """
     p = Path(str(log_src)) if len(str(log_src)) < 4096 and "\n" not in str(log_src) else None
     df, sinfo = load_sensor(sensor_src, sensor_format, accel_convention, placement)
+    if airpods_src and not sinfo.get("start_epoch_ms"):
+        raise ValueError("the watch recording has no start time: can't line up separate AirPods")
+    head = load_head(airpods_src or sensor_src, sinfo["start_epoch_ms"] if airpods_src else None)
+    if airpods_src and head is None:
+        raise ValueError(f"no AirPods motion (Headphone CSV) in {airpods_src}")
     start_utc = None
     if sinfo.get("start_epoch_ms"):
         start_utc = datetime.fromtimestamp(sinfo["start_epoch_ms"] / 1000, tz=timezone.utc)
@@ -148,6 +182,8 @@ def ingest(sensor_src, log_src, root="data/sessions", session_id=None, overwrite
     d.mkdir(parents=True, exist_ok=True)
     small, fs_in = downsample(df)
     small.to_csv(d / "sensor_25hz.csv.gz", index=False, float_format="%.5f", compression="gzip")
+    (d / HEAD_FILE).unlink(missing_ok=True)             # overwrite=True must not keep an old one
+    head_info = add_head(d, head) if head else None
     hr_summary = None
     try:
         from .sensors import load_heart_rate
@@ -175,6 +211,9 @@ def ingest(sensor_src, log_src, root="data/sessions", session_id=None, overwrite
             "coverage": coverage(df["seconds_elapsed"].to_numpy(float),
                                  find_gaps(df["seconds_elapsed"].to_numpy(float))),
             "n_raw_samples": int(len(df)), "source": Path(str(sensor_src)).name}
+    if head_info:
+        meta["head"] = head_info
+        meta["sensor"] += " + AirPods"
     if hr_summary:
         meta["hr"] = hr_summary
     if start_utc and when and meta["timezone"]:

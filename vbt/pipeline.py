@@ -36,6 +36,7 @@ from .loadvelocity import estimate_1rm
 from . import library
 from . import personal
 from . import fingerprint
+from . import head as H
 from .infer import shadow_test
 from .fatigue import compute_failure_score, analyze_form, set_hr_stats
 
@@ -194,8 +195,9 @@ def load_session_hr(d):
     return None
 
 
-def analyze_sets(data, logged, wins, groups, placement="wrist", hr=None, prints=None):
-    """prints: vbt.fingerprint.Library of OTHER workouts, or None."""
+def analyze_sets(data, logged, wins, groups, placement="wrist", hr=None, prints=None, head=None, earned=()):
+    """prints: vbt.fingerprint.Library of OTHER workouts, or None.
+    head: AirPods motion (vbt.head.load) or None; earned: exercises whose count they may set."""
     sets, rep_rows = [], []
     ch = fingerprint.channels(data) if prints and fingerprint.usable(data, placement) else None
     for i, (h, w) in enumerate(zip(logged, wins["sets"])):
@@ -217,7 +219,13 @@ def analyze_sets(data, logged, wins, groups, placement="wrist", hr=None, prints=
         edge = fingerprint.edge_range(prints, ch, reps, h["label"], g["key"]) if ch is not None else None
         inside = reps[edge[0]:edge[1]] if edge else reps       # without unrack / re-rack
         res["edge_reps"] = len(inside) if edge else None
-        flag, delta, bouts, bouts_clean = count_verdict(reps, h["reps"], prof["bouts"], W.known_count(res)) if reps \
+        known = W.known_count(res)
+        watch_reps = sensor_reps = W.counted_reps(res, prof["bouts"]) if reps else 0
+        hd = H.analyze(head, t0, t1, g["key"], h["label"], watch_reps) if head is not None else None
+        if hd and hd["count"] and reps and prof["bouts"] == 1 and canonical_name(h["label"]) in earned:
+            known = sensor_reps = hd["count"]
+            hd["used"] = True
+        flag, delta, bouts, bouts_clean = count_verdict(reps, h["reps"], prof["bouts"], known) if reps \
             else ("watch fewer", h["reps"], [0], [0])
         if w.get("reps_unsure") and flag in ("watch fewer", "watch more"):
             flag = "log unsure"          # the user isn't sure of the logged count: no verdict
@@ -241,7 +249,7 @@ def analyze_sets(data, logged, wins, groups, placement="wrist", hr=None, prints=
         a_f = np.interp(d["t"], res["t"], res["a_up"])
         s = {**base, "skipped": False, "window": [t0, t1], "span": [R(span[0], 2), R(span[1], 2)],
              "auto_score": w.get("score"), "channel": res.get("channel"),
-             "sensor_reps": W.counted_reps(res, prof["bouts"]) if reps else 0,
+             "sensor_reps": sensor_reps, **({"watch_reps": watch_reps, "head": hd} if hd else {}),
              "clean_reps": sum(r["ok"] for r in reps), "cycles": len(reps),
              "floor_reps": res.get("floor_reps"), "edge_reps": res.get("edge_reps"),
              "sensor_range": _count_range(data, t0, t1, g["key"], placement, h.get("profile")),
@@ -455,6 +463,12 @@ def findings(out):
     if sm["n_not_seen"]:
         c.append(f"{sm['n_not_seen']} logged set(s) weren't found in the recording "
                  "(exercises where the sensor barely moves, or a set that was logged but not done).")
+    both = [s for s in seen if (s.get("head") or {}).get("count") is not None]
+    if both:
+        differ = [f"#{s['i']} (watch {s['watch_reps']}, AirPods {s['head']['count']})"
+                  for s in both if not s["head"]["agrees"]]
+        c.append(f"AirPods and watch counted the same on {len(both) - len(differ)} of the {len(both)} "
+                 "set(s) where both can count" + (f"; they differ on {', '.join(differ)}." if differ else "."))
     f["counts"] = c
     v = []
     for g in G.values():
@@ -570,7 +584,8 @@ def run(sid, root=SESSIONS, redetect=False, html=True, quiet=False, learning=Tru
                                   "label": h["label"], "key": h["exercise_key"], "slot": len(groups) + 1,
                                   "visible": PROFILES.get(h["exercise_key"], PROFILES["auto"]).get("visible", True)}
     sets, rep_rows = analyze_sets(data, logged, wins, groups, placement, hr=load_session_hr(d),
-                                  prints=fingerprint.load(root, exclude=sid))
+                                  prints=fingerprint.load(root, exclude=sid),
+                                  head=H.load(d), earned=H.earned(root, exclude=sid))
     exercises = {g["id"]: g for g in groups.values()}
     summary = summarize(sets, data)
     when = None
@@ -663,6 +678,7 @@ def review_png(sid, path, root=SESSIONS):
         x = ax[k]
         x.set_title(f"#{s['i']} {s['label']} {s['kg']}kg x{s['logged_reps']} | sensed {s['sensor_reps']} "
                     f"clean {s.get('clean_reps')}" + (f" floor {s['floor_reps']}" if s.get("floor_reps") is not None else "")
+                    + (f" airpods {s['head']['count']}" if (s.get("head") or {}).get("count") else "")
                     + f" {s['flag']}", loc="left", fontsize=9)
         if s["skipped"]:
             continue
@@ -738,6 +754,8 @@ def main(argv=None):
     n = sub.add_parser("new", help="ingest a sensor recording + a workout log, then run")
     n.add_argument("--sensor", required=True,
                    help="zip, folder or CSV: Sensor Logger (watch/phone) or any IMU CSV")
+    n.add_argument("--airpods", help="AirPods recording, when it isn't inside --sensor "
+                   "(phone and watch recorded separately)")
     n.add_argument("--log", "--hevy", dest="log", required=True,
                    help="workout log file: Hevy share text, Strong CSV, any CSV, typed notes or JSON")
     n.add_argument("--log-format", default="auto", choices=["auto", "hevy", "strong", "csv", "text", "json"])
@@ -774,7 +792,7 @@ def main(argv=None):
         from .ingest import ingest
         d = ingest(a.sensor, a.log, SESSIONS, a.id, a.overwrite, a.log_format, a.sensor_format,
                    a.accel_convention, a.placement, a.units,
-                   [[x.strip() for x in g.split("+") if x.strip()] for g in a.superset])
+                   [[x.strip() for x in g.split("+") if x.strip()] for g in a.superset], a.airpods)
         print("session:", d)
         run(d.name)
     elif a.cmd == "run":
