@@ -15,7 +15,9 @@ Anything that logs a 3-axis accelerometer at ≥ 25 Hz works; a gyroscope makes 
 more accurate. Supported setups (Apple Watch is validated on a real session; the generic IMU path
 on that watch's raw accelerometer and on synthetic data; the phone path is not yet tested on a real
 recording):
-* **Apple Watch + Sensor Logger** (free): enable *Wrist Motion*, 100 Hz, export CSV/zip.
+* **Apple Watch + Sensor Logger** (free): enable *Wrist Motion* (100 Hz) + *Heart Rate* (keeps Watch active in background), export CSV/zip.
+* **Apple Watch + AirPods + Sensor Logger** (recommended for highest accuracy): wear spatial-audio-capable AirPods (AirPods Pro, AirPods 3/4, AirPods Max), open Sensor Logger on iPhone, enable **Wrist Motion**, **Heart Rate**, and **Headphone Motion**, and start recording from iPhone -> exports one zip with both `WristMotion.csv` and `Headphone.csv` (auto-detected). If you record Watch and iPhone/AirPods separately, pass `--headphone airpods.zip` to `pipeline new` or attach later with `python -m vbt.pipeline add-headphone <id> --headphone airpods.zip` (clocks align automatically via Unix epoch timestamps).
+* **AirPods only**: Sensor Logger `Headphone.csv` also works standalone (`--placement head`).
 * **Phone + Sensor Logger** (iOS/Android): Accelerometer, Gravity, Gyroscope. Strap it to the
   forearm or clip it to the bar.
 * **Any IMU / other app**: a CSV with a time column and acc x/y/z (+ gyro x/y/z). Pass
@@ -57,13 +59,15 @@ those have no reps and get dropped.
 
 ## One workout → one report
 ```bash
-python -m vbt.pipeline new --sensor recording.zip --log workout.txt     # ingest + detect + analyse + HTML
+python -m vbt.pipeline new --sensor recording.zip --log workout.txt     # ingest + detect + analyse + HTML (auto-detects Headphone.csv inside zip)
+python -m vbt.pipeline new --sensor watch.zip --headphone airpods.zip --log workout.txt  # separate Watch + AirPods exports
+python -m vbt.pipeline add-headphone 2026-12-31 --headphone airpods.zip # attach AirPods to an existing session
 python -m vbt.pipeline review 2026-11-01 review.png                    # rep-marker grid for a quick check
 python -m vbt.pipeline run --all                                       # re-run everything after a code change
 python -m vbt.evaluate --record                                        # benchmark vs human-checked sessions
 ```
 * `data/sessions/<id>/`: `log.json` + `log_source.*` (normalised and original log), `sensor_25hz.csv.gz`
-  (canonical 25 Hz motion table),
+  (canonical 25 Hz wrist motion table), optional `head_25hz.csv.gz` (25 Hz AirPods head motion on the same clock),
   `meta.json`, `sets.json` (set windows: `auto` or human `reviewed`/`manual`), `notes.json`
   (optional commentary), `analysis.json` (compact results that feed the cross-session library).
 * `reports/<id>.html`: the interactive report.

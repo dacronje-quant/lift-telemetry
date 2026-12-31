@@ -65,6 +65,11 @@ def load_watch_csv(path, units="g", keep_clock=False):
     return out
 
 
+def load_head_csv(path, units="g", keep_clock=True):
+    """Load a canonical AirPods/headphone motion CSV (same schema as load_watch_csv)."""
+    return load_watch_csv(path, units=units, keep_clock=keep_clock)
+
+
 def is_excluded(session_dir):
     """True when meta.json says the session must not be learned from or scored
     ("exclude_from_learning": the user judged the recording unreliable). Its report stays."""

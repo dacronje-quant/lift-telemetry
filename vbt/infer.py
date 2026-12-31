@@ -25,6 +25,15 @@ from pathlib import Path
 import numpy as np
 
 from .align import candidate_runs
+from .head import (
+    has_head,
+    head_channels,
+    head_edge_range,
+    head_features,
+    head_prior_penalty,
+    is_head_primary_exercise,
+    is_walking_head,
+)
 from .workout import PROFILES, FEATURES, analyze_set, set_features, split_bouts, rep_shape, same_exercise
 from . import personal as P
 from . import fingerprint as F
@@ -59,9 +68,9 @@ def _blocks(data, fs=25.0, gap_s=1.5):
     return [tuple(b) for b in bl]
 
 
-def _count(data, a, b, key, placement, fs):
+def _count(data, a, b, key, placement, fs, label=""):
     """Generic rep signal for the exercise (see infer_sets: learned signals are log-guided only)."""
-    return analyze_set(data, a, b, key, fs=fs, placement=placement, profile=None, extend=0)
+    return analyze_set(data, a, b, key, fs=fs, placement=placement, profile=None, extend=0, label=label)
 
 
 def _quality(reps):
@@ -91,6 +100,7 @@ def _fits(reps, key, norm_rom):
 def _by_prototype(data, a, b, protos, prof_by_label, placement, fs, distances):
     """The best lift-like hypothesis for one segment, by motion-feature prototypes (no fingerprints)."""
     best = None
+    has_h = has_head(data)
     for label in protos.labels:
         key = protos.keys.get(label, "auto")
         # generic rep signals only. A learned signal (vbt.personal) is chosen on sets with
@@ -98,35 +108,48 @@ def _by_prototype(data, a, b, protos, prof_by_label, placement, fs, distances):
         # "reps" in other exercises, and with unknown edges it counts worse (2026-12-05:
         # rope pushdown gz/bottom cost 6 points of readiness; recounting with it after
         # naming still lost 4 exact counts). Learned count_mode and norms still apply.
-        reps = _count(data, a - 2, b + 2, key, placement, fs)["reps"]
+        reps = _count(data, a - 2, b + 2, key, placement, fs, label=label)["reps"]
+        if has_h and len(reps) >= 4:
+            he = head_edge_range(data, reps, key)
+            if he is not None:
+                reps = reps[he[0]:he[1]]
         fit = _fits(reps, key, (prof_by_label.get(label) or {}).get("rom_m"))
         if fit is None:
             continue
         cv, clean, rom = fit
         span = (reps[0]["t_start"], reps[-1]["t_end"])
+        hf = head_features(data, *span) if has_h else None
+        if hf is not None and rom < 0.18 and is_walking_head(data["head"], *span):
+            continue
         f = set_features(data, *span)
         # rep shape helps choose WHICH exercise; the set-vs-noise gate (is_set) stays on
         # the summary-feature distance it was calibrated with
-        full = distances(f, span, rep_shape(data, reps)).get(label, np.inf)
-        dist = distances(f, span, None).get(label, np.inf)
+        try:
+            full = distances(f, span, rep_shape(data, reps), head_feats=hf).get(label, np.inf)
+            dist = distances(f, span, None, head_feats=hf).get(label, np.inf)
+        except TypeError:
+            h_pen = 2.5 * head_prior_penalty(hf, key, label) if hf is not None else 0.0
+            full = distances(f, span, rep_shape(data, reps)).get(label, np.inf) + h_pen
+            dist = distances(f, span, None).get(label, np.inf) + h_pen
         # only hypotheses under which the segment looks like a real set compete
         if is_set(dist, cv, rom, clean) and (best is None or full + 0.5 * cv < best[0]):
             best = (full + 0.5 * cv, label, key, reps, dist, cv, rom, dist <= UNKNOWN_FACTOR * protos.spread)
     return [best[1:]] if best else []
 
 
-def _by_look(data, a, b, protos, prof_by_label, placement, fs, distances, ch, prints):
+def _by_look(data, a, b, protos, prof_by_label, placement, fs, distances, ch, prints, head_ch=None):
     """Every set in one segment, by fingerprints: stretches whose cycles look like stored reps.
 
     A segment can hold more than one set (supersets) or a set plus plate handling, so each
     exercise proposes the stretch that looks like it and the closest looks win, as long as
     they don't overlap."""
     limit = F.CYCLE_LIMIT * prints.limit(95)
+    has_h = has_head(data)
     found = []
     for label in protos.labels:
         key = protos.keys.get(label, "auto")
         norm = (prof_by_label.get(label) or {}).get("rom_m")
-        every = _count(data, a - 2, b + 2, key, placement, fs)["reps"]
+        every = _count(data, a - 2, b + 2, key, placement, fs, label=label)["reps"]
         if len(every) < MIN_REPS:
             continue
         prof = PROFILES.get(key, PROFILES["auto"])
@@ -139,15 +162,27 @@ def _by_look(data, a, b, protos, prof_by_label, placement, fs, distances, ch, pr
         else:
             options = runs if prof["bouts"] == 1 else []
         for reps in options:
+            if has_h and len(reps) >= 4:
+                he = head_edge_range(data, reps, key)
+                if he is not None:
+                    reps = reps[he[0]:he[1]]
             cv, clean, rom = _quality(reps)
             span = (reps[0]["t_start"], reps[-1]["t_end"])
-            p = F.window_print(ch, *span)
-            look = next((d for d, c in prints.rank(p["shape"]) if c == prints.name_for(label)), np.inf) if p else np.inf
+            hf = head_features(data, *span) if has_h else None
+            if hf is not None and rom < 0.18 and is_walking_head(data["head"], *span):
+                continue
+            p = (F.window_print_with_head(ch, head_ch, *span)
+                 if (head_ch is not None and hf is not None) else F.window_print(ch, *span))
+            look = (next((d for d, c in prints.rank(p["shape"], head_shape=p.get("head_shape"))
+                          if c == prints.name_for(label)), np.inf) if p else np.inf)
+            if hf is not None:
+                look = look + head_prior_penalty(hf, key, label)
             dist = distances(set_features(data, *span), span, None).get(label, np.inf)
             # A set looks like stored sets as a whole. Second chance: it tidily repeats cycles
             # that do; the only way in for lifts that leave the wrist still (leg curl), whose
             # print looks like standing around.
-            whole = look <= prints.limit(LOOK_PCT) and prof.get("visible", True)
+            vis_ok = prof.get("visible", True) or (hf is not None and is_head_primary_exercise(key, label))
+            whole = look <= prints.limit(LOOK_PCT) and vis_ok
             if whole or (runs and tidy and is_set(dist, cv, rom, clean)):
                 found.append((PRINT_WEIGHT * min(look, 9.0) + 0.5 * cv, label, key, reps, dist, cv, rom, True))
     keep = []
@@ -178,12 +213,13 @@ def infer_sets(data, protos, prof_by_label=None, placement="wrist", fs=50.0, dis
     chosen on these workouts, so the next new workout is the real test.
     """
     prof_by_label = prof_by_label or {}
-    distances = distances or (lambda f, span, shape=None: protos.distances(f, shape))
+    distances = distances or (lambda f, span, shape=None, head_feats=None: protos.distances(f, shape, head_feats))
     ch = F.channels(data) if prints and F.usable(data, placement) else None
+    head_ch = head_channels(data["head"], ch[0]) if (ch is not None and has_head(data)) else None
     out = []
     for a, b in _blocks(data):
         found = _by_prototype(data, a, b, protos, prof_by_label, placement, fs, distances) if ch is None \
-            else _by_look(data, a, b, protos, prof_by_label, placement, fs, distances, ch, prints)
+            else _by_look(data, a, b, protos, prof_by_label, placement, fs, distances, ch, prints, head_ch=head_ch)
         for label, key, reps, dist, cv, rom, known in found:
             mode = (prof_by_label.get(label) or {}).get("count_mode", "all")
             units = split_bouts(reps, PROFILES.get(key, PROFILES["auto"])["bouts"])

@@ -19,6 +19,13 @@ from scipy.signal import butter, filtfilt, find_peaks
 from scipy.integrate import cumulative_trapezoid
 
 from .core import vertical_acceleration
+from .head import (
+    has_head,
+    is_head_primary_exercise,
+    annotate_reps_with_head,
+    head_edge_range,
+    filter_deadlift_floor_contacts,
+)
 
 G = 9.80665
 GHOST_MIN_PERIOD_S = 3.0   # ghosts only appear when the real reps are this far apart
@@ -206,7 +213,7 @@ def resample(data, t0, t1, fs=100.0, pad=4.0):
     tu = np.arange(ts[0], ts[-1], 1.0 / fs)
     out = {"t": tu}
     for k, v in data.items():
-        if k == "t" or v is None:
+        if k == "t" or v is None or isinstance(v, dict):
             continue
         v = np.asarray(v)[i0:i1]
         out[k] = np.column_stack([np.interp(tu, ts, v[:, i]) for i in range(v.shape[1])]) \
@@ -368,7 +375,7 @@ def profile_for(exercise, placement="wrist"):
     is counted from vertical position.
     """
     prof = dict(PROFILES.get(exercise, PROFILES["auto"]))
-    if placement == "bar" and prof["channel"] in ("gx", "gy", "gz"):
+    if placement in ("bar", "head") and prof["channel"] in ("gx", "gy", "gz"):
         prof["channel"] = "pos"
     return prof
 
@@ -424,9 +431,22 @@ def floor_contacts(data, t0, t1, post=FLOOR_POST_S):
 
 def known_count(res):
     """A count from better evidence than the cycles, or None: floor contacts (floor lifts,
-    >= 2 found), else cycles minus unrack / re-rack (racked lifts, vbt.fingerprint.edge_count)."""
+    >= 2 found), else cycles minus unrack / re-rack (fingerprint and/or AirPods edge trim)."""
     fr = res.get("floor_reps")
-    return fr if fr is not None and fr >= 2 else res.get("edge_reps")
+    if fr is not None and fr >= 2:
+        return fr
+    er = res.get("edge_reps")
+    hr = res.get("head_edge_reps")
+    if er is not None and hr is not None:
+        n = len(res.get("reps") or [])
+        er_rng = res.get("edge_range")
+        hr_rng = res.get("head_edge_range")
+        if er_rng is not None and hr_rng is not None:
+            lo = min(1, max(er_rng[0], hr_rng[0]))
+            hi = max(n - 1, min(er_rng[1], hr_rng[1])) if n >= 3 else min(er_rng[1], hr_rng[1])
+            return max(0, hi - lo)
+        return min(er, hr)
+    return er if er is not None else hr
 
 
 def counted_reps(res, n_bouts=1):
@@ -436,10 +456,11 @@ def counted_reps(res, n_bouts=1):
 
 
 def analyze_set(data, t0, t1, exercise, fs=100.0, placement="wrist", profile=None, extend=1,
-                ghost_bottom=True):
+                ghost_bottom=True, label=""):
     """Count reps and compute per-rep kinematics for one set window.
 
-    data: dict with t, acc, grav (m/s^2, N x 3) and optional gyro (rad/s, N x 3).
+    data: dict with t, acc, grav (m/s^2, N x 3) and optional gyro (rad/s, N x 3) and
+          optional nested `head` dict from AirPods.
     exercise: PROFILES key.
     profile: optional full profile dict (e.g. a personal one from vbt.personal)
              overriding the generic profile for this exercise.
@@ -451,6 +472,15 @@ def analyze_set(data, t0, t1, exercise, fs=100.0, placement="wrist", profile=Non
              when building personal evidence (see vbt.personal.build_evidence).
     """
     prof = dict(profile) if profile else profile_for(exercise, placement)
+    if prof["channel"] == "head_pos":
+        if has_head(data, t0, t1):
+            head_prof = {**prof, "channel": "pos"}
+            res = analyze_set(data["head"], t0, t1, exercise, fs=fs, placement="head",
+                              profile=head_prof, extend=extend, ghost_bottom=ghost_bottom, label=label)
+            res["channel"] = "head_pos"
+            res["source_sensor"] = "head"
+            return res
+        prof = {**prof, "channel": "pos"}
     d = resample(data, t0, t1, fs)
     t, acc, grav = d["t"], d["acc"], d["grav"]
     g_hat = grav / np.linalg.norm(grav, axis=1, keepdims=True)
@@ -541,12 +571,35 @@ def analyze_set(data, t0, t1, exercise, fs=100.0, placement="wrist", profile=Non
     out = {"exercise": exercise, "channel": channel, "rest": rest, "t": t, "pos": pos,
            "chan": chan, "a_up": a_f,
            "turns": turns, "reps": [asdict(r) for r in reps], "rep_count": len(reps)}
+    if (placement == "wrist" and (profile is None or prof["channel"] == "auto")
+            and is_head_primary_exercise(exercise, label) and has_head(data, t0, t1)):
+        wrist_med_rom = float(np.median([r.rom for r in reps])) if reps else 0.0
+        if len(reps) < 2 or wrist_med_rom < 0.12:
+            head_prof = {**prof, "channel": "pos"}
+            hres = analyze_set(data["head"], t0, t1, exercise, fs=fs, placement="head",
+                               profile=head_prof, extend=extend, ghost_bottom=ghost_bottom, label=label)
+            h_roms = [r["rom"] for r in hres["reps"]]
+            if len(h_roms) >= 2 and float(np.median(h_roms)) >= 0.15:
+                hres["channel"] = "head_pos"
+                hres["source_sensor"] = "head"
+                return hres
     if prof.get("floor") and extend and "acc" in data and "grav" in data:
         # Only with a known window (log, checked set). In sensor-only discovery (extend=0)
         # the window is a whole motion block with setup and plate jolts: counting over it
         # cost readiness 29.3 -> 23.2%, and over the rep chain alone it fixed 3 deadlift
         # sets and broke 3 (2026-11-29), so cycles stay the count there.
-        out["floor_reps"] = len(floor_contacts(data, t0, t1))
+        contacts = floor_contacts(data, t0, t1)
+        if has_head(data, t0, t1):
+            filtered = filter_deadlift_floor_contacts(data, contacts, t0, t1)
+            out["raw_floor_reps"] = len(contacts)
+            out["floor_reps"] = len(filtered)
+        else:
+            out["floor_reps"] = len(contacts)
+    if has_head(data, t0, t1) and out["reps"]:
+        annotate_reps_with_head(data, out["reps"], fs=min(fs, 50.0), conc=prof["conc"])
+        he = head_edge_range(data, out["reps"], exercise)
+        out["head_edge_range"] = he
+        out["head_edge_reps"] = (he[1] - he[0]) if he else None
     good = [r for r in reps if r.ok]
     if good:
         mv = np.array([r.mean_velocity for r in good])

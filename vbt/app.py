@@ -436,6 +436,7 @@ def list_sessions() -> JSONResponse:
 def ingest_session(
     sensor: Annotated[UploadFile, File()],
     log_file: Annotated[UploadFile, File(alias="log")],
+    headphone: Annotated[UploadFile | None, File()] = None,
     superset: Annotated[str | None, Form()] = None,
     placement: Annotated[str | None, Form()] = None,
     units: Annotated[str | None, Form()] = None,
@@ -456,7 +457,11 @@ def ingest_session(
         }.items()
         if value
     }
-    with _uploads(sensor, log_file) as (sensor_path, log_path), _write_lock:
+    uploads = (sensor, log_file, headphone) if headphone is not None else (sensor, log_file)
+    with _uploads(*uploads) as saved, _write_lock:
+        sensor_path, log_path = saved[0], saved[1]
+        if headphone is not None:
+            options["headphone_src"] = saved[2]
         sid = _result_sid(ingest(sensor_path, log_path, **options), session_id)
         result = run(sid)
     return _json({"session_id": sid, "result": result}, status_code=201)

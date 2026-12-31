@@ -31,7 +31,8 @@ downstream is source-agnostic.
   pre-installs requirements.txt; Default blocks Drive.
 - Logs: prefer the Hevy API JSON (Hevy connector, `get_user_workouts`) over share text:
   supersets and exact times come with it.
-- Never commit raw sensor exports; the 25 Hz `sensor_25hz.csv.gz` is the stored copy.
+- Never commit raw sensor exports; the 25 Hz `sensor_25hz.csv.gz` (and optional `head_25hz.csv.gz` for AirPods) is the stored copy.
+- **AirPods + Apple Watch multi-sensor fusion (`vbt/head.py`)**: `Headphone.csv` inside a Sensor Logger zip is auto-ingested alongside `WristMotion.csv` (or paired via `--headphone` / `pipeline add-headphone` using Unix epoch timestamps). Zero-shot physics works on Workout #1 (posture/coupling disambiguation, Squat/BSS/Lunge/Bench edge-cycle trim, deadlift pre-pull floor-jolt filter, pull-up/dip/push-up head vertical tracking, walking-noise rejection); multi-sensor fingerprints (`head_shape`) and personal `head_features` / `head_pos` trials activate automatically once >= 2 checked workouts include AirPods. Watch-only sessions are unaffected.
 - `sets.json` `source`: `auto` (detector), `reviewed`/`manual` (human-checked ground truth).
   Only mark windows reviewed after actually checking them.
 

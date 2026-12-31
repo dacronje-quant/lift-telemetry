@@ -21,7 +21,8 @@ import numpy as np
 import pandas as pd
 from scipy.signal import butter, filtfilt
 
-from .sensors import COLS, QUAT, load_sensor, describe
+from .sensors import (COLS, QUAT, load_sensor, load_headphone, extract_epoch_ns,
+                      align_secondary_clock, describe)
 from .logs import parse_log
 
 STORE_HZ = 25.0
@@ -103,11 +104,13 @@ def downsample(df, fs=STORE_HZ):
 
 def ingest(sensor_src, log_src, root="data/sessions", session_id=None, overwrite=False,
            log_format="auto", sensor_format="auto", accel_convention=None, placement=None,
-           units=None, supersets=None):
+           units=None, supersets=None, headphone_src=None):
     """Create/refresh a session folder. Returns its Path.
 
     log_src: path to the log file, or the log text itself.
     supersets: [["Exercise A", "Exercise B"], ...] done alternating (see pipeline.logged_sets).
+    headphone_src: optional secondary AirPods/Headphone Motion zip, folder, or CSV.
+        When omitted, Headphone.csv inside `sensor_src` is automatically detected and ingested.
     """
     p = Path(str(log_src)) if len(str(log_src)) < 4096 and "\n" not in str(log_src) else None
     df, sinfo = load_sensor(sensor_src, sensor_format, accel_convention, placement)
@@ -148,6 +151,35 @@ def ingest(sensor_src, log_src, root="data/sessions", session_id=None, overwrite
     d.mkdir(parents=True, exist_ok=True)
     small, fs_in = downsample(df)
     small.to_csv(d / "sensor_25hz.csv.gz", index=False, float_format="%.5f", compression="gzip")
+    headphone_meta = None
+    hp_src = headphone_src if headphone_src is not None else (
+        sensor_src if sinfo.get("format") != "sensorlogger-headphone" else None
+    )
+    if hp_src is not None:
+        hp_df, hinfo, hp_time_ns = load_headphone(hp_src, accel_convention)
+        if hp_df is not None and len(hp_df):
+            _, prim_time_ns = extract_epoch_ns(sensor_src, "WristMotion.csv", "Accelerometer.csv",
+                                               "TotalAcceleration.csv")
+            hp_aligned, sync_meta = align_secondary_clock(
+                df, sinfo, prim_time_ns, hp_df, hinfo, hp_time_ns,
+                require_overlap=headphone_src is not None,
+            )
+            hp_small, hp_fs_in = downsample(hp_aligned)
+            hp_small.to_csv(d / "head_25hz.csv.gz", index=False, float_format="%.5f", compression="gzip")
+            sinfo["has_headphone"] = True
+            headphone_meta = {
+                "device": hinfo.get("device") or "AirPods",
+                "raw_rate_hz": round(hp_fs_in, 2),
+                "stored_rate_hz": STORE_HZ,
+                "n_raw_samples": int(len(hp_aligned)),
+                "coverage": coverage(hp_aligned["seconds_elapsed"].to_numpy(float),
+                                     find_gaps(hp_aligned["seconds_elapsed"].to_numpy(float))),
+                "locations": hinfo.get("headphone_locations") or [],
+                "source": Path(str(hp_src)).name,
+                "sync": sync_meta,
+            }
+        elif headphone_src is not None:
+            raise ValueError(f"no Headphone.csv found in {headphone_src}")
     hr_summary = None
     try:
         from .sensors import load_heart_rate
@@ -177,6 +209,8 @@ def ingest(sensor_src, log_src, root="data/sessions", session_id=None, overwrite
             "n_raw_samples": int(len(df)), "source": Path(str(sensor_src)).name}
     if hr_summary:
         meta["hr"] = hr_summary
+    if headphone_meta:
+        meta["headphone"] = headphone_meta
     if start_utc and when and meta["timezone"]:
         try:
             from zoneinfo import ZoneInfo
@@ -187,4 +221,48 @@ def ingest(sensor_src, log_src, root="data/sessions", session_id=None, overwrite
         except Exception:
             pass
     (d / "meta.json").write_text(json.dumps(meta, indent=1, ensure_ascii=False))
+    return d
+
+
+def add_headphone(sid, headphone_src, root="data/sessions", accel_convention=None):
+    """Attach an AirPods/Headphone Motion recording to an existing session folder."""
+    d = Path(root) / sid
+    meta_path = d / "meta.json"
+    sensor_path = d / "sensor_25hz.csv.gz"
+    if not sensor_path.exists():
+        raise FileNotFoundError(f"{sensor_path} not found")
+    meta = json.loads(meta_path.read_text()) if meta_path.exists() else {}
+    prim_df = pd.read_csv(sensor_path)
+    hp_df, hinfo, hp_time_ns = load_headphone(headphone_src, accel_convention)
+    if hp_df is None or not len(hp_df):
+        raise ValueError(f"no Headphone.csv found in {headphone_src}")
+    prim_info = dict(meta.get("sensor_info") or {})
+    prim_time_ns = None
+    if meta.get("start_utc"):
+        try:
+            start_epoch_ms = datetime.fromisoformat(meta["start_utc"]).timestamp() * 1000.0
+            prim_info["start_epoch_ms"] = start_epoch_ms
+            prim_time_ns = start_epoch_ms * 1e6 + prim_df["seconds_elapsed"].to_numpy(float) * 1e9
+        except Exception:
+            pass
+    hp_aligned, sync_meta = align_secondary_clock(
+        prim_df, prim_info, prim_time_ns, hp_df, hinfo, hp_time_ns, require_overlap=True
+    )
+    hp_small, hp_fs_in = downsample(hp_aligned)
+    hp_small.to_csv(d / "head_25hz.csv.gz", index=False, float_format="%.5f", compression="gzip")
+    prim_info["has_headphone"] = True
+    meta["sensor_info"] = {k: v for k, v in prim_info.items() if k != "start_epoch_ms"}
+    meta["sensor"] = describe(prim_info)
+    meta["headphone"] = {
+        "device": hinfo.get("device") or "AirPods",
+        "raw_rate_hz": round(hp_fs_in, 2),
+        "stored_rate_hz": STORE_HZ,
+        "n_raw_samples": int(len(hp_aligned)),
+        "coverage": coverage(hp_aligned["seconds_elapsed"].to_numpy(float),
+                             find_gaps(hp_aligned["seconds_elapsed"].to_numpy(float))),
+        "locations": hinfo.get("headphone_locations") or [],
+        "source": Path(str(headphone_src)).name,
+        "sync": sync_meta,
+    }
+    meta_path.write_text(json.dumps(meta, indent=1, ensure_ascii=False))
     return d

@@ -14,6 +14,7 @@ from pathlib import Path
 
 import numpy as np
 
+from .head import has_head, head_tilt_series
 from .workout import _session_jolt, FLOOR_K
 
 
@@ -35,6 +36,7 @@ def zoom_png(sid, path, spans, root=None):
     acc = np.linalg.norm(data["acc"], axis=1)
     gy = data["gyro"][:, 1] if data.get("gyro") is not None else np.zeros_like(t)
     jolt, med = _session_jolt(data)
+    ht, htilt = (data["head"]["t"], head_tilt_series(data["head"]) / 90.0) if has_head(data) else (None, None)
     logged = logged_sets(log)
     wins = json.loads((d / "sets.json").read_text())["sets"]
     fig, axs = plt.subplots(len(spans), 1, figsize=(16, 2.7 * len(spans)), squeeze=False)
@@ -42,6 +44,10 @@ def zoom_png(sid, path, spans, root=None):
         m = (t >= a) & (t <= b)
         for i, c in enumerate("rgb"):
             ax.plot(t[m], g[m, i], c, lw=.8)
+        if ht is not None:
+            hm = (ht >= a) & (ht <= b)
+            if np.any(hm):
+                ax.plot(ht[hm], htilt[hm], "c--", lw=.9, alpha=.85)
         ax.plot(t[m], acc[m] / 9.81 - 1.2, "k", lw=.6)
         ax.plot(t[m], gy[m] / 8 - 2.2, "m", lw=.6)
         k = np.flatnonzero(m & (jolt > FLOOR_K * med))

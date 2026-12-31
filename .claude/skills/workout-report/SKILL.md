@@ -23,9 +23,11 @@ Sets the user skipped but left in Hevy still appear: ask, or have them deleted i
 
 **Sensor recording** (how it moved): accelerometer, ideally with gyroscope (much better
 velocity), worn on the wrist or clipped to the bar.
-Accepted: Sensor Logger exports (Apple Watch WristMotion, or phone Accelerometer/Gravity/
+Accepted: Sensor Logger exports (Apple Watch WristMotion, optional AirPods Headphone.csv
+in the same zip or as a separate `--headphone` export, or phone Accelerometer/Gravity/
 Gyroscope/TotalAcceleration), or any CSV with a time column and accelerometer x/y/z
-(+ gyroscope, + gravity). Units (g vs m/s², rad/s vs deg/s, s/ms/ns) are detected.
+(+ gyroscope, + gravity). Units (g vs m/s², rad/s vs deg/s, s/ms/ns, Sensor Logger
+`standardisation` on/off) are detected automatically.
 Ask once, if unclear: where was it worn (wrist / bar / hand) and, for an unknown device, its
 accelerometer convention: Android and most IMUs report +1 g *up* at rest
 (`specific_force`, the default for unknown CSVs), Apple reports gravity direction (`gravity`).
@@ -43,8 +45,8 @@ Downloads, e.g. a Drive link, go into a fresh, empty scratch dir:
 ## 2. Run
 ```bash
 pip install -q -r requirements.txt
-python -m vbt.pipeline new --sensor <scratch>/rec.zip --log <scratch>/log.txt \
-    [--placement wrist|bar|hand] [--accel-convention gravity|specific_force] [--units kg|lb] [--id ID] \
+python -m vbt.pipeline new --sensor <scratch>/rec.zip [--headphone <scratch>/airpods.zip] --log <scratch>/log.txt \
+    [--placement wrist|head|bar|hand] [--accel-convention gravity|specific_force] [--units kg|lb] [--id ID] \
     [--superset "Exercise A + Exercise B"]
 ```
 Supersets (alternating sets) must be declared or the ordered alignment breaks (a Hevy API log
