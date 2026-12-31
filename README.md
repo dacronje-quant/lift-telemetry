@@ -13,13 +13,11 @@ A clean-room build from published velocity-based-training (VBT) methods.
 ## Recording
 Anything that logs a 3-axis accelerometer at ≥ 25 Hz works; a gyroscope makes velocities much
 more accurate. Supported setups (Apple Watch is validated on a real session; the generic IMU path
-on that watch's raw accelerometer and on synthetic data; the phone path is not yet tested on a real
-recording):
+on that watch's raw accelerometer and on synthetic data; the phone path is first used 2026-12-31):
 * **Apple Watch + Sensor Logger** (free): enable *Wrist Motion*, 100 Hz, export CSV/zip.
 * **Phone + Sensor Logger** (iOS/Android): Accelerometer, Gravity, Gyroscope. Strap it to the
   forearm or clip it to the bar.
-* **AirPods next to the watch** (optional second sensor, `vbt/head.py`; not yet tested on a real
-  recording): start the recording **on the iPhone**, not on the watch, with *Headphone Motion* and the
+* **AirPods next to the watch** (optional second sensor, `vbt/head.py`; first used 2026-12-31): start the recording **on the iPhone**, not on the watch, with *Headphone Motion* and the
   watch's *Wrist Motion* both on, and keep the phone nearby. Leave *Standardise Units & Frames* off.
   AirPods motion in the export is picked up by itself; recorded separately, pass it as `--airpods`.
   They count lifts where the head moves (squat, deadlift, lunge, pull-up, dip, push-up) a second time.

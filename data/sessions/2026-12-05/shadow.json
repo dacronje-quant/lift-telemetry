@@ -1,15 +1,15 @@
 {
 "mode": "other workouts",
 "n_sets": 18,
-"trained_on_sets": 92,
+"trained_on_sets": 111,
 "found": 18,
-"false_sets": 1,
-"unmatched_found": 1,
+"false_sets": 2,
+"unmatched_found": 2,
 "named": 16,
 "n_reps_checked": 17,
-"reps_exact": 5,
+"reps_exact": 4,
 "reps_within1": 11,
-"fully_right": 5,
+"fully_right": 4,
 "rows": [
 {
 "set": 1,
@@ -21,11 +21,11 @@
 "known": true,
 "named": true,
 "sensed": [
-10
+11
 ],
-"rep_err": 0,
+"rep_err": 1,
 "t_start": 49.65,
-"t_end": 73.87
+"t_end": 76.93
 },
 {
 "set": 2,
@@ -245,9 +245,9 @@
 "known": true,
 "named": true,
 "sensed": [
-2
+3
 ],
-"rep_err": 6,
+"rep_err": 5,
 "t_start": 2165.69,
 "t_end": 2183.71
 },
@@ -302,12 +302,18 @@
 ],
 "unmatched": [
 {
-"t_start": 101.55,
-"t_end": 139.77,
-"guess": "Lying Leg Curl (Machine)",
-"reps": 13
+"t_start": 114.67,
+"t_end": 132.33,
+"guess": "Deadlift (Barbell)",
+"reps": 3
+},
+{
+"t_start": 2470.45,
+"t_end": 2520.49,
+"guess": "Deadlift (Barbell)",
+"reps": 31
 }
 ],
-"readiness_pct": 29.4,
+"readiness_pct": 23.5,
 "reference": "checked windows"
 }

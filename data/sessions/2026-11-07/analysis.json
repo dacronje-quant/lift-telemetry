@@ -534,7 +534,18 @@
 "mean_velocity": 0.368,
 "best_velocity": 0.62,
 "velocity_loss_pct": 13.7,
-"rep_speeds": [],
+"rep_speeds": [
+0.294,
+0.304,
+0.319,
+0.309,
+0.365,
+0.265,
+0.354,
+0.401,
+0.451,
+0.62
+],
 "failure": {
 "score": 24,
 "estimated_rir": 4.6,
@@ -779,7 +790,14 @@
 "mean_velocity": 0.401,
 "best_velocity": 0.624,
 "velocity_loss_pct": 16.3,
-"rep_speeds": [],
+"rep_speeds": [
+0.264,
+0.283,
+0.329,
+0.484,
+0.421,
+0.624
+],
 "failure": {
 "score": 25,
 "estimated_rir": 4.5,

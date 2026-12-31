@@ -1,15 +1,15 @@
 {
 "mode": "other workouts",
 "n_sets": 21,
-"trained_on_sets": 89,
+"trained_on_sets": 108,
 "found": 19,
 "false_sets": null,
 "unmatched_found": 3,
-"named": 18,
+"named": 17,
 "n_reps_checked": 21,
 "reps_exact": 9,
 "reps_within1": 16,
-"fully_right": 9,
+"fully_right": 8,
 "rows": [
 {
 "set": 1,
@@ -287,9 +287,9 @@
 "logged": 8,
 "found": true,
 "reps_checked": true,
-"guess": "Lat Pulldown (Cable)",
+"guess": "Pulldown (Wide Parellel Grip)",
 "known": true,
-"named": true,
+"named": false,
 "sensed": [
 8
 ],
@@ -350,6 +350,6 @@
 "reps": 6
 }
 ],
-"readiness_pct": 42.9,
+"readiness_pct": 38.1,
 "reference": "checked windows"
 }

@@ -17,6 +17,10 @@ from .workout import FEATURES, canonical_name
 from .align import CentroidModel
 
 TRUSTED = ("manual", "reviewed")
+# m/s^2: below this the watch hardly moved (hands on a leg machine's grips), so a checked set
+# shows noise, not the exercise. 2026-12-31: four such sets at 0.20-0.45, every other of 127
+# checked sets >= 0.68; learning from them cost older workouts 5 correctly placed sets.
+WATCH_STILL = 0.55
 
 
 def load_rows(root="data/sessions", exclude=None, min_source=None):
@@ -34,6 +38,8 @@ def load_rows(root="data/sessions", exclude=None, min_source=None):
             continue
         for s in a["sets"]:
             if s.get("skipped") or not s.get("features") or (min_source == "trusted" and s.get("unsure")):
+                continue
+            if min_source == "trusted" and (s["features"].get("a_vert_rms") or 0) < WATCH_STILL:
                 continue
             rows.append({"session": sid, "date": a.get("date"), "label": canonical_name(s["label"]),
                          "key": s["key"], "kg": s["kg"], "reps": s["logged_reps"],

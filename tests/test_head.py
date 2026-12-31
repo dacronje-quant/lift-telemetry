@@ -181,3 +181,36 @@ def test_earned_count_is_used(tmp_path, monkeypatch):
     out = run(d.name, root=tmp_path / "s", html=False, quiet=True)
     assert [s["sensor_reps"] for s in out["sets"]] == [9, 9, 9]
     assert all(s["head"]["used"] and s["watch_reps"] != 9 for s in out["sets"])
+
+
+def test_sets_the_watch_cannot_see_teach_nothing(tmp_path):
+    from vbt import library
+    from vbt.workout import FEATURES
+    d = tmp_path / "2026-12-31"
+    d.mkdir()
+    sets = [{"label": n, "key": "machine", "kg": 50, "logged_reps": 12,
+             "features": {**dict.fromkeys(FEATURES, 1.0), "a_vert_rms": a}}
+            for n, a in (("Leg Extension (Machine)", 0.2), ("Leg Press (Machine)", 1.2))]
+    (d / "analysis.json").write_text(json.dumps({"windows_source": "reviewed", "sets": sets}))
+    assert [r["label"] for r in library.load_rows(tmp_path, min_source="trusted")] == ["Leg Press (Machine)"]
+
+
+def test_empty_heart_rate_file_is_ignored(tmp_path):
+    z = _zip(tmp_path / "r.zip", WristMotion=_csv(*_track()), HeartRate="", Metadata=_meta())
+    assert len(load_sensor(z)[0])
+
+
+def test_no_learned_signal_that_is_far_off(monkeypatch):
+    """A machine has no generic signal to beat; a learned one must still count about right."""
+    from vbt import personal
+    from vbt.workout import FEATURES
+
+    def learned(err):
+        row = {"label": "Lying Leg Curl (Machine)", "key": "machine", "reps": 12, "generic": None, "bouts": 1,
+               "trials": {"gz/top": {"err": err, "n": 12}}, "features": [1.0] * len(FEATURES),
+               "n_all": 12, "n_clean": 12, "rep_s": 2.0, "rom_m": 0.1, "rotation_deg": 5.0}
+        ev = [{"session": d, "sets": [dict(row), dict(row)]} for d in ("2026-11-14", "2026-12-31")]
+        monkeypatch.setattr(personal, "load_evidence", lambda *a, **k: ev)
+        return personal.profiles()["Lying Leg Curl (Machine)"]["learned"]
+
+    assert learned(0) and not learned(5)

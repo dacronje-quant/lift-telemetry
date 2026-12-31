@@ -30,6 +30,8 @@ from .workout import PROFILES, FEATURES, analyze_set, set_features, split_bouts,
 TRUSTED = ("manual", "reviewed")
 CANDIDATES = [(c, r) for c in ("pos", "gx", "gy", "gz") for r in ("top", "bottom")]
 MIN_SETS = 2            # an exercise needs this many checked sets before its profile is trusted
+MAX_ERR_ALONE = 1.0     # no generic signal to beat (machines): held out, it must be within a rep on average
+                        # (2026-12-31: leg curl was adopted at 7.5 reps off, from sets the watch can't see)
 MIN_GAIN = 0.2          # ...and must beat the generic profile by this many reps per set, held out
 SHAPE_WEIGHT = 0.5      # rep-shape distance, in units of its typical within-exercise spread.
                         # 2026-11-01: +1 set named (sensor-only 16->17, hidden-set test 20->21/22),
@@ -219,7 +221,7 @@ def profiles(root="data/sessions", exclude=None, include_calibrated=False):
         # could "beat" a count nobody sees (2026-12-27: bench 4 vs 5 of 7 exact on Dec 5).
         adopt = (best is not None and not base.get("floor") and key not in RACKED and len(cnt) >= MIN_SETS and len(count_sessions[label]) >= MIN_SESSIONS
                  and best != generic and held_learned is not None
-                 and (held_gen is None or held_learned <= held_gen - MIN_GAIN))
+                 and held_learned <= (MAX_ERR_ALONE if held_gen is None else held_gen - MIN_GAIN))
         # Without a log, should edge cycles (setup pull, unrack) count as reps? Learn it from
         # how your logged counts compare with all vs clean cycles, once >= 2 workouts agree.
         cm = [r for r in cnt if r.get("n_all") is not None]

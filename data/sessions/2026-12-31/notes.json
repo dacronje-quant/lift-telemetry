@@ -1,0 +1,21 @@
+{
+ "headline": "",
+ "sections": {
+  "counts": "<p><b>Bench, pulldown and most squats match your log.</b> The three heavier bench sets read 6, 6 and 6, both pulldown sets 11 and 12, and the 80 and 90 kg squats 5 and 3. The 40 kg bench warm-up reads 9 for 10 and the 60 kg squat 5 for 6.</p><p><b>AirPods caught the squat rep the watch missed</b> (6 at 60 kg), but read one high at 80 and 90 kg (6 for 5, 4 for 3), most likely the step out of the rack. So the watch still sets the count: right on 2 of 3 squat sets, AirPods on 1 of 3.</p><p><b>Ignore the leg extension and leg curl counts</b> (9, 10, 16 and 16 for 12 each). Your hands were still, so the watch recorded almost nothing.</p><p>In the superset, pushdowns read 16 and 12 for 17 and 12, hammer curls 11 and 10 for 12 and 11, lateral raises 14 and 12 for 15 and 12.</p>",
+  "velocity": "<p>Bench averaged 0.40 m/s at 40 kg, 0.30 at 60, then 0.23 and 0.25 m/s on the two 73 kg sets, both RPE 7.5. Squat averaged 0.63, 0.62 and 0.53 m/s at 60, 80 and 90 kg. The 90 kg triple lost 5% from its best rep, the 80 kg set 21%.</p><p>The speeds shown for the leg machines are noise, not lifting speed.</p>",
+  "load_velocity": "<p>Bench slows steadily from 40 to 73 kg. Squat barely slows from 60 to 80 kg and then drops at 90 kg. Both stop short of your recent top sets (80 kg or more on bench, 110 kg on squat on Nov 29), so any estimate of your maximum is a stretch today.</p>",
+  "classifier": "<p>Leg extension is new. On the four leg machine sets the watch measured 0.2 to 0.45 m/s\u00b2 of vertical motion, less than any other checked set, so the set finder no longer learns from them. Everything else has been seen before.</p>",
+  "detection": "<p>The recording is complete: 35 minutes, no gaps, with AirPods running alongside the watch throughout. Automatic placement missed three leg machine sets and put a fourth on you walking around. Those four were placed using the start and stop taps you made while recording. The last lateral raise window was also trimmed, because it had counted two arm movements before the set.</p>",
+  "rest": "<p>Median rest was 97 s; the longest was 163 s, after the 60 kg bench set. Inside the pushdown, hammer curl and lateral raise superset you moved on in about 21 s. Time under tension was 7 minutes of a 33-minute session (21%).</p>"
+ },
+ "signature_desc": {
+  "Bench Press (Barbell)": "Forearm vertical, gravity on +x while lying; straight up and down.",
+  "Pulldown (Wide Parellel Grip)": "Arm overhead, gravity on +x while seated upright.",
+  "Squat (Barbell)": "Wrist beside the shoulder on the bar; watch and head go down and up together.",
+  "Leg Extension (Machine)": "Hands on the grips: the watch barely moves.",
+  "Lying Leg Curl (Machine)": "Hands on the grips: the watch barely moves.",
+  "Triceps Pushdown": "Upright, forearm sweeps down and back about every 2 s.",
+  "Hammer Curl (Dumbbell)": "Arm hanging at the start, forearm flips up each rep.",
+  "Lateral Raise (Dumbbell)": "Arm lifted out to the side and lowered, about 1.6 s per rep."
+ }
+}
